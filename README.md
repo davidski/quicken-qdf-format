@@ -1,0 +1,41 @@
+# Quicken QDF format
+
+Unofficial; not affiliated with or endorsed by Quicken Inc. Quicken is a trademark of its owner.
+
+A reference for the Quicken for Windows data file (`.QDF`). Layouts were
+observed with Quicken for Windows build 27.1.69.53; some were also seen with
+27.1.68.x. Other versions may differ.
+
+The .QDF stream pages and attachment streams are encrypted by Quicken; layouts describe the decrypted contents.
+
+Conventions: integers are little-endian; offsets are hexadecimal unless
+plain decimal; record types are written `0x0f7`. Fields not confirmed in
+real files are marked **unverified**. All examples are invented.
+
+## Pages
+
+Start with [Directory](docs/directory.md): every stream and record type, with links to the page that covers it.
+
+### Structure
+
+| Page                                 | Covers                                                       |
+| ------------------------------------ | ------------------------------------------------------------ |
+| [Container](docs/container.md)       | CFB streams, `.QDF` page framing, `.QPH` price history       |
+| [Directory](docs/directory.md)       | Every stream and record type: item size, parent, purpose     |
+| [Record index](docs/record-index.md) | Page kinds, slots, record pointers, index leaves, type table |
+| [String pool](docs/strings.md)       | Type `0x000` text records                                    |
+
+### Records
+
+| Page                                                       | Covers                                                   |
+| ---------------------------------------------------------- | -------------------------------------------------------- |
+| [Accounts](docs/accounts.md)                               | Account families, IRA types, flags and credit limits     |
+| [Budgets](docs/budgets.md)                                 | Budget header and years (`0x144`, `0x14b`)               |
+| [Paychecks](docs/paychecks.md)                             | Paycheck definitions (`0x0c6`) and register links        |
+| [Saved reports](docs/saved-reports.md)                     | Report definitions (`0x120`)                             |
+| [Scheduled transactions](docs/scheduled-transactions.md)   | Scheduled and memorized transactions                     |
+| [Transaction annotations](docs/transaction-annotations.md) | Notes, flags and attachments (`0x113`, `0x14e`, `0x14d`) |
+
+## License
+
+[MIT](LICENSE).

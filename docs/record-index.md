@@ -1,0 +1,164 @@
+# Record index
+
+How records are stored on `.QDF` pages and how they are located. Page framing
+and the page header are in [container](container.md#paged-datastore-qdf).
+Integers are little-endian.
+
+## Page kinds
+
+| Kind | Contents                                                                        |
+| ---: | ------------------------------------------------------------------------------- |
+|    3 | Sparse `(u32, page)` pairs; probably a page-allocation map (unverified)         |
+|    4 | Free space in kind-6 pages, or a table (width 8 at `+16`, `u16` count at `+20`) |
+|    5 | Pointers to kind-6 blobs                                                        |
+|    6 | Blobs (for example colour-scheme names); the `0x010` ID allocator               |
+|    7 | Free-slot lists                                                                 |
+|    8 | Index leaves                                                                    |
+|    9 | Slot pages; hold the records                                                    |
+
+Kind 1 pages are referenced from kind 3; their role is unknown.
+
+## Slots
+
+On slot pages (flags 0, kind not 7 or 8) the area from payload `+16` is a
+chain of slots:
+
+| Offset | Width | Meaning                               |
+| -----: | ----: | ------------------------------------- |
+|   `+0` |     2 | Tag                                   |
+|   `+2` |     2 | Body length                           |
+|   `+4` |     4 | Link to a continuation slot; 0 = none |
+|   `+8` |   n/a | Body, padded to 8-byte alignment      |
+
+- A zero tag ends the chain.
+- Tag `0xFFFF` marks a free slot.
+- Tag `0x8000 | T` holds a record of type `T`. Type `0x0f7` is tag `0x80F7`.
+
+The stored body omits trailing zero bytes. Pad it with zeros to the type's
+item size. A record larger than one slot (for example type `0x09d`) continues
+at the slot its link points to.
+
+## Record pointers
+
+A pointer is a `u32`:
+
+```text
+pointer = page | (slot_offset - 16) << 20
+```
+
+The low 20 bits are the page index. The high 12 bits are the slot header's
+offset in the payload, minus 16.
+
+## Index leaves (kind 8)
+
+Each record type has one chain of leaves. There is no interior level.
+
+| Offset | Width | Meaning                                |
+| -----: | ----: | -------------------------------------- |
+|   `+0` |     4 | Physical page index                    |
+|   `+4` |     2 | Page kind, `8`                         |
+|   `+6` |     2 | Flags: `1` on the chain head, else `0` |
+|   `+8` |     4 | Next leaf in the chain; `0` ends it    |
+|  `+12` |     4 | Zero                                   |
+|  `+16` |     4 | Entry width: 12, 14 or 8               |
+|  `+20` |     2 | Entry count                            |
+|  `+22` |   n/a | Entries, packed at the entry width     |
+
+Entry forms:
+
+| Width | Fields                                             |
+| ----: | -------------------------------------------------- |
+|    12 | `u32 pointer`, `u32 length`, `u32 id`              |
+|    14 | `u32 pointer`, `u32 length`, `u32 id`, `u16 seq`   |
+|     8 | `u32 pointer`, `u32 id` (unverified; not observed) |
+
+- `id` is the record ID. `length` is the record length, used to follow
+  multi-slot records.
+- The leaf does not store the record type; the tag of the slot the pointer
+  reaches does.
+- Entries ascend by `(id, seq)` along a chain.
+- 14-byte entries occur on sidecar types (`0x0b3`, `0x128`, `0x0cd`, `0x10a`,
+  `0x0e7`, `0x0f9`, `0x100`, `0x101`). `seq` 0 is the current record. The
+  meaning of `seq` ≥ 1 records is unknown.
+
+To list a type, start at the leaf whose flags are `1` and follow `+8`.
+
+## Allocation pages (kinds 3, 4, 5, 7)
+
+These share the leaf header (flags at `+6`, next at `+8`, width 8 at `+16`,
+`u16` count at `+20`; a full page holds 507 entries). They map space, not
+record IDs.
+
+- **Kind 7:** `(pointer, bytes)` entries pointing at free (`0xFFFF`) slots.
+- **Kind 4:** free space in kind-6 pages.
+- **Kind 5:** pointers to kind-6 blobs.
+- **Kind 3:** sparse `(u32, page)` pairs, mostly to kind-1 pages (unverified).
+
+## Link and ID records
+
+48-bit values are a `u32` followed by a `u16` high word: milliseconds since
+1970-01-01 UTC.
+
+### Identity links (`0x096`, 50 bytes)
+
+|  Offset | Width | Meaning                                 |
+| ------: | ----: | --------------------------------------- |
+| `+0x0a` |     6 | Modification stamp, 48-bit              |
+| `+0x22` |     6 | Identity group ID, 48-bit               |
+| `+0x2a` |     6 | Identity group ID again; equals `+0x22` |
+
+Links with the same group ID belong together. For example, a schedule's link
+shares a group with the `0x0f7` link of a register transaction entered from
+that schedule. Stamps at `+0x0a` are issued from `0x010`: each is the
+last-issued ID plus 1 (unverified).
+
+### ID allocator (`0x010`, 16 bytes)
+
+One record on a kind-6 page, not in any leaf chain.
+
+| Offset | Width | Meaning                |
+| -----: | ----: | ---------------------- |
+|   `+0` |     6 | Last-issued ID, 48-bit |
+|   `+8` |     4 | Unknown                |
+|  `+12` |     4 | Zero                   |
+
+### Token (`0x0fa`, 56 bytes)
+
+Transient: present in some saved files and absent from others. A file holds
+at most one (unverified).
+
+| Offset | Width | Meaning                                                                                   |
+| -----: | ----: | ----------------------------------------------------------------------------------------- |
+|   `+0` |     4 | Own record ID (equals the leaf record ID); not a reference to another record (unverified) |
+|   `+4` |     4 | Record type the token refers to; observed `0x0f7`                                         |
+|   `+8` |    16 | Opaque value, unique in the file; not an RFC 4122 GUID                                    |
+|  `+24` |    32 | Zero                                                                                      |
+
+## Type table
+
+Each type has an item size and a parent type, and its own leaf chain. A
+sidecar type's records carry the record ID of their parent record: a `0x113`
+record's ID, like its `+0x00`, is the ref of its `0x0f7` record. There is at
+most one current (`seq` 0) sidecar record per parent record. Sizes and parents
+per type are in [directory](directory.md).
+
+| Parent  | Sidecar types                                                         |
+| ------- | --------------------------------------------------------------------- |
+| `0x0f7` | `0x0b1`–`0x0b6`, `0x0f8`, `0x0f9`, `0x113`, `0x123`, `0x127`, `0x128` |
+| `0x134` | `0x135`–`0x13b`                                                       |
+| `0x0a3` | `0x0a4`–`0x0ae`, `0x0cd`, `0x0e5`, `0x0e7`                            |
+| `0x106` | `0x079`, `0x0f1`, `0x12c`, `0x12e`                                    |
+| `0x0fc` | `0x0c2`, `0x12b`, `0x12d`                                             |
+| `0x0f2` | `0x0f3`                                                               |
+| `0x0b7` | `0x0b8`–`0x0be`                                                       |
+| `0x0c6` | `0x0ee`                                                               |
+
+Sizes and parents were observed with build 27.1.69.53. Whether they differ
+in other builds is unverified.
+
+## Open questions
+
+- Meaning of `seq` ≥ 1 records.
+- Whether files with freed leaf pages need the chain walk rather than a scan
+  of all kind-8 pages.
+- Kind 1 and kind 3 pages.
