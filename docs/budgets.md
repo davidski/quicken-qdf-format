@@ -73,7 +73,7 @@ paychecks, groups) that collide. Resolve them in this order:
 |  `0x01` | Account      | Account handle, transfer in                              | confirmed  |
 |  `0x02` | Account      | Account handle, transfer out                             | confirmed  |
 |  `0x10` | Paycheck     | Paycheck ID, `0x0c6` `+0x53` ([paychecks](paychecks.md)) | confirmed  |
-|  `0x11` | Loan account | Account record ID (not the handle)                       | unverified |
+|  `0x11` | Loan account | Account record ID at [`0x0a3` `+0x00`](accounts.md)        | confirmed  |
 |  `0x12` | Savings goal | Account handle                                           | unverified |
 
 On group rows, `+0xE0` is the kind the group holds: `0x10`, `0x11` or `0x12`
