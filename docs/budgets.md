@@ -84,6 +84,20 @@ A row written before the target-kind byte existed can carry `0x10` for a
 category that has since been deleted. Kind `0x10` alone does not prove a
 paycheck target: check that a `0x0c6` record has that ID.
 
+## Historical budget maintenance
+
+A budget year (`0x14b`) can retain items whose targets are missing from the
+current catalog or paycheck definitions. Those items can still carry nonzero
+monthly amounts.
+
+In Quicken for Windows 27.1.69.53, several historical years had different
+item lists after the user viewed budgets and closed the file without editing
+the budgets. The unmatched items were gone. Some of their monthly amount
+patterns had no exact match in the new lists.
+
+The exact trigger is unknown. The new lists alone cannot establish whether
+Quicken preserved the amounts under other targets.
+
 ## Example
 
 Invented budget `Household`, ID 7, year 2025:

@@ -60,6 +60,13 @@ Bit `0x10` of the byte at `0x105` `+0x67` marks a schedule with an entered
 instance linked: its `0x096` link shares a group with the `0x0f7` link of the
 register transaction entered from it (unverified).
 
+### Schedule link maintenance
+
+In Quicken for Windows 27.1.69.53, a read operation can clear bit
+`0x10` at `0x105` `+0x67` and assign a new group ID to the schedule's
+`0x096` link. The register transaction remains in the file, but the two
+links no longer share a group ID.
+
 ## Open questions
 
 - Field offsets in `0x0fc`, `0x105` and `0x106`.
