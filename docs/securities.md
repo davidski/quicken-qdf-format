@@ -26,8 +26,25 @@ Other bytes are unknown. A security need not have a ticker.
 
 ## Associated record (`0x0f3`)
 
-Item size 278 bytes. `+0` is a security reference. Not every security has
-one. The rest of the layout is unknown.
+Associated with `0x0f2`, keyed by the security reference. Not every security
+has one. It holds the security ID used for each financial institution (BID,
+see [accounts](accounts.md#financial-institution-id-bid)).
+
+| Offset  | Width | Meaning                                        |
+| ------- | ----: | ---------------------------------------------- |
+| `+0x00` |     4 | Security reference                             |
+| `+0x04` |     2 | Entry count                                    |
+| `+0x22` |    24 | First entry; entry `i` starts at `+0x22 + 24*i` |
+
+Within entry `i`, the `u32` at `+0x26 + 24*i` is a string-pool reference to the
+security ID, and the `u32` at `+0x2a + 24*i` is the BID. Other entry bytes are
+unknown. The base size is 278 bytes, which holds 10 entries; the record grows
+by 24 bytes per additional entry.
+
+An entry is the ID the security had in `0x0f2` `+0xD4` when it was first used
+for that BID. It is not updated when `+0xD4` later changes, so entries can
+differ from the current ID. BID 0 entries cover use with no institution. IDs
+that begin `QEXP-` are placeholders, not real identifiers.
 
 ## Holdings and prices
 

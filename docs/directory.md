@@ -58,14 +58,14 @@ were not seen.
 | `0x0a3` |           278 |         | Account records (parent of `0x0a4`–`0x0ae`, `0x0cd`, `0x0e5`, `0x0e7`) | confirmed | [accounts](accounts.md)                                       |
 | `0x0a4` |            52 | `0x0a3` |                                                                        | unknown   |                                                               |
 | `0x0a6` |           132 | `0x0a3` |                                                                        | unknown   |                                                               |
-| `0x0a7` |           266 | `0x0a3` |                                                                        | unknown   |                                                               |
+| `0x0a7` |           266 | `0x0a3` | Financial institution ID (BID) at `+0x8a`                              | confirmed | [accounts](accounts.md#financial-institution-id-bid)          |
 | `0x0a8` |            36 | `0x0a3` |                                                                        | unknown   |                                                               |
 | `0x0a9` |            22 | `0x0a3` |                                                                        | unknown   |                                                               |
 | `0x0aa` |            24 | `0x0a3` |                                                                        | unknown   |                                                               |
 | `0x0ab` |            44 | `0x0a3` |                                                                        | unknown   |                                                               |
 | `0x0ac` |            46 | `0x0a3` |                                                                        | unknown   |                                                               |
 | `0x0ad` |          5493 | `0x0a3` |                                                                        | unknown   |                                                               |
-| `0x0ae` |           191 | `0x0a3` |                                                                        | unknown   |                                                               |
+| `0x0ae` |           191 | `0x0a3` | Financial institution ID (BID) at `+6`                                 | confirmed | [accounts](accounts.md#financial-institution-id-bid)          |
 | `0x0b3` |           778 | `0x0f7` | Split lines, up to 10 per record                                       | confirmed | [transactions](transactions.md#split-lines-0x0b3)             |
 | `0x0b7` |           211 |         | User side of downloaded payee, paired with `0x08e`                     | probable  |                                                               |
 | `0x0b8` |           360 | `0x0b7` |                                                                        | unknown   |                                                               |
@@ -82,7 +82,7 @@ were not seen.
 | `0x0ef` |           160 |         |                                                                        | unknown   |                                                               |
 | `0x0f0` |          5312 |         |                                                                        | unknown   |                                                               |
 | `0x0f2` |           390 |         | Securities: name, symbol, flags, type index, asset class and CUSIP    | confirmed | [investment lots](investment-lots.md#security-metadata-0x0f2)  |
-| `0x0f3` |           278 | `0x0f2` | Associated security record                                             | probable  | [securities](securities.md#associated-record-0x0f3)           |
+| `0x0f3` |           278 | `0x0f2` | Security ID per financial institution (BID)                            | confirmed | [securities](securities.md#associated-record-0x0f3)           |
 | `0x0f4` |            67 |         |                                                                        | unknown   |                                                               |
 | `0x0f5` |           209 |         |                                                                        | unknown   |                                                               |
 | `0x0f7` |           211 |         | Register transaction, one per transaction                              | confirmed | [transactions](transactions.md)                               |
@@ -120,7 +120,7 @@ were not seen.
 | `0x12f` |               |         |                                                                        | unknown   |                                                               |
 | `0x134` |           211 |         | Account-scoped index for `0x13c`                                       | confirmed |                                                               |
 | `0x135` |           360 | `0x134` | `0x134` sidecar                                                        | probable  | [record index](record-index.md#type-table)                    |
-| `0x13c` |           961 |         | Canonical financial (FI/downloaded) transaction                        | confirmed |                                                               |
+| `0x13c` |           961 |         | Canonical financial (FI/downloaded) transaction                        | confirmed | [transactions](transactions.md#fitids-0x086)                  |
 | `0x142` |               |         |                                                                        | unknown   |                                                               |
 | `0x143` |               |         |                                                                        | unknown   |                                                               |
 | `0x144` |           256 |         | Budget header                                                          | confirmed | [budgets](budgets.md)                                         |
