@@ -13,10 +13,10 @@ references point to the type `0x000` string pool.
 | `0x080` | `+0x2B0` | u32 | Description string ID; resolve through the string pool |
 | `0x080` | `+0x32A` | u16 | Group key |
 
-The group key references a type `0x07F` record by its `u32` key at `+0`. Type
-`0x07F` records are 135 bytes. Referenced records have a null-terminated name
-at `+4` (up to 60 bytes) and may have a second null-terminated text field at
-`+65` (up to 70 bytes). The meaning of the second field is unverified.
+The group key is the `+0x00` ID of a type `0x146` category group record;
+zero means no group. The layout and the group names used by budgets are in
+[budgets](budgets.md#category-group-0x146). Category groups are not type
+`0x07f` records; that type is the [tag catalog](tags.md).
 
 These layouts were observed in Quicken for Windows 27.1.69.53. Other builds
 may differ.

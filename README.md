@@ -27,17 +27,18 @@ Start with [Directory](docs/directory.md): every stream and record type, with li
 
 ### Records
 
-| Page                                                       | Covers                                                   |
-| ---------------------------------------------------------- | -------------------------------------------------------- |
-| [Accounts](docs/accounts.md)                               | Account families, IRA types, flags and credit limits     |
-| [Categories](docs/categories.md)                           | Category descriptions, group references and tax codes    |
-| [Tags](docs/tags.md)                                       | Tag record names, descriptions and hidden status          |
-| [Investment lots](docs/investment-lots.md)                 | Specific-ID lot assignments and security lot method     |
-| [Budgets](docs/budgets.md)                                 | Budget header and years (`0x144`, `0x14b`)               |
-| [Paychecks](docs/paychecks.md)                             | Paycheck definitions (`0x0c6`) and register links        |
-| [Saved reports](docs/saved-reports.md)                     | Report definitions (`0x120`)                             |
-| [Scheduled transactions](docs/scheduled-transactions.md)   | Scheduled and memorized transactions                     |
-| [Transaction annotations](docs/transaction-annotations.md) | Notes, flags and attachments (`0x113`, `0x14e`, `0x14d`) |
+| Page                                                       | Covers                                                      |
+| ---------------------------------------------------------- | ----------------------------------------------------------- |
+| [Accounts](docs/accounts.md)                               | Account families, IRA types, flags and credit limits        |
+| [Categories](docs/categories.md)                           | Category descriptions, group references and tax codes       |
+| [Tags](docs/tags.md)                                       | Tag record names, descriptions and hidden status            |
+| [Investment lots](docs/investment-lots.md)                 | Specific-ID lot assignments and security lot method         |
+| [Loans](docs/loans.md)                                     | Loan details and rate changes (`0x0cb`, `0x0cc`)            |
+| [Budgets](docs/budgets.md)                                 | Budget header, years and groups (`0x144`, `0x14b`, `0x146`) |
+| [Paychecks](docs/paychecks.md)                             | Paycheck definitions (`0x0c6`) and register links           |
+| [Saved reports](docs/saved-reports.md)                     | Report definitions (`0x120`)                                |
+| [Scheduled transactions](docs/scheduled-transactions.md)   | Scheduled and memorized transactions                        |
+| [Transaction annotations](docs/transaction-annotations.md) | Notes, flags and attachments (`0x113`, `0x14e`, `0x14d`)    |
 
 ## Behavior and data integrity
 

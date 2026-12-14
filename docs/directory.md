@@ -44,7 +44,7 @@ were not seen.
 | `0x063` |            92 |         |                                                                        | unknown   |                                                               |
 | `0x067` |           282 |         | Catalog rewritten on every save                                        | unknown   |                                                               |
 | `0x069` |            38 |         |                                                                        | unknown   |                                                               |
-| `0x07f` |           135 |         | Tag and category-group text catalog                                    | confirmed | [tags](tags.md), [categories](categories.md)                  |
+| `0x07f` |           135 |         | Tag catalog                                                            | confirmed | [tags](tags.md)                                               |
 | `0x080` |           850 |         | Account and category display-name catalog                              | confirmed | [accounts](accounts.md), [categories](categories.md)          |
 | `0x086` |           961 |         | Alternate FITID bridge to register references                          | confirmed |                                                               |
 | `0x08e` |           961 |         | Downloaded payee, paired with `0x0b7`                                  | probable  |                                                               |
@@ -72,8 +72,8 @@ were not seen.
 | `0x0ba` |            16 | `0x0b7` |                                                                        | unknown   |                                                               |
 | `0x0c2` |          2059 | `0x0fc` | Scheduled-transaction sidecar                                          | probable  | [record index](record-index.md#type-table)                    |
 | `0x0c6` |          2561 |         | Paycheck definitions                                                   | confirmed | [paychecks](paychecks.md)                                     |
-| `0x0cb` |          2560 |         |                                                                        | unknown   |                                                               |
-| `0x0cc` |            28 |         |                                                                        | unknown   |                                                               |
+| `0x0cb` |          2560 |         | Loan details, one per loan account                                     | confirmed | [loans](loans.md)                                             |
+| `0x0cc` |            28 |         | Loan rate and payment changes                                          | confirmed | [loans](loans.md#rate-changes-0x0cc)                          |
 | `0x0cd` |          1031 | `0x0a3` |                                                                        | unknown   |                                                               |
 | `0x0e7` |            78 | `0x0a3` |                                                                        | unknown   |                                                               |
 | `0x0e9` |           125 |         | Catalog rewritten on every save                                        | unknown   |                                                               |
@@ -81,13 +81,13 @@ were not seen.
 | `0x0ee` |          2478 | `0x0c6` |                                                                        | unknown   |                                                               |
 | `0x0ef` |           160 |         |                                                                        | unknown   |                                                               |
 | `0x0f0` |          5312 |         |                                                                        | unknown   |                                                               |
-| `0x0f2` |           390 |         | Securities (name decoded; symbol offset unknown)                       | probable  | [investment lots](investment-lots.md#average-cost)              |
+| `0x0f2` |           390 |         | Securities (name decoded; symbol offset unknown)                       | probable  | [investment lots](investment-lots.md#average-cost)            |
 | `0x0f3` |           278 | `0x0f2` | Security sidecar                                                       | probable  | [record index](record-index.md#type-table)                    |
 | `0x0f4` |            67 |         |                                                                        | unknown   |                                                               |
 | `0x0f5` |           209 |         |                                                                        | unknown   |                                                               |
 | `0x0f7` |           211 |         | Register transaction, one per transaction                              | confirmed | [paychecks](paychecks.md)                                     |
 | `0x0f8` |           360 | `0x0f7` | Register companion body; link field at +336                            | confirmed | [paychecks](paychecks.md)                                     |
-| `0x0f9` |           248 | `0x0f7` | Specific-ID investment lot assignments                                | confirmed | [investment lots](investment-lots.md)                          |
+| `0x0f9` |           248 | `0x0f7` | Specific-ID investment lot assignments                                 | confirmed | [investment lots](investment-lots.md)                         |
 | `0x0fa` |            56 |         | Transient token naming a record type                                   | probable  | [record index](record-index.md#token-0x0fa-56-bytes)          |
 | `0x0fc` |           211 |         | Scheduled transactions                                                 | probable  | [scheduled-transactions](scheduled-transactions.md)           |
 | `0x0fd` |               |         |                                                                        | unknown   |                                                               |
@@ -124,7 +124,7 @@ were not seen.
 | `0x142` |               |         |                                                                        | unknown   |                                                               |
 | `0x143` |               |         |                                                                        | unknown   |                                                               |
 | `0x144` |           256 |         | Budget header                                                          | confirmed | [budgets](budgets.md)                                         |
-| `0x146` |               |         |                                                                        | unknown   |                                                               |
+| `0x146` |            84 |         | Category groups                                                        | probable  | [budgets](budgets.md#category-group-0x146)                    |
 | `0x147` |               |         |                                                                        | unknown   |                                                               |
 | `0x148` |               |         |                                                                        | unknown   |                                                               |
 | `0x14a` |               |         |                                                                        | unknown   |                                                               |

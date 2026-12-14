@@ -34,14 +34,14 @@ see [Categories](categories.md).
 Interpret the subtype only within its family. For example, subtype 5 means
 vehicle for an asset and identifies an internal account for investments.
 
-| Family | Meaning     | Selected subtypes                                      |
-| -----: | ----------- | ------------------------------------------------------ |
-|      3 | Banking     | 1 savings (unverified)                                 |
-|      4 | Credit card |                                                        |
-|      5 | Cash        |                                                        |
-|      6 | Asset       | 3 house, 5 vehicle                                     |
-|      7 | Liability   | Includes loans                                         |
-|      8 | Investing   | See below                                              |
+| Family | Meaning     | Selected subtypes                               |
+| -----: | ----------- | ----------------------------------------------- |
+|      3 | Banking     | 1 savings (unverified)                          |
+|      4 | Credit card |                                                 |
+|      5 | Cash        |                                                 |
+|      6 | Asset       | 3 house, 5 vehicle                              |
+|      7 | Liability   | Loans have a `0x0cb` record ([loans](loans.md)) |
+|      8 | Investing   | See below                                       |
 
 ### Investments
 

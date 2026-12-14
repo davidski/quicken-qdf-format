@@ -1,0 +1,131 @@
+# Loans
+
+A loan account has one loan record (type `0x0cb`) and one rate-change row
+(type `0x0cc`) per change to its rate or payment. Both are top-level types.
+Integers are little-endian; amounts are signed 64-bit cents. Dates are day
+`u8`, month `u8`, year − 1900 `u16`.
+
+```text
+0x0cb loan
+  +0x00 loan ID     <-- 0x0cc +0x04 (each rate change)
+  +0x04 account handle = 0x080 +0x00 = 0x0a3 +0x04
+                    <-- 0x0fc +0x4e (payment schedule, see below)
+0x0a3 +0x00         <-- 0x14b budget item, kind 0x11 (see budgets)
+```
+
+## What makes an account a loan
+
+An account is a loan when a `0x0cb` record carries its handle at `+0x04`.
+The catalog family alone does not decide it: a liability account (family 7,
+see [accounts](accounts.md#account-families-and-subtypes)) without a `0x0cb`
+record is a plain liability.
+
+Budgets refer to a loan by the account record ID (`0x0a3 +0x00`), not by the
+handle; see [budgets](budgets.md#target-kind).
+
+## Loan (`0x0cb`)
+
+Item size 2,560 bytes.
+
+|  Offset | Width | Meaning                                                                              |
+| ------: | ----: | ------------------------------------------------------------------------------------ |
+|  `0x00` |     4 | Loan ID; `0x0cc` rows join on it                                                     |
+|  `0x04` |     2 | Loan account handle                                                                  |
+|  `0x12` |     8 | Original balance                                                                     |
+|  `0x1a` |     4 | Original length in hundredths of a year; `1500` is 15 years (unverified)             |
+|  `0x22` |     2 | Payments per year                                                                    |
+|  `0x24` |     4 | Opening date                                                                         |
+|  `0x28` |     2 | Calculation method; values 0 and 2 seen, meaning unknown (unverified)                |
+|  `0x2a` |     2 | Category handle, or 0; can equal split line 1's category; meaning unknown            |
+|  `0x32` |     2 | Payment object: 0 = scheduled transaction (`0x0fc`), 1 = memorized (`0x106`)         |
+|  `0x34` |     4 | Payment date at the last loan save; probably the next payment date then (unverified) |
+|  `0x38` |    65 | Payee (lender), Windows-1252, NUL-terminated                                         |
+|  `0x87` |     2 | Handle of the account the payment comes from                                         |
+|  `0xa1` |     2 | Split line count                                                                     |
+|  `0xa3` |   n/a | Split lines, `0x4d` bytes each                                                       |
+| `0x9f6` |     2 | Number of `0x0cc` rows for this loan                                                 |
+
+Current balance, current rate, next due date and remaining term are not
+stored. Derive them:
+
+- Current balance: the loan account's register balance.
+- Current rate and payment: the latest `0x0cc` row dated on or before the
+  as-of date.
+- Next due date: the linked schedule's next date.
+
+### Payment split lines
+
+Line *i* starts at `0xa3 + i × 0x4d`. The layout matches the paycheck line
+([paychecks](paychecks.md#definition-0x0c6)):
+
+| Offset | Width | Meaning                                    |
+| -----: | ----: | ------------------------------------------ |
+| `0x00` |     4 | Target: category, or account handle        |
+| `0x08` |     4 | Memo string ID ([string pool](strings.md)) |
+| `0x0c` |     8 | Amount; negative is paid out               |
+
+| Line | Target                                                  |
+| ---: | ------------------------------------------------------- |
+|    0 | The loan account (principal)                            |
+|    1 | The interest category                                   |
+|    2 | The loan account again (extra principal)                |
+|   3+ | Other amounts, such as escrow; a category or an account |
+
+Treat the lines as the payment template saved with the loan, not as the
+next payment's split. Line 0 appears to hold the full principal-and-interest
+payment, not the principal portion, with line 1 a separate interest figure
+(unverified). The live amount is on the linked schedule.
+
+## Rate changes (`0x0cc`)
+
+Item size 28 bytes. One row per change.
+
+| Offset | Width | Meaning                                      |
+| -----: | ----: | -------------------------------------------- |
+| `0x00` |     4 | Row ID                                       |
+| `0x04` |     4 | Loan ID (`0x0cb +0x00`)                      |
+| `0x08` |     4 | Effective date                               |
+| `0x0c` |     8 | Interest rate in percent, `f64` (6.8 = 6.8%) |
+| `0x14` |     8 | Payment from that date                       |
+
+- Row IDs are not in date order. Sort a loan's rows by `+0x08`.
+- The earliest row is the initial rate. It is dated on or after the opening
+  date.
+- A row can repeat the previous rate: rows also record payment changes, such
+  as an extra-principal or escrow change.
+
+## Payment schedule link
+
+The schedule and the loan point at each other through the loan account
+handle and a flag. Neither stores the other's record ID.
+
+- `0x0fc +0x4e` (`u32`, the schedule's category field) is the loan account
+  handle (`0x0cb +0x04`).
+- Bit `0x0800` of the `u16` at `0x105 +0x05` marks the schedule as a loan
+  payment.
+
+A schedule is a loan's payment when both hold. When `0x0cb +0x32` is 1, the
+payment is a memorized transaction (`0x106`) that targets the loan account
+handle instead (unverified).
+
+## Example
+
+Invented loan on account handle `0x1234`, record ID 9:
+
+```text
+0x0cb  +0x00 = 9   +0x04 = 0x1234   +0x12 = 20000000 (200,000.00)
+       +0x1a = 3000 (30 years)   +0x22 = 12   +0x24 = 01 03 7c 00 (2024-03-01)
+       +0x32 = 0   +0x38 = "Example Lender"   +0xa1 = 3   +0x9f6 = 2
+0x0cc  +0x00 = 40  +0x04 = 9   +0x08 = 01 04 7c 00   rate 6.5   payment 126414
+0x0cc  +0x00 = 41  +0x04 = 9   +0x08 = 01 04 7d 00   rate 6.5   payment 136414
+0x0fc  +0x4e = 0x1234          0x105 +0x05 bit 0x0800 set
+```
+
+## Open questions
+
+- Meaning of the calculation method at `+0x28` and of `+0x2a`.
+- Fields between `+0x79` and `+0x86` and after `+0x9f8`, which may hold the
+  compounding period, payment-period type or a balloon setting.
+- Whether extra principal is folded into split line 0 and the following
+  `0x0cc` payment after it changes.
+- Online, adjustable-rate and asset-linked loans were not observed.
