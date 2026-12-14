@@ -8,7 +8,7 @@ references point to the type `0x000` string pool.
 |---|---:|---:|---|
 | `0x080` | `+0x00` | u32 | Catalog handle |
 | `0x080` | `+0x05` | variable | Null-terminated display name |
-| `0x080` | `+0x2AD` | u16 | Tax reference in the upper 12 bits (`value >> 4`); lower four bits are not identified |
+| `0x080` | `+0x2AD` | u16 | Tax-line reference (`value >> 4`); `0x0000` and `0xFFFF` mean none |
 | `0x080` | `+0x2B0` | u32 | Description string ID; resolve through the string pool |
 | `0x080` | `+0x32A` | u16 | Group key |
 
@@ -17,8 +17,29 @@ The group key references a type `0x07F` record by its `u32` key at `+0`. Type
 at `+4` (up to 60 bytes) and may have a second null-terminated text field at
 `+65` (up to 70 bytes). The meaning of the second field is unverified.
 
-The tax reference is a code, not the line-item label. Its mapping to the
-displayed tax-line text is not documented here.
-
 These layouts were observed in Quicken for Windows 27.1.69.53. Other builds
 may differ.
+
+## Tax-line labels
+
+The category record stores only the numeric tax-line reference, not its
+label. The label text comes from `TAX.SCD`, a plain-text file in the Quicken
+program installation directory (not the data directory).
+
+- Encoding: ASCII or Windows-1252, with CRLF line endings.
+- Entry lines match `^\s*(\d+)\s+\S{3}\s+(.+?)\s*$`: a decimal reference, a
+  three-character code, then the label.
+- The first entry for a reference is the one to use. Other lines, such as
+  `End`, are not entries.
+- The meaning of the three-character code is unknown.
+
+Example (invented lines):
+
+```text
+101  LNN Sample income line
+101  LNN Sample repeated line
+End
+```
+
+A category with `+0x2AD` value `0x0650` has reference `0x065` (101). Its label
+is `Sample income line`, the first entry for 101.
