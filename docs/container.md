@@ -67,7 +67,7 @@ little-endian.
 
 | Offset | Size | Meaning                                     |
 | -----: | ---: | ------------------------------------------- |
-| `0x00` |    4 | `4`                                         |
+| `0x00` |    4 | Always `4`; reject other values. Meaning unknown |
 | `0x04` |    4 | Offset of the first series record; 0 = none |
 | `0x08` |   28 | Unknown                                     |
 
