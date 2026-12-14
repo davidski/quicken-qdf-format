@@ -81,7 +81,7 @@ were not seen.
 | `0x0ee` |          2478 | `0x0c6` |                                                                        | unknown   |                                                               |
 | `0x0ef` |           160 |         |                                                                        | unknown   |                                                               |
 | `0x0f0` |          5312 |         |                                                                        | unknown   |                                                               |
-| `0x0f2` |           390 |         | Securities: name and ticker                                            | confirmed | [securities](securities.md)                                   |
+| `0x0f2` |           390 |         | Securities: name, symbol, flags, type index, asset class and CUSIP    | confirmed | [investment lots](investment-lots.md#security-metadata-0x0f2)  |
 | `0x0f3` |           278 | `0x0f2` | Associated security record                                             | probable  | [securities](securities.md#associated-record-0x0f3)           |
 | `0x0f4` |            67 |         |                                                                        | unknown   |                                                               |
 | `0x0f5` |           209 |         |                                                                        | unknown   |                                                               |
