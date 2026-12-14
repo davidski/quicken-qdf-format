@@ -99,8 +99,10 @@ Item size 28 bytes. One row per change.
 The schedule and the loan point at each other through the loan account
 handle and a flag. Neither stores the other's record ID.
 
-- `0x0fc +0x4e` (`u32`, the schedule's category field) is the loan account
-  handle (`0x0cb +0x04`).
+- `0x0fc +0x4e` (`u32`, the schedule's category field) holds the loan account
+  handle (`0x0cb +0x04`). Because the value is an account, it is a transfer to
+  the loan account, not a category: read it as the schedule's transfer
+  account.
 - Bit `0x0800` of the `u16` at `0x105 +0x05` marks the schedule as a loan
   payment.
 
