@@ -142,7 +142,8 @@ Each type has an item size and a parent type, and its own leaf chain. A
 sidecar type's records carry the record ID of their parent record: a `0x113`
 record's ID, like its `+0x00`, is the ref of its `0x0f7` record. There is at
 most one current (`seq` 0) sidecar record per parent record. Sizes and parents
-per type are in [directory](directory.md).
+per type are in [directory](directory.md). Tag fields in type `0x07f` are
+listed in [tags](tags.md).
 
 | Parent  | Sidecar types                                                         |
 | ------- | --------------------------------------------------------------------- |
