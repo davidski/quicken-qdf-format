@@ -41,8 +41,9 @@ The 390-byte security record stores the symbol at `+0x91`, Watch as bit `0x40`
 of byte `+0xB2`, a raw investment-type index at `+0xB3`, Hide as bit `0x10` of
 byte `+0xB4`, Download Quotes as bit `0x80` of byte `+0xB4`, average cost as
 bit `0x20` of byte `+0xB4`, an asset-class code as a u16 at `+0xC0`, and a
-fallback string-pool reference for the CUSIP ID at `+0xD4`. Type `0x0f3`
-records can store per-BID CUSIP references. The type byte is a 1-based
+fallback string-pool reference for the CUSIP ID at `+0xD4`. The security
+ID used for each financial institution is in the associated `0x0f3` record
+([securities](securities.md#associated-record-0x0f3)). The type byte is a 1-based
 index into the investment table in the file header, not a type label. Asset-class
 labels depend on the country profile. The `+0xD4` reference supplies fallback
 identifier text.

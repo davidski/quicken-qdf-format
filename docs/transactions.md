@@ -136,6 +136,12 @@ The rest is unknown.
 Item size 961 bytes. `+0` is a register reference and `+0x81` is the
 financial institution's transaction ID (FITID), NUL-terminated.
 
+`+0x3ac` is a `u32` holding the BID of the institution the downloaded row came
+from; 0 = none (see [accounts](accounts.md#financial-institution-id-bid)). The
+canonical downloaded transaction (`0x13c`, also 961 bytes) has the same field
+at the same offset. An account's rows can switch BID over time when the
+institution changes.
+
 ## Open questions
 
 - Memo location in `0x0f7`.
