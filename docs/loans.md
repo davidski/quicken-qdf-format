@@ -125,9 +125,4 @@ Invented loan on account handle `0x1234`, record ID 9:
 
 ## Open questions
 
-- Meaning of the calculation method at `+0x28` and of `+0x2a`.
-- Fields between `+0x79` and `+0x86` and after `+0x9f8`, which may hold the
-  compounding period, payment-period type or a balloon setting.
-- Whether extra principal is folded into split line 0 and the following
-  `0x0cc` payment after it changes.
-- Online, adjustable-rate and asset-linked loans were not observed.
+See [open questions](open-questions.md#loans).

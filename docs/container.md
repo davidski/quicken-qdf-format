@@ -60,3 +60,7 @@ Page kinds and slot layout are in [record index](record-index.md).
 ## QPH price history
 
 The `.QPH` price-history layout is in [securities](securities.md#price-history-qph).
+
+## Open questions
+
+See [open questions](open-questions.md#container).

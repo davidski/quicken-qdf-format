@@ -108,3 +108,7 @@ A date can have several rows. A workable precedence for picking one is mode
 row in chain order on ties (unverified as Quicken's own rule).
 
 Some prefix and row bytes are unknown.
+
+## Open questions
+
+See [open questions](open-questions.md#securities).

@@ -157,3 +157,7 @@ With category groups 1 and 2 in use, the built-in groups get IDs 3 (loan
 payments), 4 (paychecks) and 5 (savings goals).
 
 The sign convention for expense amounts is unverified.
+
+## Open questions
+
+See [open questions](open-questions.md#budgets).

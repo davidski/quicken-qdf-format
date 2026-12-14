@@ -1,0 +1,83 @@
+# Open questions
+
+Unresolved points, grouped by page. Each page links here.
+
+## [Container](container.md)
+
+- Internal layouts of `.IDX`, `.QEL` and `.QTX`.
+- The `.IDX` row size and pointer offset, both unverified.
+- Whether `.IDX` is rebuildable.
+
+## [Record index](record-index.md)
+
+- Meaning of `seq` ≥ 1 records.
+- Whether files with freed leaf pages need the chain walk rather than a scan
+  of all kind-8 pages.
+- Kind 1 and kind 3 pages.
+
+## [String pool](strings.md)
+
+- The `+4` field.
+- Whether `+8` is a reference count.
+
+## [Transactions](transactions.md)
+
+- Memo location in `0x0f7`.
+- Layout of `0x0b3` records with sequence 1 and higher.
+- Other `0x0f7` flag bits and unknown bytes.
+- Investment action (bought, sold, dividend and so on) location.
+
+## [Accounts](accounts.md)
+
+- Investment subtypes and IRA designations marked unverified.
+
+## [Categories](categories.md)
+
+- Meaning of the three-character code in tax-line labels.
+
+## [Securities](securities.md)
+
+- Unknown `0x0f2` bytes.
+- Some `.QPH` prefix and row bytes.
+- Meaning of the `.QPH` record types 0, 10, 40, 50 and 60.
+
+## [Loans](loans.md)
+
+- Meaning of the calculation method at `+0x28` and of `+0x2a`.
+- Fields between `+0x79` and `+0x86` and after `+0x9f8`, which may hold the
+  compounding period, payment-period type or a balloon setting.
+- Whether extra principal is folded into split line 0 and the following
+  `0x0cc` payment after it changes.
+- Online, adjustable-rate and asset-linked loans were not observed.
+
+## [Budgets](budgets.md)
+
+- Target flag bits other than those documented, for example `0x0002` and `0x0200`.
+- What triggers historical budget maintenance.
+- The sign convention for expense amounts.
+
+## [Paychecks](paychecks.md)
+
+- Line types 3, 4 and other values.
+- Whether layouts and `+336` are stable across builds.
+- What other `+336` values point to.
+- Whether `0x0f8` and `0x0f7` refs always match.
+- Name field length (at most 67 bytes if it ends at `0x47`; unverified).
+
+## [Saved reports](saved-reports.md)
+
+- Most component words and the filter trailer.
+- Report type number to name mapping.
+- Width of each group capacity entry.
+
+## [Scheduled and memorized transactions](scheduled-transactions.md)
+
+- Field offsets in `0x0fc`, `0x105` and `0x106`.
+- Roles of the sidecar and companion types.
+- Schedule groups and their link to memorized transactions.
+
+## [Transaction notes, flags and attachments](transaction-annotations.md)
+
+- Flag colours other than Green.
+- `0x14e` entry `+0x08`, `0x14d` `+0x52a`, and the `0x14f`/`0x150` variants.
+- Cloud-only attachments (location ≠ 0).

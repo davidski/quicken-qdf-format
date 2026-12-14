@@ -161,7 +161,4 @@ in other builds is unverified.
 
 ## Open questions
 
-- Meaning of `seq` ≥ 1 records.
-- Whether files with freed leaf pages need the chain walk rather than a scan
-  of all kind-8 pages.
-- Kind 1 and kind 3 pages.
+See [open questions](open-questions.md#record-index).

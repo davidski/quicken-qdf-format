@@ -105,8 +105,4 @@ Not stored, or not linked:
 
 ## Open questions
 
-- Line types 3, 4 and other values.
-- Whether layouts and `+336` are stable across builds.
-- What other `+336` values point to.
-- Whether `0x0f8` and `0x0f7` refs always match.
-- Name field length (at most 67 bytes if it ends at `0x47`; unverified).
+See [open questions](open-questions.md#paychecks).

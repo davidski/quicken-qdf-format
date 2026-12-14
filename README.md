@@ -36,7 +36,8 @@ Start with [Directory](docs/directory.md): every stream and record type, with li
 | [Record index](docs/record-index.md) | Page kinds, slots, record pointers, index leaves, type table |
 | [String pool](docs/strings.md)       | Type `0x000` text records                                    |
 | [Data types](docs/data-types.md)     | Dates, amounts, share64, text, handles, pointers             |
-| [Coverage](docs/coverage.md)         | What is known per area, and the main gaps                    |
+| [Coverage](docs/coverage.md)         | How well each area is understood                             |
+| [Open questions](docs/open-questions.md) | Unresolved points, by page                               |
 
 ### Records
 
