@@ -144,7 +144,4 @@ institution changes.
 
 ## Open questions
 
-- Memo location in `0x0f7`.
-- Layout of `0x0b3` records with sequence 1 and higher.
-- Other `0x0f7` flag bits and unknown bytes.
-- Investment action (bought, sold, dividend and so on) location.
+See [open questions](open-questions.md#transactions).

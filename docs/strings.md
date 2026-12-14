@@ -34,5 +34,4 @@ is masking or a coincidence is unverified. Treat the ID as "no string".
 
 ## Open questions
 
-- The `+4` field.
-- Whether `+8` is a reference count.
+See [open questions](open-questions.md#string-pool).

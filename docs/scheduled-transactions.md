@@ -77,6 +77,4 @@ links no longer share a group ID.
 
 ## Open questions
 
-- Field offsets in `0x0fc`, `0x105` and `0x106`.
-- Roles of the sidecar and companion types.
-- Schedule groups and their link to memorized transactions.
+See [open questions](open-questions.md#scheduled-and-memorized-transactions).

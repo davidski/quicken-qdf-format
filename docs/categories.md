@@ -44,3 +44,7 @@ End
 
 A category with `+0x2AD` value `0x0650` has reference `0x065` (101). Its label
 is `Sample income line`, the first entry for 101.
+
+## Open questions
+
+See [open questions](open-questions.md#categories).

@@ -88,6 +88,4 @@ Other groups are unknown. How a populated category group is applied
 
 ## Open questions
 
-- Most component words and the filter trailer.
-- Report type number to name mapping.
-- Width of each group capacity entry.
+See [open questions](open-questions.md#saved-reports).

@@ -113,3 +113,7 @@ downloading. The file stores no institution names; the BID is only a number.
 Downloaded transactions record the BID they came from;
 see [transactions](transactions.md#fitids-0x086). Securities keep a per-BID
 security ID; see [securities](securities.md#associated-record-0x0f3).
+
+## Open questions
+
+See [open questions](open-questions.md#accounts).

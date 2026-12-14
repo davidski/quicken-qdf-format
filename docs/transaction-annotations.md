@@ -121,6 +121,4 @@ unverified.
 
 ## Open questions
 
-- Flag colours other than Green.
-- `0x14e` entry `+0x08`, `0x14d` `+0x52a`, and the `0x14f`/`0x150` variants.
-- Cloud-only attachments (location ≠ 0).
+See [open questions](open-questions.md#transaction-notes-flags-and-attachments).

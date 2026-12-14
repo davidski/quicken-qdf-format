@@ -29,9 +29,7 @@ more than 10 closes. Each entry has this layout:
 | `+8` | `u64` | Shares closed, in the acquisition lot's terms |
 | `+16` | `u64` | The same shares in the closing transaction's terms |
 
-The share values use the share64 encoding: bit 63 is set, bits 62–32 hold the
-fraction scaled by 10⁸, and bits 31–0 hold whole shares. Bit 31 is the sign
-bit in register rows ([transactions](transactions.md#shares-share64)); lot
+The share values use the [share64](data-types.md#share64) encoding; lot
 entries were only seen with positive values. The two share fields
 can differ when a stock split occurs between acquisition and close.
 
