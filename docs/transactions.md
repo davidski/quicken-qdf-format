@@ -1,0 +1,144 @@
+# Transactions
+
+Each register transaction is one `0x0f7` record. Associated records keyed by
+its register reference carry the rest: split lines (`0x0b3`), a companion
+body (`0x0f8`), investment lot assignments (`0x0f9`) and notes and flags
+(`0x113`). Integers are little-endian; amounts are signed 64-bit cents.
+Layouts observed with build 27.1.69.53.
+
+```text
+0x0f7 register row (+0x00 register ref)
+  ├─ 0x0b3 split lines        (+0 = register ref)
+  ├─ 0x0f8 companion body     (+0 = register ref)
+  ├─ 0x0f9 lot assignments    (+0 = register ref)    see investment lots
+  ├─ 0x113 note and flag      (record ID = register ref)
+  ├─ +0x04 ──► 0x080 account
+  ├─ +0x4E ──► 0x080 category or transfer account
+  ├─ +0x52 ──► 0x07f tag
+  ├─ +0x63 ──► 0x000 string pool (payee)
+  └─ +0x85 ──► 0x0f2 security (investment rows)
+```
+
+## Register row (`0x0f7`)
+
+Item size 211 bytes.
+
+|  Offset | Width | Meaning                                                                       |
+| ------: | ----: | ----------------------------------------------------------------------------- |
+| `+0x00` |     4 | Register reference                                                            |
+| `+0x04` |     2 | Account handle (`0x080` `+0x00`)                                              |
+| `+0x06` |     1 | Day                                                                           |
+| `+0x07` |     1 | Month                                                                         |
+| `+0x08` |     2 | Year − 1900                                                                   |
+| `+0x0A` |     4 | Numeric check number plus 1000; see [check numbers](#check-numbers)           |
+| `+0x24` |     8 | Amount, signed cents                                                          |
+| `+0x2C` |    13 | Text check number, Windows-1252, NUL-terminated                               |
+| `+0x4E` |     4 | Category handle, or account handle for a transfer                             |
+| `+0x52` |     4 | Tag handle (`0x07f` `+0x00`)                                                  |
+| `+0x56` |     4 | Register reference of the other side of a transfer; see [transfers](#transfers) |
+| `+0x5F` |     4 | Flags; see [flags](#flags)                                                    |
+| `+0x63` |     4 | Payee string ID: the payee as displayed, after renaming                       |
+| `+0x85` |     4 | Security reference (`0x0f2` `+0x00`); investment rows only                    |
+| `+0x89` |     8 | Shares, signed share64; investment rows only                                  |
+| `+0xAB` |     8 | Commission or fee, cents; 0 on rows that are not trades                       |
+
+Other bytes are unknown. The memo is not at a known offset.
+
+A handle at `+0x4E` that matches an account in the `0x080` catalog is a
+transfer; otherwise it is a category. Resolve both through
+[accounts](accounts.md) and [categories](categories.md).
+
+### Flags
+
+`+0x5F` is a `u32` bit field.
+
+| Bits | Meaning                                                                    |
+| ---: | -------------------------------------------------------------------------- |
+|  2–3 | Cleared status: `0` uncleared, `1` cleared, `2` reconciled                 |
+|   16 | Has lot assignments in `0x0f9` ([investment lots](investment-lots.md))     |
+
+Other bits are unknown.
+
+### Check numbers
+
+A check number is stored in one of two places:
+
+- **Text** at `+0x2C`, for values such as `ATM` or `EFT`. Use it when it is
+  non-empty and printable.
+- **Number** at `+0x0A` as `n + 1000`. Values below 1000 mean no number.
+  Investment rows use this field for something else; ignore it there.
+
+### Transfers
+
+`+0x56` holds the register reference of the matching row in the other
+account. `0`, `0xFFFFFFFF` or the row's own reference mean the row is not a
+transfer. The other side usually points back, but not always; do not
+assume the link is symmetric.
+
+### Shares (share64)
+
+Shares use the share64 encoding also used by [investment lots](investment-lots.md):
+
+- Bit 63 is always set.
+- Bits 62–32 hold the fraction in units of 10⁻⁸.
+- Bits 30–0 hold the whole part.
+- Bit 31 is the sign: set means negative.
+
+Example (invented): `-2.5` shares is high word `0x80000000 + 50000000`, low
+word `0x80000002`.
+
+Shares are negative when they leave the account. The price per share is not
+stored in the register row.
+
+## Split lines (`0x0b3`)
+
+Item size 778 bytes. A split transaction has one `0x0b3` record holding up to
+10 lines. A transaction that is not split has no `0x0b3` record.
+
+| Offset          | Width | Meaning                                    |
+| --------------- | ----: | ------------------------------------------ |
+| `+0`            |     4 | Register reference (`0x0f7` `+0x00`)       |
+| `+4`            |     2 | Sequence number; `0` is the first record   |
+| `+6`            |     2 | Line count in this record, 1 to 10         |
+| `+8 + 77 × i`   |    77 | Line *i*                                   |
+
+Each line:
+
+| Offset | Width | Meaning                                                  |
+| -----: | ----: | -------------------------------------------------------- |
+|   `+0` |     4 | Category handle, or account handle for a transfer; 0 = none |
+|   `+4` |     4 | Tag handle                                               |
+|   `+8` |     4 | Memo string ID                                           |
+|  `+12` |     8 | Amount, signed cents                                     |
+
+The rest of the line is unknown. The lines sum to the register amount. The
+same 77-byte line shape appears in [paychecks](paychecks.md) and
+[loans](loans.md).
+
+A transaction can have more than 10 lines. Sequence numbers 1 and higher
+probably continue the list, as they do for `0x0f9` (unverified).
+
+Invented example, a 120.00 payment split two ways:
+
+| Line | `+0` target     | `+12` amount |
+| ---: | --------------- | -----------: |
+|    0 | Groceries       |      −80.00  |
+|    1 | Household       |      −40.00  |
+
+## Companion body (`0x0f8`)
+
+Item size 360 bytes, one per `0x0f7` record. `+0` is the register reference.
+`+336` is a link field described in [paychecks](paychecks.md#register-link-0x0f8-336).
+The rest is unknown.
+
+## FITIDs (`0x086`)
+
+Item size 961 bytes. `+0` is a register reference and `+0x81` is the
+financial institution's transaction ID (FITID), NUL-terminated.
+
+## Open questions
+
+- Memo location in `0x0f7`.
+- Layout of `0x0b3` records with sequence 1 and higher.
+- Other `0x0f7` flag bits and unknown bytes.
+- Investment action (bought, sold, dividend and so on) location.

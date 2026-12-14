@@ -10,7 +10,7 @@ page that covers it.
 | `.QDF`      | stream  | Paged datastore holding the record types below  | [container](container.md), [record index](record-index.md)               |
 | `.IDX`      | stream  | Index with pointers to `0x0f7` register slots   | [container](container.md)                                                |
 | `.QEL`      | stream  | Online-services and downloaded-transaction data | [container](container.md)                                                |
-| `.QPH`      | stream  | Security price history                          | [container](container.md#qph-price-history)                              |
+| `.QPH`      | stream  | Security price history                          | [securities](securities.md#price-history-qph)                            |
 | `.QTX`      | stream  | Tax data                                        | [container](container.md)                                                |
 | `Attach`    | storage | Attachment files under `Attach/Txn/<%08X ref>/` | [transaction annotations](transaction-annotations.md#attachment-streams) |
 | `KMS`       | storage | AWS KMS-related key-management section          | [container](container.md#streams)                                        |
@@ -46,7 +46,7 @@ were not seen.
 | `0x069` |            38 |         |                                                                        | unknown   |                                                               |
 | `0x07f` |           135 |         | Tag catalog                                                            | confirmed | [tags](tags.md)                                               |
 | `0x080` |           850 |         | Account and category display-name catalog                              | confirmed | [accounts](accounts.md), [categories](categories.md)          |
-| `0x086` |           961 |         | Alternate FITID bridge to register references                          | confirmed |                                                               |
+| `0x086` |           961 |         | Downloaded transaction ID (FITID) to register reference                | confirmed | [transactions](transactions.md#fitids-0x086)                  |
 | `0x08e` |           961 |         | Downloaded payee, paired with `0x0b7`                                  | probable  |                                                               |
 | `0x096` |            50 |         | Generic cross-family identity links; 48-bit group ID and stamp         | confirmed | [record index](record-index.md#identity-links-0x096-50-bytes) |
 | `0x097` |               |         |                                                                        | unknown   |                                                               |
@@ -66,7 +66,7 @@ were not seen.
 | `0x0ac` |            46 | `0x0a3` |                                                                        | unknown   |                                                               |
 | `0x0ad` |          5493 | `0x0a3` |                                                                        | unknown   |                                                               |
 | `0x0ae` |           191 | `0x0a3` |                                                                        | unknown   |                                                               |
-| `0x0b3` |           778 | `0x0f7` | Posted split parent, 77-byte split lines                               | probable  | [paychecks](paychecks.md)                                     |
+| `0x0b3` |           778 | `0x0f7` | Split lines, up to 10 per record                                       | confirmed | [transactions](transactions.md#split-lines-0x0b3)             |
 | `0x0b7` |           211 |         | User side of downloaded payee, paired with `0x08e`                     | probable  |                                                               |
 | `0x0b8` |           360 | `0x0b7` |                                                                        | unknown   |                                                               |
 | `0x0ba` |            16 | `0x0b7` |                                                                        | unknown   |                                                               |
@@ -81,12 +81,12 @@ were not seen.
 | `0x0ee` |          2478 | `0x0c6` |                                                                        | unknown   |                                                               |
 | `0x0ef` |           160 |         |                                                                        | unknown   |                                                               |
 | `0x0f0` |          5312 |         |                                                                        | unknown   |                                                               |
-| `0x0f2` |           390 |         | Securities (name decoded; symbol offset unknown)                       | probable  | [investment lots](investment-lots.md#average-cost)            |
-| `0x0f3` |           278 | `0x0f2` | Security sidecar                                                       | probable  | [record index](record-index.md#type-table)                    |
+| `0x0f2` |           390 |         | Securities: name and ticker                                            | confirmed | [securities](securities.md)                                   |
+| `0x0f3` |           278 | `0x0f2` | Associated security record                                             | probable  | [securities](securities.md#associated-record-0x0f3)           |
 | `0x0f4` |            67 |         |                                                                        | unknown   |                                                               |
 | `0x0f5` |           209 |         |                                                                        | unknown   |                                                               |
-| `0x0f7` |           211 |         | Register transaction, one per transaction                              | confirmed | [paychecks](paychecks.md)                                     |
-| `0x0f8` |           360 | `0x0f7` | Register companion body; link field at +336                            | confirmed | [paychecks](paychecks.md)                                     |
+| `0x0f7` |           211 |         | Register transaction, one per transaction                              | confirmed | [transactions](transactions.md)                               |
+| `0x0f8` |           360 | `0x0f7` | Register companion body; link field at +336                            | confirmed | [transactions](transactions.md#companion-body-0x0f8)          |
 | `0x0f9` |           248 | `0x0f7` | Specific-ID investment lot assignments                                 | confirmed | [investment lots](investment-lots.md)                         |
 | `0x0fa` |            56 |         | Transient token naming a record type                                   | probable  | [record index](record-index.md#token-0x0fa-56-bytes)          |
 | `0x0fc` |           211 |         | Scheduled transactions                                                 | probable  | [scheduled-transactions](scheduled-transactions.md)           |

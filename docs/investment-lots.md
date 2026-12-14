@@ -30,12 +30,14 @@ more than 10 closes. Each entry has this layout:
 | `+16` | `u64` | The same shares in the closing transaction's terms |
 
 The share values use the share64 encoding: bit 63 is set, bits 62–32 hold the
-fraction scaled by 10⁸, and bits 31–0 hold whole shares. The two share fields
+fraction scaled by 10⁸, and bits 31–0 hold whole shares. Bit 31 is the sign
+bit in register rows ([transactions](transactions.md#shares-share64)); lot
+entries were only seen with positive values. The two share fields
 can differ when a stock split occurs between acquisition and close.
 
 ## Average cost
 
-Byte `0xB4`, bit 5 of a `0x0f2` security record appears to indicate that the
+Byte `0xB4`, bit 5 of a `0x0f2` [security](securities.md) record appears to indicate that the
 security uses average cost. This interpretation is probable, not confirmed.
 The setting is per security.
 
