@@ -1,0 +1,93 @@
+# Securities
+
+A security is one `0x0f2` record. Investment register rows refer to it by
+its security reference, and the `.QPH` stream holds its price history.
+Integers are little-endian. Layouts observed with build 27.1.69.53.
+
+```text
+0x0f2 security (+0x00 security reference)
+  ├─ 0x0f3 associated record          (+0 = security reference)
+  ├─ 0x0f7 +0x85 investment rows      see transactions
+  └─ .QPH series, by ticker or handle  see price history below
+```
+
+## Security (`0x0f2`)
+
+Item size 390 bytes.
+
+|  Offset | Width | Meaning                                                       |
+| ------: | ----: | ------------------------------------------------------------- |
+| `+0x00` |     4 | Security reference                                            |
+| `+0x04` |   n/a | Full name, Windows-1252, NUL-terminated                       |
+| `+0x91` |   n/a | Ticker symbol, Windows-1252, NUL-terminated; empty when none  |
+| `+0xB4` |     1 | Bit 5: uses average cost (probable; see [investment lots](investment-lots.md#average-cost)) |
+
+Other bytes are unknown. A security need not have a ticker.
+
+## Associated record (`0x0f3`)
+
+Item size 278 bytes. `+0` is a security reference. Not every security has
+one. The rest of the layout is unknown.
+
+## Holdings and prices
+
+No holdings table is documented. A holding can be computed by summing the
+signed shares of a security's register rows (`0x0f7` `+0x89`, see
+[transactions](transactions.md#shares-share64)) per account (unverified
+against Quicken's own totals). The register row does not store a price per
+share; prices come from `.QPH`.
+
+## Price history (`.QPH`)
+
+`.QPH` is a set of linked lists. Read it by following offsets, not by
+position. All offsets are from the start of the stream; integers are
+little-endian.
+
+### Prefix
+
+| Offset | Size | Meaning                                     |
+| -----: | ---: | ------------------------------------------- |
+| `0x00` |    4 | Always `4`; reject other values. Meaning unknown |
+| `0x04` |    4 | Offset of the first series record; 0 = none |
+| `0x08` |   28 | Unknown                                     |
+
+### Series record (51 bytes)
+
+| Offset | Size | Meaning                                             |
+| -----: | ---: | --------------------------------------------------- |
+| `0x00` |    4 | Offset of the next series record; 0 ends the list   |
+| `0x04` |    4 | Kind: `1` ticker series, `2` security-handle series |
+| `0x08` |   39 | Kind 1: ticker, Windows-1252, NUL-padded            |
+| `0x2d` |    2 | Kind 2: security handle (unverified)                |
+| `0x2f` |    4 | Offset of the series' first quote row; 0 = none     |
+
+### Quote row (54 bytes)
+
+Rows form a chain per series. Rows need not be contiguous or in stream order.
+
+| Offset | Size | Meaning                                                                             |
+| -----: | ---: | ----------------------------------------------------------------------------------- |
+| `0x00` |    4 | Offset of the next row; 0 ends the chain                                            |
+| `0x04` |    3 | Date: day, month, year − 1900                                                       |
+| `0x08` |    4 | Record type; observed 0, 10, 40, 50, 60; meaning unknown                            |
+| `0x10` |    2 | Mode: `1` manual/transaction, `3` manual, `7`/`15` downloaded, `9` close and volume |
+| `0x12` |    8 | Close, encoded                                                                      |
+| `0x1a` |    8 | High, encoded; 0 = empty                                                            |
+| `0x22` |    8 | Low, encoded; 0 = empty                                                             |
+| `0x2a` |    4 | Volume, signed                                                                      |
+| `0x2e` |    4 | Multiplier, usually 1 (unverified)                                                  |
+| `0x32` |    4 | Source code, usually 1 (unverified)                                                 |
+
+Encoded prices are 64-bit little-endian. The low `u32` is the whole part. The
+high `u32` is `0x80000000` plus the fraction in units of 1e-8. Example: 123.45
+stores low `123` and high `0x80000000 + 45000000`. Zero means empty.
+
+A row belongs to the series whose chain contains it. The series ticker
+(kind 1) or handle (kind 2) names the security. One ticker can name several
+securities.
+
+A date can have several rows. A workable precedence for picking one is mode
+`1`, then `3`, then `7` or `15`, then `9`, then any other, keeping the first
+row in chain order on ties (unverified as Quicken's own rule).
+
+Some prefix and row bytes are unknown.

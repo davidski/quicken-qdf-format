@@ -60,20 +60,10 @@ is a general link field: other nonzero values point to objects that are not
 paychecks and are not identified. A value that happens to equal a `0x0c6`
 record ID (`+0x00`) is not a paycheck link.
 
-### Register record fields used here (`0x0f7`, 211 bytes)
+### Register record fields
 
-|  Offset | Width | Meaning                               |
-| ------: | ----: | ------------------------------------- |
-|    `+0` |     4 | Transaction ref                       |
-|    `+4` |     2 | Account handle                        |
-|    `+6` |     1 | Day                                   |
-|    `+7` |     1 | Month                                 |
-|    `+8` |     2 | Year − 1900                           |
-| `+0x24` |     8 | Amount                                |
-| `+0x4E` |     4 | Category handle                       |
-| `+0x52` |     4 | Tag                                   |
-| `+0x56` |     4 | Transfer account; `0xFFFFFFFF` = none |
-| `+0x63` |     4 | Payee string ID (unverified)          |
+The `0x0f7` register row layout (account, date, amount, category, payee) is in
+[transactions](transactions.md#register-row-0x0f7).
 
 ## Split lines
 
@@ -95,9 +85,8 @@ Invented example, net deposit 3,317.50:
 |    6 | Transfer to `401k Account` (employer match) |  −200.00 |
 |    7 | Employer match income                       |   200.00 |
 
-The record layout of register split lines is not documented here. Type
-`0x0b3` (778 bytes, 77-byte lines, sidecar of `0x0f7`) is probably the posted
-split parent (unverified).
+The split lines are stored in `0x0b3`; see
+[transactions](transactions.md#split-lines-0x0b3).
 
 ## What is and isn't stored
 

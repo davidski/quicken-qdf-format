@@ -20,7 +20,7 @@ Start with [Directory](docs/directory.md): every stream and record type, with li
 
 | Page                                 | Covers                                                       |
 | ------------------------------------ | ------------------------------------------------------------ |
-| [Container](docs/container.md)       | CFB streams, `.QDF` page framing, `.QPH` price history       |
+| [Container](docs/container.md)       | CFB streams, `.QDF` page framing                             |
 | [Directory](docs/directory.md)       | Every stream and record type: item size, parent, purpose     |
 | [Record index](docs/record-index.md) | Page kinds, slots, record pointers, index leaves, type table |
 | [String pool](docs/strings.md)       | Type `0x000` text records                                    |
@@ -29,6 +29,8 @@ Start with [Directory](docs/directory.md): every stream and record type, with li
 
 | Page                                                       | Covers                                                      |
 | ---------------------------------------------------------- | ----------------------------------------------------------- |
+| [Transactions](docs/transactions.md)                       | Register rows, cleared status, transfers and split lines    |
+| [Securities](docs/securities.md)                           | Security names and tickers, `.QPH` price history            |
 | [Accounts](docs/accounts.md)                               | Account families, IRA types, flags and credit limits        |
 | [Categories](docs/categories.md)                           | Category descriptions, group references and tax codes       |
 | [Tags](docs/tags.md)                                       | Tag record names, descriptions and hidden status            |
