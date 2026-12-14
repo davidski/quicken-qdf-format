@@ -44,8 +44,8 @@ were not seen.
 | `0x063` |            92 |         |                                                                        | unknown   |                                                               |
 | `0x067` |           282 |         | Catalog rewritten on every save                                        | unknown   |                                                               |
 | `0x069` |            38 |         |                                                                        | unknown   |                                                               |
-| `0x07f` |           135 |         |                                                                        | unknown   |                                                               |
-| `0x080` |           850 |         | Account and category display-name catalog                              | confirmed | [accounts](accounts.md)                                       |
+| `0x07f` |           135 |         | Tag and category-group text catalog                                    | probable  | [categories](categories.md)                                   |
+| `0x080` |           850 |         | Account and category display-name catalog                              | confirmed | [accounts](accounts.md), [categories](categories.md)          |
 | `0x086` |           961 |         | Alternate FITID bridge to register references                          | confirmed |                                                               |
 | `0x08e` |           961 |         | Downloaded payee, paired with `0x0b7`                                  | probable  |                                                               |
 | `0x096` |            50 |         | Generic cross-family identity links; 48-bit group ID and stamp         | confirmed | [record index](record-index.md#identity-links-0x096-50-bytes) |

@@ -26,6 +26,9 @@ matching account. Keep missing metadata distinct from zero-valued fields.
 For credit cards, a stored zero does not establish whether the user entered
 a zero limit or left it unset.
 
+For category descriptions, group references and tax codes in the same catalog,
+see [Categories](categories.md).
+
 ## Account families and subtypes
 
 Interpret the subtype only within its family. For example, subtype 5 means
