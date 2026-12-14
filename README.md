@@ -6,10 +6,21 @@ A reference for the Quicken for Windows data file (`.QDF`). Layouts were
 observed with Quicken for Windows build 27.1.69.53; some were also seen with
 27.1.68.x. Other versions may differ.
 
+## Who this is for
+
+People writing their own reader for Quicken data, checking what an export
+contains, or preserving long-lived financial records in an open format. It
+describes layouts only. It does not cover how to read the file's contents.
+For a working implementation that writes the data to SQLite, see
+[quicken-exporter](https://github.com/davidski/quicken-exporter).
+
+[Coverage](docs/coverage.md) summarizes what is known and what is not.
+
 The .QDF stream pages and attachment streams are encrypted by Quicken; layouts describe the decrypted contents.
 
 Conventions: integers are little-endian; offsets are hexadecimal unless
-plain decimal; record types are written `0x0f7`. Fields not confirmed in
+plain decimal; record types are written `0x0f7`. Shared encodings (dates,
+amounts, shares, text, handles) are in [data types](docs/data-types.md). Fields not confirmed in
 real files are marked **unverified**. All examples are invented.
 
 ## Pages
@@ -24,6 +35,8 @@ Start with [Directory](docs/directory.md): every stream and record type, with li
 | [Directory](docs/directory.md)       | Every stream and record type: item size, parent, purpose     |
 | [Record index](docs/record-index.md) | Page kinds, slots, record pointers, index leaves, type table |
 | [String pool](docs/strings.md)       | Type `0x000` text records                                    |
+| [Data types](docs/data-types.md)     | Dates, amounts, share64, text, handles, pointers             |
+| [Coverage](docs/coverage.md)         | What is known per area, and the main gaps                    |
 
 ### Records
 
