@@ -31,6 +31,7 @@ Start with [Directory](docs/directory.md): every stream and record type, with li
 | ---------------------------------------------------------- | -------------------------------------------------------- |
 | [Accounts](docs/accounts.md)                               | Account families, IRA types, flags and credit limits     |
 | [Categories](docs/categories.md)                           | Category descriptions, group references and tax codes    |
+| [Investment lots](docs/investment-lots.md)                 | Specific-ID lot assignments and security lot method     |
 | [Budgets](docs/budgets.md)                                 | Budget header and years (`0x144`, `0x14b`)               |
 | [Paychecks](docs/paychecks.md)                             | Paycheck definitions (`0x0c6`) and register links        |
 | [Saved reports](docs/saved-reports.md)                     | Report definitions (`0x120`)                             |

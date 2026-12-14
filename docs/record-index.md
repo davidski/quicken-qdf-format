@@ -79,7 +79,9 @@ Entry forms:
 - Entries ascend by `(id, seq)` along a chain.
 - 14-byte entries occur on sidecar types (`0x0b3`, `0x128`, `0x0cd`, `0x10a`,
   `0x0e7`, `0x0f9`, `0x100`, `0x101`). `seq` 0 is the current record. The
-  meaning of `seq` ≥ 1 records is unknown.
+  `0x0f9` sidecar uses `seq` ≥ 1 to continue an investment lot list; the
+  meaning of these sequences on the other listed types is unknown. See
+  [investment lots](investment-lots.md).
 
 To list a type, start at the leaf whose flags are `1` and follow `+8`.
 

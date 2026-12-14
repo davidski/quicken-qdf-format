@@ -81,13 +81,13 @@ were not seen.
 | `0x0ee` |          2478 | `0x0c6` |                                                                        | unknown   |                                                               |
 | `0x0ef` |           160 |         |                                                                        | unknown   |                                                               |
 | `0x0f0` |          5312 |         |                                                                        | unknown   |                                                               |
-| `0x0f2` |           390 |         | Securities (name decoded; symbol offset unknown)                       | probable  | [record index](record-index.md#type-table)                    |
+| `0x0f2` |           390 |         | Securities (name decoded; symbol offset unknown)                       | probable  | [investment lots](investment-lots.md#average-cost)              |
 | `0x0f3` |           278 | `0x0f2` | Security sidecar                                                       | probable  | [record index](record-index.md#type-table)                    |
 | `0x0f4` |            67 |         |                                                                        | unknown   |                                                               |
 | `0x0f5` |           209 |         |                                                                        | unknown   |                                                               |
 | `0x0f7` |           211 |         | Register transaction, one per transaction                              | confirmed | [paychecks](paychecks.md)                                     |
 | `0x0f8` |           360 | `0x0f7` | Register companion body; link field at +336                            | confirmed | [paychecks](paychecks.md)                                     |
-| `0x0f9` |           248 | `0x0f7` | Register sidecar                                                       | probable  | [record index](record-index.md#type-table)                    |
+| `0x0f9` |           248 | `0x0f7` | Specific-ID investment lot assignments                                | confirmed | [investment lots](investment-lots.md)                          |
 | `0x0fa` |            56 |         | Transient token naming a record type                                   | probable  | [record index](record-index.md#token-0x0fa-56-bytes)          |
 | `0x0fc` |           211 |         | Scheduled transactions                                                 | probable  | [scheduled-transactions](scheduled-transactions.md)           |
 | `0x0fd` |               |         |                                                                        | unknown   |                                                               |
