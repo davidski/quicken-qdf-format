@@ -92,9 +92,10 @@ A set bit means true.
 | `+0x45` | `0x40` | Closed                     |
 | `+0x73` | `0x80` | Positions-only tracking    |
 
-Positions-only (simple) tracking applies to investment accounts: the account
-records holdings without a full transaction history. The bit is clear on every
-non-investment account and on accounts that track full transactions.
+Positions-only (simple) tracking applies to investment accounts. The account
+still stores downloaded transactions, but its holdings come from the positions
+the institution reports, not from those transactions. The bit is clear on every
+non-investment account and on accounts that use full tracking.
 
 ## Financial institution ID (BID)
 
