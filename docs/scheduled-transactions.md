@@ -63,7 +63,9 @@ register transaction entered from it (unverified).
 ### Loan payment flag (`0x105` +0x05)
 
 Bit `0x0800` of the `u16` at `0x105` `+0x05` marks a loan payment schedule.
-Its category field (`0x0fc` `+0x4e`) is then the loan account handle. See
+Its category field (`0x0fc` `+0x4e`) then holds the loan account handle,
+which makes the schedule a transfer to the loan account rather than a
+categorized payment. See
 [loans](loans.md#payment-schedule-link).
 
 ### Schedule link maintenance
