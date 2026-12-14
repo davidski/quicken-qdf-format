@@ -8,6 +8,7 @@ references point to the type `0x000` string pool.
 |---|---:|---:|---|
 | `0x080` | `+0x00` | u32 | Catalog handle |
 | `0x080` | `+0x05` | variable | Null-terminated display name |
+| `0x080` | `+0x2AB` | u8, mask `0x80` | Hidden in the Category List when set; built-in categories can also be hidden |
 | `0x080` | `+0x2AD` | u16 | Tax-line reference (`value >> 4`); `0x0000` and `0xFFFF` mean none |
 | `0x080` | `+0x2B0` | u32 | Description string ID; resolve through the string pool |
 | `0x080` | `+0x32A` | u16 | Group key |
