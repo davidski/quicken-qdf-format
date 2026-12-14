@@ -14,8 +14,8 @@ Scheduled bills, deposits and transfers, and memorized payees.
 | `0x079`, `0x0f1`, `0x12c`, `0x12e` |           | Sidecars of `0x106`                                                   |
 
 Both families carry ordinary transaction data: account, payee, memo,
-category, transfer account and split lines. Byte offsets of these fields in
-`0x0fc` and `0x105` are not mapped.
+category, transfer account and split lines. In `0x0fc`, the `u32` category
+field is at `+0x4e`; other byte offsets in `0x0fc` and `0x105` are not mapped.
 
 ## Values
 
@@ -59,6 +59,12 @@ Text values: `Payment`, `Deposit`, `Transfer`, `Paycheck Deposit`. A
 Bit `0x10` of the byte at `0x105` `+0x67` marks a schedule with an entered
 instance linked: its `0x096` link shares a group with the `0x0f7` link of the
 register transaction entered from it (unverified).
+
+### Loan payment flag (`0x105` +0x05)
+
+Bit `0x0800` of the `u16` at `0x105` `+0x05` marks a loan payment schedule.
+Its category field (`0x0fc` `+0x4e`) is then the loan account handle. See
+[loans](loans.md#payment-schedule-link).
 
 ### Schedule link maintenance
 

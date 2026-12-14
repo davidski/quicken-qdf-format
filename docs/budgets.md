@@ -9,6 +9,7 @@ Integers are little-endian. Amounts are signed 64-bit cents.
 | `0x14b` | Budget year with category/month items               |
 | `0x096` | Generic link; one row links a new budget to `0x144` |
 | `0x080` | Account/category catalog; resolves category targets |
+| `0x146` | Category groups; names group rows                   |
 
 ## Header (`0x144`)
 
@@ -49,11 +50,11 @@ Item *i* starts at `0x100 + i × 0x100`:
 
 Flags:
 
-| Bit      | Meaning                                         |
-| -------- | ----------------------------------------------- |
-| `0x0001` | Group row                                       |
-| `0x0800` | Rollover enabled (unverified)                   |
-| `0x1000` | Set on transfer-in account rows (kind `0x01`)   |
+| Bit      | Meaning                                       |
+| -------- | --------------------------------------------- |
+| `0x0001` | Group row                                     |
+| `0x0800` | Rollover enabled (unverified)                 |
+| `0x1000` | Set on transfer-in account rows (kind `0x01`) |
 
 Other bits (for example `0x0002`, `0x0200`) are unknown. Parent and child
 category rows can both be present, so do not sum every row.
@@ -73,16 +74,59 @@ paychecks, groups) that collide. Resolve them in this order:
 |  `0x01` | Account      | Account handle, transfer in                              | confirmed  |
 |  `0x02` | Account      | Account handle, transfer out                             | confirmed  |
 |  `0x10` | Paycheck     | Paycheck ID, `0x0c6` `+0x53` ([paychecks](paychecks.md)) | confirmed  |
-|  `0x11` | Loan account | Account record ID at [`0x0a3` `+0x00`](accounts.md)        | confirmed  |
+|  `0x11` | Loan account | Account record ID at [`0x0a3` `+0x00`](accounts.md)      | confirmed  |
 |  `0x12` | Savings goal | Account handle                                           | unverified |
 
 On group rows, `+0xE0` is the kind the group holds: `0x10`, `0x11` or `0x12`
-for the paycheck, loan and savings-goal groups, else 0. Group names are not
-mapped.
+for the paycheck, loan and savings-goal groups, else 0. Loan targets are
+described in [loans](loans.md).
 
 A row written before the target-kind byte existed can carry `0x10` for a
 category that has since been deleted. Kind `0x10` alone does not prove a
 paycheck target: check that a `0x0c6` record has that ID.
+
+## Group names
+
+Every item carries a group ID at `+0xE1`. On a group row, `+0xE0` says where
+the name comes from:
+
+| Group row `+0xE0` | Group          | Name                                        |
+| ----------------: | -------------- | ------------------------------------------- |
+|            `0x00` | Category group | `0x146` record whose `+0x00` equals `+0xE1` |
+|            `0x10` | Paychecks      | Fixed Quicken label; no record in the file  |
+|            `0x11` | Loan payments  | Fixed Quicken label; no record in the file  |
+|            `0x12` | Savings goals  | Fixed Quicken label; no record in the file  |
+
+The three built-in groups take the first three IDs from 0 to 999 not used by
+a category group, with 0 always treated as used: loan payments first, then
+paychecks, then savings goals. Their IDs therefore move when category groups
+are added or deleted, and can differ between budget years.
+
+A kind-0 group ID with no `0x146` record is a deleted category group. Its
+name is not stored anywhere in the file.
+
+Group membership is stored per year. A category item's `+0xE1` is normally
+its category's current group (`0x080 +0x32A`, see
+[categories](categories.md)), but it can differ. Use `+0xE1` to group a
+year's items.
+
+Group rows appear to be stored in alphabetical order of their names
+(unverified).
+
+### Category group (`0x146`)
+
+Item size 84 bytes. One record per user-defined category group. Type `0x07f`
+is the [tag catalog](tags.md), not category groups; the two ID ranges
+overlap only by numbering.
+
+| Offset | Width | Meaning                                                          |
+| -----: | ----: | ---------------------------------------------------------------- |
+| `0x00` |     4 | Group ID; matches `0x14b` item `+0xE1` and `0x080 +0x32A`        |
+| `0x04` |     4 | Sort index, zero-based                                           |
+| `0x08` |    41 | Name, Windows-1252, NUL-terminated                               |
+| `0x31` |     4 | Flags; bits 0–1 give the group's income/expense mix (unverified) |
+
+IDs are not dense: deleted groups leave gaps.
 
 ## Historical budget maintenance
 
@@ -106,7 +150,10 @@ Invented budget `Household`, ID 7, year 2025:
 0x144  +0x00 = 7      +0x04 = "Household"
 0x14b  +0x00 = 120    +0x04 = 7    +0x08 = 01 01 7d 00 (2025-01-01)   +0x0C = 2
   item 0: +0x00 = 4210  flags 0x0000  kind 0x00  monthly −25000 (−250.00) × 12
-  item 1: +0x00 = 3     flags 0x0201  kind 0x10  group 3  (paycheck group)
+  item 1: +0x00 = 4     flags 0x0201  kind 0x10  group 4  (paycheck group)
 ```
+
+With category groups 1 and 2 in use, the built-in groups get IDs 3 (loan
+payments), 4 (paychecks) and 5 (savings goals).
 
 The sign convention for expense amounts is unverified.
