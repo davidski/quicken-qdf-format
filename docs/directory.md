@@ -93,12 +93,12 @@ were not seen.
 | `0x0f8` |           360 | `0x0f7` | Register companion body: price, transfer account, cash legs, link      | confirmed | [transactions](transactions.md#companion-body-0x0f8)          |
 | `0x0f9` |           248 | `0x0f7` | Specific-ID investment lot assignments                                 | confirmed | [investment lots](investment-lots.md)                         |
 | `0x0fa` |            56 |         | Transient token naming a record type                                   | probable  | [record index](record-index.md#token-0x0fa-56-bytes)          |
-| `0x0fc` |           211 |         | Scheduled transactions                                                 | probable  | [scheduled-transactions](scheduled-transactions.md)           |
-| `0x0fd` |               |         |                                                                        | unknown   |                                                               |
-| `0x0fe` |               |         |                                                                        | unknown   |                                                               |
-| `0x100` |               |         |                                                                        | unknown   |                                                               |
-| `0x101` |               |         |                                                                        | unknown   |                                                               |
-| `0x105` |           280 |         | Scheduled-transaction body                                             | probable  | [scheduled-transactions](scheduled-transactions.md)           |
+| `0x0fc` |           211 |         | Scheduled transactions: register-layout row, one per schedule          | confirmed | [scheduled-transactions](scheduled-transactions.md#schedule-row-0x0fc) |
+| `0x0fd` |           360 |         | Schedule companion; transfer account at `+0x12C` on investment schedules | probable  | [scheduled-transactions](scheduled-transactions.md#transfer-account) |
+| `0x0fe` |            78 |         |                                                                        | unknown   |                                                               |
+| `0x100` |           778 |         | Schedule split lines, `0x0b3` layout                                   | confirmed | [scheduled-transactions](scheduled-transactions.md#split-lines-0x100) |
+| `0x101` |           308 |         |                                                                        | unknown   |                                                               |
+| `0x105` |           280 |         | Scheduled-transaction body: recurrence, amount rule, entry mode        | confirmed | [scheduled-transactions](scheduled-transactions.md#schedule-body-0x105) |
 | `0x106` |           211 |         | Memorized transactions                                                 | probable  | [scheduled-transactions](scheduled-transactions.md)           |
 | `0x107` |               |         | Memorized-transaction companion; one per `0x106` record                | probable  | [scheduled-transactions](scheduled-transactions.md)           |
 | `0x10a` |               |         |                                                                        | unknown   |                                                               |

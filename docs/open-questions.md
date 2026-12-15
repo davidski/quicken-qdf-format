@@ -77,8 +77,18 @@ Unresolved points, grouped by page. Each page links here.
 
 ## [Scheduled and memorized transactions](scheduled-transactions.md)
 
-- Field offsets in `0x0fc`, `0x105` and `0x106`.
-- Roles of the sidecar and companion types.
+- Field offsets in `0x106`, and the unmapped bytes of `0x0fc` and `0x105`.
+- Roles of the associated and companion types, including `0x0fe` and `0x101`.
+- Whether `0x100` records with sequence number 1 or higher continue a split
+  schedule beyond 10 lines.
+- Amount type 4 and how its amount is computed; the meaning of amount type 3.
+- `0x105` `+0x0E` nonzero: whether the amount is then held outside the record.
+- `0x105` `+0x66` bit 7: per-occurrence amount overrides.
+- Whether a loan payment schedule's shown amount comes from the loan rather
+  than the stored amount.
+- The method name for transaction type 5.
+- Whether `0x0fc` flag bit 0 (`+0x5F`) marks a split schedule that has no
+  split lines.
 - Schedule groups and their link to memorized transactions.
 
 ## [Transaction notes, flags and attachments](transaction-annotations.md)
