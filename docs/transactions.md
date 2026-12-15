@@ -40,6 +40,7 @@ Item size 211 bytes.
 | `+0x63` |     4 | Payee string ID: the payee as displayed, after renaming                       |
 | `+0x85` |     4 | Security reference (`0x0f2` `+0x00`); investment rows only                    |
 | `+0x89` |     8 | Shares, signed share64; investment rows only                                  |
+| `+0x91` |     1 | Investment action code (below); 0 on rows that are not investment rows        |
 | `+0xAB` |     8 | Commission or fee, cents; 0 on rows that are not trades                       |
 
 Other bytes are unknown. The memo is not at a known offset.
@@ -74,6 +75,22 @@ A check number is stored in one of two places:
 account. `0`, `0xFFFFFFFF` or the row's own reference mean the row is not a
 transfer. The other side usually points back, but not always; do not
 assume the link is symmetric.
+
+### Investment actions
+
+| Code | Action | Code | Action | Code | Action |
+| ---: | --- | ---: | --- | ---: | --- |
+| `0x01` | Bought | `0x0E` | ReinvSh | `0x17` | XOut |
+| `0x02` | BoughtX | `0x10` | RtrnCap | `0x19` | ReinvInt |
+| `0x03` | CGLong | `0x11` | Sold | `0x1B` | IntIncX |
+| `0x05` | CGShort | `0x12` | SoldX | `0x22` | Grant |
+| `0x07` | Div | `0x13` | Added | `0x23` | Vest |
+| `0x09` | IntInc | `0x14` | Removed | `0x24` | Exercise |
+| `0x0C` | ReinvDiv | `0x15` | StkSplit | `0x27` | ShtSell |
+| `0x0D` | ReinvLg | `0x16` | XIn | `0x2C` | ContribX |
+| | | | | `0x2D` | WithdrwX |
+
+Codes not listed were not observed.
 
 ### Shares (share64)
 

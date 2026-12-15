@@ -21,6 +21,7 @@ Item size 390 bytes.
 | `+0x04` |   n/a | Full name, Windows-1252, NUL-terminated                       |
 | `+0x91` |   n/a | Ticker symbol, Windows-1252, NUL-terminated; empty when none  |
 | `+0xB4` |     1 | Bit 5: uses average cost (probable; see [investment lots](investment-lots.md#average-cost)) |
+| `+0x109` |    2 | Underlying security reference for employee stock options and ESPP securities; 0 = none (see [investment lots](investment-lots.md#underlying-security-and-espp-splits)) |
 
 Other bytes are unknown. A security need not have a ticker.
 
@@ -50,8 +51,10 @@ that begin `QEXP-` are placeholders, not real identifiers.
 
 No holdings table is documented. A holding can be computed by summing the
 signed shares of a security's register rows (`0x0f7` `+0x89`, see
-[transactions](transactions.md#shares-share64)) per account (unverified
-against Quicken's own totals). The register row does not store a price per
+[transactions](transactions.md#shares-share64)) per account, applying stock
+splits in date order. An ESPP security also takes the stock splits of its
+underlying security in the same account
+([investment lots](investment-lots.md#underlying-security-and-espp-splits)). The register row does not store a price per
 share; prices come from `.QPH`.
 
 ## Price history (`.QPH`)
