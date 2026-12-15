@@ -56,7 +56,7 @@ Flags:
 | `0x0010` | Line is in the budget                         |
 | `0x0020` | Parent row of a category                      |
 | `0x0800` | Rollover enabled (unverified)                 |
-| `0x1000` | Set on transfer-in account rows (kind `0x01`) |
+| `0x1000` | Income side: income categories, transfers in (kind `0x01`), paychecks, and their group rows |
 | `0x8000` | Parent's own remainder row ("Everything Else") |
 
 Other bits (for example `0x0002`, `0x0200`) are unknown. Parent and child
