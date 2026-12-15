@@ -48,7 +48,12 @@ Item size 2,560 bytes.
 Current balance, current rate, next due date and remaining term are not
 stored. Derive them:
 
-- Current balance: the loan account's register balance.
+- Balance on a date: the sum of the loan account's register amounts dated on
+  or before that date. The original balance (`0x12`) is already in the
+  register as the opening row or rows, so do not add it again. Payments post
+  only principal to the loan register; interest is a category line on the
+  paying account. Liability accounts without a loan record are summed the
+  same way.
 - Current rate and payment: the latest `0x0cc` row dated on or before the
   as-of date.
 - Next due date: the linked schedule's next date.
