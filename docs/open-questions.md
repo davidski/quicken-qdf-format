@@ -25,6 +25,7 @@ Unresolved points, grouped by page. Each page links here.
 - Memo location in `0x0f7`.
 - Layout of `0x0b3` records with sequence 1 and higher.
 - Other `0x0f7` flag bits and unknown bytes.
+- Meaning of `0x0f8` `+224` on actions other than `Added`.
 - Investment action (bought, sold, dividend and so on) location.
 
 ## [Accounts](accounts.md)
