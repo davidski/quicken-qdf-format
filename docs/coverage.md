@@ -1,8 +1,8 @@
 # Coverage
 
 How much of the file this reference describes. Per-type status is in the
-[directory](directory.md#record-types-qdf-stream): of 127 record types seen,
-25 are confirmed, 17 probable and 85 unknown.
+[directory](directory.md#record-types-qdf-stream): of 131 record types seen,
+29 are confirmed, 20 probable and 82 unknown.
 
 | Area                                                     | Coverage |
 | -------------------------------------------------------- | -------- |
@@ -17,7 +17,7 @@ How much of the file this reference describes. Per-type status is in the
 | [Budgets](budgets.md)                                    | Partial  |
 | [Paychecks](paychecks.md)                                | Partial  |
 | [Saved reports](saved-reports.md)                        | Partial  |
-| [Scheduled transactions](scheduled-transactions.md)      | Thin     |
+| [Scheduled transactions](scheduled-transactions.md)      | Partial  |
 | [Annotations](transaction-annotations.md)                | Partial  |
 | `.IDX`                                                   | Thin     |
 | `.QEL`, `.QTX`, `KMS`                                    | None     |

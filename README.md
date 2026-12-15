@@ -54,7 +54,7 @@ Start with [Directory](docs/directory.md): every stream and record type, with li
 | [Budgets](docs/budgets.md)                                 | Budget header, years and groups (`0x144`, `0x14b`, `0x146`) |
 | [Paychecks](docs/paychecks.md)                             | Paycheck definitions (`0x0c6`) and register links           |
 | [Saved reports](docs/saved-reports.md)                     | Report definitions (`0x120`)                                |
-| [Scheduled transactions](docs/scheduled-transactions.md)   | Scheduled and memorized transactions                        |
+| [Scheduled transactions](docs/scheduled-transactions.md)   | Schedules (`0x0fc`, `0x105`, `0x100`) and memorized transactions |
 | [Transaction annotations](docs/transaction-annotations.md) | Notes, flags and attachments (`0x113`, `0x14e`, `0x14d`)    |
 
 ## Behavior and data integrity
