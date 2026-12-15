@@ -8,6 +8,19 @@ little-endian; fields marked "word" are `u16`.
 Variable length. The 466-byte (`0x1d2`) item size is a minimum; `+0x14` holds
 the full size.
 
+### Storage
+
+- Each report is stored whole in one [record slot](record-index.md#slots),
+  with no continuation link, even at about 1.9 KB.
+- The slot body is the full `+0x14` size, trailing zeros included. The index
+  entry length equals `+0x14`.
+- The type's [index leaves](record-index.md#index-leaves-kind-8) use 12-byte
+  entries, so there are no sequence versions. No other record type is keyed to
+  `0x120`; the filters are inline.
+- Reports are listed in ascending report ID (`+0x00`). IDs are sparse, and a
+  report that is deleted and saved again gets a new ID; the old one is not
+  reused.
+
 ```text
 saved report
 |-- 0x78-byte report header

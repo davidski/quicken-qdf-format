@@ -31,9 +31,9 @@ Item size 211 bytes.
 | `+0x06` |     1 | Day                                                                           |
 | `+0x07` |     1 | Month                                                                         |
 | `+0x08` |     2 | Year − 1900                                                                   |
-| `+0x0A` |     4 | Numeric check number plus 1000; see [check numbers](#check-numbers); on investment rows see [register order](#register-order) |
+| `+0x0A` |     4 | Register sort key; see [check numbers](#check-numbers) and [register order](#register-order) |
 | `+0x24` |     8 | Amount, signed cents; on investment rows the carried cost basis; see [investment amounts](#investment-amounts) |
-| `+0x2C` |    13 | Text check number, Windows-1252, NUL-terminated                               |
+| `+0x2C` |    13 | Check number, text or number; see [check numbers](#check-numbers)             |
 | `+0x4E` |     4 | Category handle, or account handle for a transfer                             |
 | `+0x52` |     4 | Tag handle (`0x07f` `+0x00`)                                                  |
 | `+0x56` |     4 | Register reference of the other side of a transfer; see [transfers](#transfers) |
@@ -68,13 +68,40 @@ Other bits are unknown.
 
 ### Check numbers
 
-A check number is stored in one of two places:
+`+0x2C`–`+0x38` is a 13-byte union. The `u32` at `+0x2C` decides which form
+it holds:
 
-- **Text** at `+0x2C`, for values such as `ATM` or `EFT`. Use it when it is
-  non-empty and printable.
-- **Number** at `+0x0A` as `n + 1000`. Values below 1000 mean no number.
-  Investment rows use this field for ordering instead; see
-  [register order](#register-order).
+- **Non-zero: text.** Windows-1252, NUL-terminated, at most 12 characters
+  shown. The first byte can be NUL while the `u32` is non-zero; the check
+  number is then empty, and the bytes from `+0x30` are leftover text, not a
+  number. Test the `u32`, not the first byte.
+
+- **Zero: number.** `+0x30` is an `i32`. Positive is the check number;
+  0 means none; negative values are codes:
+
+  | Code | Shown as             |
+  | ---: | -------------------- |
+  |   −1 | `Print`              |
+  |   −4 | `FIXED`              |
+  |   −5 | `Send`               |
+  |   −6 | `DEP`                |
+  |   −7 | `TXFR`               |
+  |   −8 | `ATM`                |
+  |   −9 | `EFT`                |
+  |  −11 | Online transfer      |
+
+  Other negative values were not observed.
+
+The number is stored as is, with no offset. `+0x0A` is a separate `i32`, the
+register sort key: the check number plus 1000 for a numeric check, otherwise
+333 for deposits and 666 for payments. It can be stale: a row can keep 666
+after a number is entered at `+0x30`. Read the check number from `+0x2C`, not
+from `+0x0A`. On investment rows `+0x0A` is usually 0; see
+[register order](#register-order).
+
+Example (invented): check 1205 has `0` at `+0x2C`, 1205 at `+0x30` and 2205 at
+`+0x0A`. A deposit marked `DEP` has `0` at `+0x2C`, −6 at `+0x30` and 333 at
+`+0x0A`.
 
 ### Memo
 
@@ -88,8 +115,8 @@ Rows of an investment account are ordered by date, then by `+0x0A` read as a
 signed 32-bit integer, then by register reference. The order covers every row
 of the account, including rows with action 0. A row's position in this order
 is its 1-based register key. On investment rows `+0x0A` is usually 0, so the
-register reference breaks most ties. Its other meaning on investment rows is
-unknown.
+register reference breaks most ties; 10000 and −1 also occur. See
+[check numbers](#check-numbers) for `+0x0A` on other rows.
 
 ### Transfers
 

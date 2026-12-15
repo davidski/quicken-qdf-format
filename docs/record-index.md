@@ -34,9 +34,10 @@ chain of slots:
 - Tag `0xFFFF` marks a free slot.
 - Tag `0x8000 | T` holds a record of type `T`. Type `0x0f7` is tag `0x80F7`.
 
-The stored body omits trailing zero bytes. Pad it with zeros to the type's
-item size. A record larger than one slot (for example type `0x09d`) continues
-at the slot its link points to.
+The stored body usually omits trailing zero bytes. Pad it with zeros to the
+type's item size. [Saved reports](saved-reports.md#storage) (`0x120`) keep
+their trailing zeros, stored up to their own full size. A record larger than
+one slot (for example type `0x09d`) continues at the slot its link points to.
 
 ## Record pointers
 
@@ -77,6 +78,8 @@ Entry forms:
 - The leaf does not store the record type; the tag of the slot the pointer
   reaches does.
 - Entries ascend by `(id, seq)` along a chain.
+- Variable-length types such as `0x120` use 12-byte entries; `length` is
+  the full record size.
 - 14-byte entries occur on sidecar types (`0x0b3`, `0x128`, `0x0cd`, `0x10a`,
   `0x0e7`, `0x0f9`, `0x100`, `0x101`). `seq` 0 is the current record. The
   `0x0f9` sidecar uses `seq` ≥ 1 to continue an investment lot list; the
