@@ -8,7 +8,7 @@ container with 4,096-byte sectors and 64-byte mini-sectors.
 | CFB path    | Type    | Contents                                                                                       |
 | ----------- | ------- | ---------------------------------------------------------------------------------------------- |
 | `.QDF`      | stream  | Paged datastore; all record types in [directory](directory.md)                                 |
-| `.IDX`      | stream  | Index; appears rebuildable (unverified)                                                        |
+| `.IDX`      | stream  | Register index and register display order; see [below](#register-index-idx)                   |
 | `.QEL`      | stream  | Online-services and downloaded-transaction data                                                |
 | `.QPH`      | stream  | Security price history; see [securities](securities.md#price-history-qph)                                        |
 | `.QTX`      | stream  | Tax Planner data                                                                               |
@@ -19,7 +19,7 @@ container with 4,096-byte sectors and 64-byte mini-sectors.
 
 A file may omit streams; `Attach` is empty when there are no attachments.
 The `KMS` streams are described only as far as [sign-in](sign-in.md) needs. The internal
-layouts of `.IDX`, `.QEL` and `.QTX` are not documented. None of them is a
+layouts of `.QEL` and `.QTX` are not documented. None of them is a
 paged datastore: their lengths are not multiples of the page size.
 
 ## Paged datastore (`.QDF`)
@@ -52,11 +52,44 @@ count at `+24`.
 
 Page kinds and slot layout are in [record index](record-index.md).
 
-### `.IDX` pointers
+## Register index (`.IDX`)
 
-`.IDX` rows (136 bytes, unverified) hold a pointer at row `+80` (unverified) to the
-`0x0f7` register slot of one transaction. The pointer uses the
-[record pointer](record-index.md#record-pointers) form.
+`.IDX` is plaintext. It holds one row per register transaction and five
+ordered lists of those rows. The register's display order comes from this
+stream, not from the order of slots in `.QDF`.
+
+The stream starts with 12 `(u32 offset, u32 size)` pairs:
+
+| Pair | Section |
+| --- | --- |
+| 0–4 | List headers, 32 bytes each |
+| 5–9 | Entries of lists 0–4, 5 bytes each: `u8` live flag (1), `u32` register reference |
+| 10 | Row header, 32 bytes; its fourth `u32` is the row capacity |
+| 11 | Rows, 136 bytes each; unused capacity is zero-filled |
+
+A list header is eight `u32`; the fourth is the capacity. With capacity *n*
+the stream is `288 + 161 × n` bytes.
+
+| Row offset | Type | Field |
+| --- | --- | --- |
+| `+0x00`, `+0x04`, `+0x2C` | u32 | Register reference |
+| `+0x08`, `+0x30` | u16 | Account catalog handle (as `0x0f7 +0x04`) |
+| `+0x0A`, `+0x32`, `+0x40` | u8, u8, u16 | Register date: day, month, year − 1900 |
+| `+0x0E`, `+0x36`, `+0x44` | i32 | Register sort key (`0x0f7 +0x0A`) |
+| `+0x3C` | u32 | Payee [string](strings.md) ID (`0x0f7 +0x63`) |
+| `+0x50` | u32 | [Record pointer](record-index.md#record-pointers) to the `0x0f7` register slot |
+| `+0x54` | u32 | Record pointer to the companion slot, or 0 |
+
+| List | Order |
+| --- | --- |
+| 0 | Register reference |
+| 1, 3 | Account, date, sort key, register reference: the register display order |
+| 2, 4 | Unknown |
+
+The date copies and lists 1 and 3 must agree with the `0x0f7` rows, and each
+`+0x50` pointer must resolve to its row's slot. See
+[register dates](transactions.md#register-dates) for the other fields that
+carry a register date.
 
 ## QPH price history
 

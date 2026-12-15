@@ -118,6 +118,20 @@ is its 1-based register key. On investment rows `+0x0A` is usually 0, so the
 register reference breaks most ties; 10000 and −1 also occur. See
 [check numbers](#check-numbers) for `+0x0A` on other rows.
 
+### Register dates
+
+A row's date at `+0x06` is repeated elsewhere, and the copies must agree:
+
+- `.IDX` row `+0x0A`, `+0x32` and `+0x40`, with `.IDX` lists 1 and 3 in
+  register order ([register index](container.md#register-index-idx)).
+- The account's last register date at `0x0a3 +0x50`
+  ([accounts](accounts.md#register-dates-and-count)).
+- The payee's latest date at `0x125 +0x08` (below).
+
+`0x125` (44 bytes) has one row per payee: `+0x00` reference, `+0x04` payee
+[string](strings.md) ID, `+0x08` the latest register date for that payee
+(day u8, month u8, year − 1900 u16). Its exact purpose is unconfirmed.
+
 ### Transfers
 
 `+0x56` holds the register reference of the matching row in the other
