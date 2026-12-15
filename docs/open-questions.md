@@ -26,7 +26,8 @@ Unresolved points, grouped by page. Each page links here.
 - Other `0x0f7` flag bits and unknown bytes.
 - Meaning of `0x0f8` `+224` on actions other than `Added`.
 - Names of investment action codes not seen in files.
-- Meaning of `0x0f7` `+0x0A` on investment rows, beyond ordering.
+- Why investment rows hold 0, 10000 or −1 in the `0x0f7` sort key `+0x0A`.
+- Check-number codes −2, −3 and −10, and the text shown for −11.
 
 ## [Accounts](accounts.md)
 
