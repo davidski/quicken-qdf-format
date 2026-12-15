@@ -56,6 +56,7 @@ transfer; otherwise it is a category. Resolve both through
 | Bits | Meaning                                                                    |
 | ---: | -------------------------------------------------------------------------- |
 |  2–3 | Cleared status: `0` uncleared, `1` cleared, `2` reconciled                 |
+|   15 | Paycheck deposit ([paychecks](paychecks.md#register-link-0x0f8-336))       |
 |   16 | Has lot assignments in `0x0f9` ([investment lots](investment-lots.md))     |
 
 Other bits are unknown.

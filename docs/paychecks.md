@@ -53,12 +53,26 @@ unverified.
 | Type    | Offset | Width | Meaning               |
 | ------- | -----: | ----: | --------------------- |
 | `0x0f8` |   `+0` |     4 | Transaction ref       |
-| `0x0f8` | `+336` |     4 | Link handle; 0 = none |
+| `0x0f8` | `+336` |     4 | Scheduled-transaction ID; on paycheck rows, the paycheck ID; 0 = none |
 
-On a paycheck instance, `+336` is the paycheck ID (`0x0c6` `+0x53`). `+336`
-is a general link field: other nonzero values point to objects that are not
-paychecks and are not identified. A value that happens to equal a `0x0c6`
-record ID (`+0x00`) is not a paycheck link.
+A register row is a paycheck deposit when bit 15 of its `0x0f7` flags
+(`+0x5F`) is set. On those rows, `+336` is the paycheck ID (`0x0c6` `+0x53`).
+On other rows `+336` holds a scheduled-transaction ID from a different
+namespace, so read it as a paycheck link only when bit 15 is set. A flagged
+row whose `+336` names no `0x0c6` record belongs to a paycheck whose
+definition was deleted; a flagged row can also have `+336` = 0. A value that
+happens to equal a `0x0c6` record ID (`+0x00`) is not a paycheck link.
+
+### Budget actual
+
+A budget's paycheck line (`0x14b` kind `0x10`) has, as its actual for a
+period, the net register amount of the linked deposits in that period, less
+their split lines whose category or transfer account is itself budgeted in
+that budget year. Those split lines count toward their own budget lines. The
+definition's lines and gross are not used.
+
+Example (invented): a linked deposit of 2,000.00 has a 150.00 split line to a
+category with its own budget line. The paycheck's actual is 1,850.00.
 
 ### Register record fields
 
@@ -99,6 +113,7 @@ Stored:
 Not stored, or not linked:
 
 - `0x0f8` `+336` is not set on every instance; an instance can lack the link.
+  Bit 15 of `0x0f7` `+0x5F` still marks it as a paycheck deposit.
 - The paycheck ID does not appear in `0x0b3` or in the `0x080` catalog.
 - A scheduled paycheck deposit is an ordinary scheduled transaction (method
   `Paycheck Deposit`); no field linking it to `0x0c6` is known.
