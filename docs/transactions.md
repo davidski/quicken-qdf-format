@@ -133,7 +133,8 @@ assume the link is symmetric.
 On many rows `+0x24` and `+0x93` hold the same amount. `+0x24` is the
 register amount; `+0x93` carries the sign of the investment transaction
 (negative for `Bought`, positive for `Sold`). On a `Sold` row `+0x24` is minus
-the cost basis and `+0x93` the proceeds. On the rows a
+the cost basis and `+0x93` the proceeds. When the lots sold carry no basis, `+0x24` holds
+plus the proceeds instead, and the companion `+310` is 0. On the rows a
 [share transfer](#share-transfers) writes they differ: `+0x24` is the cost
 basis carried with the shares, and `+0x93` is their market value on the
 transfer date. The same carried basis is in the companion body at `+302`.
