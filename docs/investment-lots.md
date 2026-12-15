@@ -46,6 +46,21 @@ index into the investment table in the file header, not a type label. Asset-clas
 labels depend on the country profile. The `+0xD4` reference supplies fallback
 identifier text.
 
+## Underlying security and ESPP splits
+
+`0x0f2` `+0x109` (u16) is the security reference of an underlying security.
+It is set on employee stock option and ESPP securities and is 0 on all others.
+Securities that share a ticker are not linked unless this field says so.
+
+An ESPP security's lots and share balance follow the `StkSplit` rows of its
+underlying security in the same account, even though those rows name the
+underlying, not the ESPP security. No other action on the underlying affects
+the ESPP security. Example (invented): an account buys 50 ESPP shares, then a
+2-for-1 split is recorded on the underlying stock. The ESPP lot becomes 100
+shares, and its `0x0f9` entry closes with 50 in lot terms and 100 in close terms.
+
+Whether option securities follow underlying splits the same way is unconfirmed.
+
 ## Average cost
 
 Byte `0xB4`, bit 5 of a `0x0f2` [security](securities.md) record appears to indicate that the
