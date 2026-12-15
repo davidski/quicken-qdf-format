@@ -20,13 +20,16 @@ saved report
 | Offset | Meaning                       |
 | -----: | ----------------------------- |
 | `0x00` | Report ID                     |
+| `0x04` | Next catalog handle at save   |
 | `0x10` | Component count *N*           |
 | `0x14` | Full record size              |
 | `0x3c` | Next record ID at save time   |
 
 `0x3c` is the record ID Quicken would have assigned next when the report was
 saved. Accounts with an ID at or above it were created later. Viewed as saved,
-the report leaves them out.
+an account selection never includes them. `0x04` is the same mark for the
+account and category catalog: categories with a handle at or above it were
+created after the report was saved.
 
 ### Component
 
