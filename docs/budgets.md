@@ -53,11 +53,33 @@ Flags:
 | Bit      | Meaning                                       |
 | -------- | --------------------------------------------- |
 | `0x0001` | Group row                                     |
+| `0x0010` | Line is in the budget                         |
+| `0x0020` | Parent row of a category                      |
 | `0x0800` | Rollover enabled (unverified)                 |
 | `0x1000` | Set on transfer-in account rows (kind `0x01`) |
+| `0x8000` | Parent's own remainder row ("Everything Else") |
 
 Other bits (for example `0x0002`, `0x0200`) are unknown. Parent and child
 category rows can both be present, so do not sum every row.
+
+### Parent budgets
+
+A parent category's rows share its target ID and group ID: the parent row
+(`0x0020`), a row with `0x0300`, and the remainder row (`0x8000`). Match the
+remainder by both target ID and group ID, because a category can have rows in
+more than one group.
+
+| Parent `0x0010` | Remainder `0x0010` | Parent's budget |
+| --- | --- | --- |
+| set | set | Sum of the budgeted rows under it, remainder included. Ignore the parent's stored amounts. |
+| set | clear | The parent's own stored amounts (`0x20`), covering the whole subtree. Its subcategories are not budgeted separately. |
+| clear | any | Sum of the budgeted rows under it. |
+
+Example (invented): a parent has `0x0010`, its remainder does not, and the
+parent stores 50.00 in every month. Its budget is 600.00 for the year, and
+spending in any of its subcategories counts against it.
+
+Item byte `+0x08` is 0, 1 or 2; its meaning is unknown.
 
 ## Target kind
 
