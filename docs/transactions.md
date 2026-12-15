@@ -147,7 +147,21 @@ Invented example, a 120.00 payment split two ways:
 
 Item size 360 bytes, one per `0x0f7` record. `+0` is the register reference.
 `+336` is a link field described in [paychecks](paychecks.md#register-link-0x0f8-336).
-The rest is unknown.
+
+Four signed 64-bit amounts in cents follow. They restate the `0x0f7` amount
+(`+0x24`), split by role. Which ones are set depends on the
+[investment action](#investment-actions):
+
+| Offset | Size | Field                                                                                                              |
+| ------ | ---: | ------------------------------------------------------------------------------------------------------------------ |
+| `+302` |    8 | Investment amount                                                                                                  |
+| `+310` |    8 | Minus the amount, on actions that move shares (Bought, BoughtX, Sold, SoldX, Added, Removed, ReinvDiv, ReinvInt, ReinvLg, ReinvSh) |
+| `+318` |    8 | The amount, on banking rows and on reinvestment, dividend and interest actions                                     |
+| `+326` |    8 | The amount, on transfer-type actions (BoughtX, Added, Removed, XIn, XOut, ContribX, WithdrwX)                      |
+
+On many older rows the fields are all zero. On a ReinvDiv row, for example,
+`+310` is minus the amount and `+318` is the amount. The rest of the record is
+unknown.
 
 ## FITIDs (`0x086`)
 
