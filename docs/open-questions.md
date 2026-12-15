@@ -40,7 +40,8 @@ Unresolved points, grouped by page. Each page links here.
 
 - Unknown `0x0f2` bytes.
 - Some `.QPH` prefix and row bytes.
-- Meaning of the `.QPH` record types 0, 10, 40, 50 and 60.
+- Meaning of the `.QPH` row values 0, 10, 40, 50 and 60 at `0x08`.
+- Layout of the split ratio in `.QPH` split rows.
 
 ## [Loans](loans.md)
 

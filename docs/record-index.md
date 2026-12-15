@@ -10,7 +10,7 @@ Integers are little-endian.
 | ---: | ------------------------------------------------------------------------------- |
 |    3 | Sparse `(u32, page)` pairs; probably a page-allocation map (unverified)         |
 |    4 | Free space in kind-6 pages, or a table (width 8 at `+16`, `u16` count at `+20`) |
-|    5 | Pointers to kind-6 blobs                                                        |
+|    5 | Blob directory: one kind-6 blob pointer per type                                |
 |    6 | Blobs (for example colour-scheme names); the `0x010` ID allocator               |
 |    7 | Free-slot lists                                                                 |
 |    8 | Index leaves                                                                    |
@@ -93,7 +93,11 @@ record IDs.
 
 - **Kind 7:** `(pointer, bytes)` entries pointing at free (`0xFFFF`) slots.
 - **Kind 4:** free space in kind-6 pages.
-- **Kind 5:** pointers to kind-6 blobs.
+- **Kind 5:** blob directory. The entry for type t is at `+22 + 8*t`: a `u32`
+  slot pointer and a `u32` total length; a zero pointer means none. The slot
+  it points to is tagged with type t. This is how per-file blobs such as the
+  [file header](#file-header-0x001) are found. Some types with a blob also have
+  ordinary indexed records.
 - **Kind 3:** sparse `(u32, page)` pairs, mostly to kind-1 pages (unverified).
 
 ## Link and ID records
@@ -123,6 +127,13 @@ One record on a kind-6 page, not in any leaf chain.
 |   `+0` |     6 | Last-issued ID, 48-bit |
 |   `+8` |     4 | Unknown                |
 |  `+12` |     4 | Zero                   |
+
+### File header (`0x001`)
+
+One record on a kind-6 page, not in any leaf chain; found through kind-5
+directory entry 1. Its body holds the
+[investment-type table](securities.md#investment-type-table) at `+0x36`.
+Other header fields are unknown.
 
 ### Token (`0x0fa`, 56 bytes)
 

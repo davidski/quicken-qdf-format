@@ -30,6 +30,7 @@ were not seen.
 | Type    |     Item size | Parent  | Purpose                                                                | Status    | Page                                                          |
 | ------- | ------------: | ------- | ---------------------------------------------------------------------- | --------- | ------------------------------------------------------------- |
 | `0x000` |               |         | String pool: payees, names, memos                                      | confirmed | [strings](strings.md#records)                                 |
+| `0x001` | | | File header; on a kind-6 page, not in a leaf chain; investment-type table at `+0x36` | confirmed | [record index](record-index.md#file-header-0x001) |
 | `0x010` |            16 |         | Last-issued 48-bit ID allocator; on a kind-6 page, not in a leaf chain | probable  | [record index](record-index.md#id-allocator-0x010-16-bytes)   |
 | `0x038` | 46 | | Written in runs beside transactions; shares their key space; not an institution directory | unknown | |
 | `0x04d` | 4056 | | Kind-6 slot: Quicken ID email and cloud user ID | probable | [sign-in](sign-in.md#quicken-id) |
