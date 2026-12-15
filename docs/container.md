@@ -14,11 +14,11 @@ container with 4,096-byte sectors and 64-byte mini-sectors.
 | `.QTX`      | stream  | Tax Planner data                                                                               |
 | `Attach`    | storage | Attachment files; see [transaction annotations](transaction-annotations.md#attachment-streams) |
 | `KMS`       | storage | AWS KMS-related key-management section                                                         |
-| `KMS/KRBDP` | stream  | AWS KMS metadata                                                                               |
-| `KMS/KUN`   | stream  | AWS KMS metadata; field meaning unknown                                                        |
+| `KMS/KRBDP` | stream  | AWS KMS metadata; carries the Quicken Cloud user ID, see [sign-in](sign-in.md)                 |
+| `KMS/KUN`   | stream  | Quicken ID sign-in email; see [sign-in](sign-in.md)                                            |
 
 A file may omit streams; `Attach` is empty when there are no attachments.
-The `KMS` streams are not described further. The internal
+The `KMS` streams are described only as far as [sign-in](sign-in.md) needs. The internal
 layouts of `.IDX`, `.QEL` and `.QTX` are not documented. None of them is a
 paged datastore: their lengths are not multiples of the page size.
 

@@ -48,6 +48,7 @@ Start with [Directory](docs/directory.md): every stream and record type, with li
 | [Accounts](docs/accounts.md)                               | Account families, IRA types, flags and credit limits        |
 | [Categories](docs/categories.md)                           | Category descriptions, group references and tax codes       |
 | [Tags](docs/tags.md)                                       | Tag record names, descriptions and hidden status            |
+| [Sign-in records](docs/sign-in.md) | Quicken ID storage and saved institution logins (`0x0f5`) |
 | [Investment lots](docs/investment-lots.md)                 | Specific-ID lot assignments and security lot method         |
 | [Loans](docs/loans.md)                                     | Loan details and rate changes (`0x0cb`, `0x0cc`)            |
 | [Budgets](docs/budgets.md)                                 | Budget header, years and groups (`0x144`, `0x14b`, `0x146`) |

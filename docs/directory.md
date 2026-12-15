@@ -14,8 +14,8 @@ page that covers it.
 | `.QTX`      | stream  | Tax data                                        | [container](container.md)                                                |
 | `Attach`    | storage | Attachment files under `Attach/Txn/<%08X ref>/` | [transaction annotations](transaction-annotations.md#attachment-streams) |
 | `KMS`       | storage | AWS KMS-related key-management section          | [container](container.md#streams)                                        |
-| `KMS/KRBDP` | stream  | AWS KMS metadata                                | [container](container.md#streams)                                        |
-| `KMS/KUN`   | stream  | AWS KMS metadata; field meaning unknown         | [container](container.md#streams)                                        |
+| `KMS/KRBDP` | stream  | AWS KMS metadata; Quicken Cloud user ID          | [sign-in](sign-in.md)                                                    |
+| `KMS/KUN`   | stream  | Quicken ID sign-in email                        | [sign-in](sign-in.md)                                                    |
 
 ## Record types (`.QDF` stream)
 
@@ -31,7 +31,8 @@ were not seen.
 | ------- | ------------: | ------- | ---------------------------------------------------------------------- | --------- | ------------------------------------------------------------- |
 | `0x000` |               |         | String pool: payees, names, memos                                      | confirmed | [strings](strings.md#records)                                 |
 | `0x010` |            16 |         | Last-issued 48-bit ID allocator; on a kind-6 page, not in a leaf chain | probable  | [record index](record-index.md#id-allocator-0x010-16-bytes)   |
-| `0x038` |            46 |         | Written in runs beside transactions; role unknown                      | unknown   |                                                               |
+| `0x038` | 46 | | Written in runs beside transactions; shares their key space; not an institution directory | unknown | |
+| `0x04d` | 4056 | | Kind-6 slot: Quicken ID email and cloud user ID | probable | [sign-in](sign-in.md#quicken-id) |
 | `0x04f` |            78 |         |                                                                        | unknown   |                                                               |
 | `0x050` |           150 |         |                                                                        | unknown   |                                                               |
 | `0x051` |           102 |         |                                                                        | unknown   |                                                               |
@@ -40,7 +41,9 @@ were not seen.
 | `0x056` |            86 |         |                                                                        | unknown   |                                                               |
 | `0x05a` |            30 |         |                                                                        | unknown   |                                                               |
 | `0x05b` |            18 |         |                                                                        | unknown   |                                                               |
+| `0x05c` | 1024 | | Kind-6 slot: Quicken ID email and cloud user ID | probable | [sign-in](sign-in.md#quicken-id) |
 | `0x05d` |           270 |         |                                                                        | unknown   |                                                               |
+| `0x062` | | | Kind-6 slot: Quicken ID email and an item-type list | probable | [sign-in](sign-in.md#quicken-id) |
 | `0x063` |            92 |         |                                                                        | unknown   |                                                               |
 | `0x067` |           282 |         | Catalog rewritten on every save                                        | unknown   |                                                               |
 | `0x069` |            38 |         |                                                                        | unknown   |                                                               |
@@ -84,7 +87,7 @@ were not seen.
 | `0x0f2` |           390 |         | Securities: name, symbol, flags, type index, asset class and CUSIP    | confirmed | [investment lots](investment-lots.md#security-metadata-0x0f2)  |
 | `0x0f3` |           278 | `0x0f2` | Security ID per financial institution (BID)                            | confirmed | [securities](securities.md#associated-record-0x0f3)           |
 | `0x0f4` |            67 |         |                                                                        | unknown   |                                                               |
-| `0x0f5` |           209 |         |                                                                        | unknown   |                                                               |
+| `0x0f5` | 209 | | Saved online-login rows: BID, login, realm | probable | [sign-in](sign-in.md#online-login-rows-0x0f5) |
 | `0x0f7` |           211 |         | Register transaction, one per transaction                              | confirmed | [transactions](transactions.md)                               |
 | `0x0f8` |           360 | `0x0f7` | Register companion body; link field at +336                            | confirmed | [transactions](transactions.md#companion-body-0x0f8)          |
 | `0x0f9` |           248 | `0x0f7` | Specific-ID investment lot assignments                                 | confirmed | [investment lots](investment-lots.md)                         |
@@ -155,4 +158,4 @@ were not seen.
 | `0x179` |               |         |                                                                        | unknown   |                                                               |
 | `0x17d` |               |         |                                                                        | unknown   |                                                               |
 | `0x181` |               |         |                                                                        | unknown   |                                                               |
-| `0x187` |               |         |                                                                        | unknown   |                                                               |
+| `0x187` | | | Per-institution history rows; BID at `+0x34` (unverified) | unknown | |

@@ -83,3 +83,10 @@ Unresolved points, grouped by page. Each page links here.
 - Flag colours other than Green.
 - `0x14e` entry `+0x08`, `0x14d` `+0x52a`, and the `0x14f`/`0x150` variants.
 - Cloud-only attachments (location ≠ 0).
+
+## [Sign-in records](sign-in.md)
+
+- Meaning of the other 64-bit IDs in `0x05c` (`+0x26a`) and `0x04d` (`+0x12d`).
+- Whether the `0x062` item-type list is the set of types synced to the cloud.
+- The `0x0f5` bytes from `+0x4a`.
+- Behavior after signing out of the Quicken ID or changing its email.
