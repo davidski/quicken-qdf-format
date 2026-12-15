@@ -47,14 +47,17 @@ bit `0x20` of byte `+0xB4`, an asset-class code as a u16 at `+0xC0`, and a
 fallback string-pool reference for the CUSIP ID at `+0xD4`. The security
 ID used for each financial institution is in the associated `0x0f3` record
 ([securities](securities.md#associated-record-0x0f3)). The type byte is a 1-based
-index into the investment table in the file header, not a type label. Asset-class
+index into the [investment-type table](securities.md#investment-type-table) in
+the file header, not a type code or label. Asset-class
 labels depend on the country profile. The `+0xD4` reference supplies fallback
 identifier text.
 
 ## Underlying security and ESPP splits
 
 `0x0f2` `+0x109` (u16) is the security reference of an underlying security.
-It is set on employee stock option and ESPP securities and is 0 on all others.
+It is set on employee stock option and ESPP securities (type codes 4 and 8,
+from the [investment-type table](securities.md#investment-type-table)) and is
+0 on all others.
 Securities that share a ticker are not linked unless this field says so.
 
 An ESPP security's lots and share balance follow the `StkSplit` rows of its
