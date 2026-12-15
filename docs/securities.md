@@ -123,37 +123,48 @@ little-endian.
 | `0x00` |    4 | Offset of the next series record; 0 ends the list   |
 | `0x04` |    4 | Kind: `1` ticker series, `2` security-handle series |
 | `0x08` |   39 | Kind 1: ticker, Windows-1252, NUL-padded            |
-| `0x2d` |    2 | Kind 2: security handle (unverified)                |
+| `0x2d` |    2 | Kind 2: security reference (`0x0f2` `+0x00`)        |
 | `0x2f` |    4 | Offset of the series' first quote row; 0 = none     |
 
 ### Quote row (54 bytes)
 
 Rows form a chain per series. Rows need not be contiguous or in stream order.
 
-| Offset | Size | Meaning                                                                             |
-| -----: | ---: | ----------------------------------------------------------------------------------- |
-| `0x00` |    4 | Offset of the next row; 0 ends the chain                                            |
-| `0x04` |    3 | Date: day, month, year − 1900                                                       |
-| `0x08` |    4 | Record type; observed 0, 10, 40, 50, 60; meaning unknown                            |
-| `0x10` |    2 | Mode: `1` manual/transaction, `3` manual, `7`/`15` downloaded, `9` close and volume |
-| `0x12` |    8 | Close, encoded                                                                      |
-| `0x1a` |    8 | High, encoded; 0 = empty                                                            |
-| `0x22` |    8 | Low, encoded; 0 = empty                                                             |
-| `0x2a` |    4 | Volume, signed                                                                      |
-| `0x2e` |    4 | Multiplier, usually 1 (unverified)                                                  |
-| `0x32` |    4 | Source code, usually 1 (unverified)                                                 |
+| Offset | Size | Meaning                                                             |
+| -----: | ---: | ------------------------------------------------------------------- |
+| `0x00` |    4 | Offset of the next row; 0 ends the chain                            |
+| `0x04` |    3 | Date: day, month, year − 1900                                       |
+| `0x08` |    4 | Unknown; observed 0, 10, 40, 50, 60                                 |
+| `0x0c` |    4 | Row kind: `0` quote, `1` split, `999` end of list                   |
+| `0x10` |    2 | Presence mask: `1` close, `2` high, `4` low, `8` volume             |
+| `0x12` |    8 | Close, encoded                                                      |
+| `0x1a` |    8 | High, encoded; 0 = empty                                            |
+| `0x22` |    8 | Low, encoded; 0 = empty                                             |
+| `0x2a` |    4 | Volume, signed                                                      |
+| `0x2e` |    4 | Volume multiplier, signed, usually 1                                |
+| `0x32` |    4 | Source code, usually 1 (unverified)                                 |
+
+A field whose mask bit is clear is 0. Volume is `0x2a` × `0x2e`. A split
+row is not a quote; its ratio is somewhere in `0x10`–`0x1f` (not decoded).
 
 Encoded prices are 64-bit little-endian. The low `u32` is the whole part. The
 high `u32` is `0x80000000` plus the fraction in units of 1e-8. Example: 123.45
 stores low `123` and high `0x80000000 + 45000000`. Zero means empty.
 
-A row belongs to the series whose chain contains it. The series ticker
-(kind 1) or handle (kind 2) names the security. One ticker can name several
-securities.
+A row belongs to the series whose chain contains it. A kind-1 series
+names its securities by ticker (`0x0f2` `+0x91`); one ticker can name
+several securities. A kind-2 series names one security by its security
+reference; ignore kind-2 series whose handle is not a security reference.
 
-A date can have several rows. A workable precedence for picking one is mode
-`1`, then `3`, then `7` or `15`, then `9`, then any other, keeping the first
-row in chain order on ties (unverified as Quicken's own rule).
+A security's full quote history combines both series: the quote rows of
+each kind-1 series for its ticker, and of the kind-2 series for its
+reference. When both have a quote for the same security and date, the
+ticker series wins.
+
+Within one series a date can have several rows. A workable precedence for
+picking one is mask `1`, then `3`, then `7` or `15`, then `9`, then any
+other, keeping the first row in chain order on ties (unverified as
+Quicken's own rule).
 
 Some prefix and row bytes are unknown.
 
