@@ -138,6 +138,7 @@ These share the leaf header (flags at `+6`, next at `+8`, width 8 at `+16`,
 record IDs.
 
 - **Kind 7:** `(pointer, bytes)` entries pointing at free (`0xFFFF`) slots.
+  A free slot's length field holds the whole free run, header included.
 - **Kind 4:** free space in kind-6 pages.
 - **Kind 5:** blob directory. The entry for type t is at `+22 + 8*t`: a `u32`
   slot pointer and a `u32` total length; a zero pointer means none. The slot
@@ -145,6 +146,25 @@ record IDs.
   [file header](#file-header-0x001) are found. Some types with a blob also have
   ordinary indexed records.
 - **Kind 3:** sparse `(u32, page)` pairs, mostly to kind-1 pages (unverified).
+
+### Next keys
+
+The kind-6 blob of type `0x0d`, found through the kind-5 directory, holds a
+`u32` next key for each record type at blob `+2 + 4*t`: one more than the
+highest key in use. A new record of type t takes that key and the value is
+incremented.
+
+### Adding a record
+
+A record added in existing free space follows this pattern:
+
+1. Take and increment the type's next key.
+2. Use `8 + length` bytes, rounded up to 8, from the front of a free run listed
+   on a kind-7 page. A new `0xFFFF` header covers the remainder.
+3. Advance that kind-7 entry's pointer and reduce its byte count by the same
+   amount.
+4. Add `(pointer, length, key, 0)` to the type's leaf in key order and
+   increment the leaf's count.
 
 ## Link and ID records
 

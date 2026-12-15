@@ -12,8 +12,8 @@ record ID is the string ID. Each string fits in one slot.
 | Offset | Width | Meaning                                                                           |
 | -----: | ----: | --------------------------------------------------------------------------------- |
 |   `+0` |     4 | String ID; equals the leaf record ID                                              |
-|   `+4` |     4 | Unknown; hash-like, not a standard checksum. Values repeat across different texts |
-|   `+8` |     2 | Count, never zero; probably a reference count (unverified)                        |
+|   `+4` |     4 | Text hash; see [below](#hash)                                                     |
+|   `+8` |     2 | Usage count, never zero; not a strict reference count                             |
 |  `+10` |   n/a | Text, NUL-terminated                                                              |
 
 - **Encoding:** Windows-1252. The five unassigned bytes map to the same code
@@ -25,6 +25,24 @@ record ID is the string ID. Each string fits in one slot.
 
 A tag-`0x8000` slot can also appear on a kind-6 page. No leaf points at it and
 it does not follow this layout; it is not part of the pool.
+
+## Hash
+
+`+4` is the XOR of the text's full 4-byte words, with the remaining 1–3 bytes
+XORed into bytes 1–3 (not 0–2). No seed is involved, so it depends on the
+text only.
+
+```text
+hash = 00 00 00 00
+for each full word w:     hash ^= w
+for tail byte i (0..2):   hash[1 + i] ^= tail[i]
+```
+
+Examples: `Bond` → `42 6f 6e 64`; `CD` → `00 43 44 00`.
+
+The pool is interned: one record per distinct text. A field that changes to a
+new text points at a new string record; the old record may remain with no
+references.
 
 ## Sentinel `0xFFFFFFFF`
 
