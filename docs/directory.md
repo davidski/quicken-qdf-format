@@ -89,7 +89,7 @@ were not seen.
 | `0x0f4` |            67 |         |                                                                        | unknown   |                                                               |
 | `0x0f5` | 209 | | Saved online-login rows: BID, login, realm | probable | [sign-in](sign-in.md#online-login-rows-0x0f5) |
 | `0x0f7` |           211 |         | Register transaction, one per transaction                              | confirmed | [transactions](transactions.md)                               |
-| `0x0f8` |           360 | `0x0f7` | Register companion body; link field at +336                            | confirmed | [transactions](transactions.md#companion-body-0x0f8)          |
+| `0x0f8` |           360 | `0x0f7` | Register companion body: price, transfer account, cash legs, link      | confirmed | [transactions](transactions.md#companion-body-0x0f8)          |
 | `0x0f9` |           248 | `0x0f7` | Specific-ID investment lot assignments                                 | confirmed | [investment lots](investment-lots.md)                         |
 | `0x0fa` |            56 |         | Transient token naming a record type                                   | probable  | [record index](record-index.md#token-0x0fa-56-bytes)          |
 | `0x0fc` |           211 |         | Scheduled transactions                                                 | probable  | [scheduled-transactions](scheduled-transactions.md)           |
