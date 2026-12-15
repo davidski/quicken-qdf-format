@@ -22,6 +22,11 @@ saved report
 | `0x00` | Report ID                     |
 | `0x10` | Component count *N*           |
 | `0x14` | Full record size              |
+| `0x3c` | Next record ID at save time   |
+
+`0x3c` is the record ID Quicken would have assigned next when the report was
+saved. Accounts with an ID at or above it were created later. Viewed as saved,
+the report leaves them out.
 
 ### Component
 
@@ -71,7 +76,7 @@ carry an extra trailer of unknown content.
 
 |           Offset | Meaning                            |
 | ---------------: | ---------------------------------- |
-| `+0x0c`, `+0x10` | Status-filter words                |
+| `+0x0c`, `+0x10` | Filter flag words (below)          |
 |          `+0x18` | 16 group capacities                |
 |          `+0x98` | Group entity arrays, `u16` entries |
 
@@ -83,8 +88,13 @@ Empty entity slots hold `0` or `0xffff`.
 |     7 | Category handles (`0x080` catalog) |
 |     9 | Tags (unverified)                  |
 
-Other groups are unknown. How a populated category group is applied
-(include selected, exclude selected, include all) depends on the report type.
+Other groups are unknown.
+
+Bit 0 of `+0x0c` sets the account group's direction. Clear: the group lists the
+selected accounts. Set: it lists the unselected ones, and every other account
+is selected. Bit 1 is set on every observed populated category group, which
+then lists the unselected categories. A clear bit 1 has not been observed. The
+remaining bits of `+0x0c` and `+0x10` carry the status filter.
 
 ## Open questions
 

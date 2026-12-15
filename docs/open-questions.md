@@ -69,6 +69,8 @@ Unresolved points, grouped by page. Each page links here.
 - Most component words and the filter trailer.
 - Report type number to name mapping.
 - Width of each group capacity entry.
+- A category group with filter-word bit 1 clear, and how categories created after
+  saving are marked.
 
 ## [Scheduled and memorized transactions](scheduled-transactions.md)
 
