@@ -86,7 +86,50 @@ Entry forms:
   meaning of these sequences on the other listed types is unknown. See
   [investment lots](investment-lots.md).
 
-To list a type, start at the leaf whose flags are `1` and follow `+8`.
+To find a type's chain, look at kind-8 heads (flags `1`) and check the slot
+tag reached by an entry. Once the tag identifies the type, follow the next
+leaf at payload offset `+0x08` until it is zero.
+
+### Worked example: index entry to register row
+
+All bytes and IDs in this example are invented. Offsets are hexadecimal.
+
+1. **Read the index entry.** In this kind-8 head, the entry width is 12 bytes.
+   The first entry starts at payload offset `+0x16`.
+
+   | Offset from entry start | Bytes | Value |
+   | --- | --- | --- |
+   | `+0x00` | `03 00 80 02` | Pointer `0x02800003` |
+   | `+0x04` | `d3 00 00 00` | Record length 211 bytes |
+   | `+0x08` | `29 23 00 00` | Record ID 9001 |
+
+2. **Find the slot header.** The pointer's low 20 bits give page 3. Add
+   `0x10` to the high 12 bits (`0x28`) to get payload offset `+0x38`.
+   Page 3 starts at `3 × 0x1010 = 0x3030` within the `.QDF` stream.
+   Its payload starts `0x20` bytes into the page (page 0 uses `0x280`).
+   The slot header is therefore at stream offset
+   `0x3030 + 0x20 + 0x38 = 0x3088`.
+
+3. **Identify the record type.** The tag bytes `f7 80` at the start of the
+   slot header give `0x80F7`. Clearing the high bit gives type `0x0f7`,
+   so this is the register chain. The eight-byte slot header ends where the
+   [register body](transactions.md#register-row-0x0f7) starts, at stream
+   offset `0x3090`.
+
+4. **Read and resolve the fields.** The offsets below are relative to the
+   register body's start.
+
+   | Offset from body start | Bytes | Value |
+   | --- | --- | --- |
+   | `+0x00` | `29 23 00 00` | Register reference 9001 |
+   | `+0x04` | `2a 23` | Account handle 9002 |
+   | `+0x63` | `11 00 00 00` | Payee string ID 17 |
+
+   Match account handle 9002 to the four-byte catalog handle at `+0x00` in
+   a [type-`0x080` account entry](accounts.md#joining-the-records). In the
+   [type-`0x000` string pool](strings.md#records), use leaf record ID 17
+   to find the payee record. Its text begins at offset `+0x0A` from that
+   string record's body and could contain `Example Stationery`.
 
 ## Allocation pages (kinds 3, 4, 5, 7)
 

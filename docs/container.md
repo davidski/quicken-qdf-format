@@ -32,8 +32,9 @@ The `.QDF` stream is not another CFB container. It is a sequence of 4,112-byte
 | 0      | `0..608`    | `608..640`  | `640..4112` |          3,472 |
 | Others | none        | `0..32`     | `32..4112`  |          4,080 |
 
-Offsets are end-exclusive. Record layouts in this reference are offsets into
-the payload.
+The ranges in this table are relative to the start of each page and exclude
+the end offset. Page headers start at the beginning of the payload. Record
+fields are relative to the start of the record body.
 
 ### Page header
 
