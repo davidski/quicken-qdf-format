@@ -62,12 +62,13 @@ Component *i* starts at `0x78 + i × 0x15a`.
 |  `+0x60` | Custom end year word               |
 |  `+0x96` | Advanced-tab transfers code        |
 |  `+0x9a` | Advanced-tab subcategories code    |
-|  `+0x9e` | Cents (no rounding) checkbox       |
+|  `+0x9e` | Cents (no rounding) checkbox (most types; see below) |
 |  `+0xae` | Budget columns (2 = per month)     |
 |  `+0xb6` | Selected budget ID (budget reports) |
 | `+0x112` | Filter block size                  |
 
-Report type `11` (`0x0b`) identifies Capital Gains.
+Report type `9` (`0x09`) identifies Investment Transactions and report type
+`11` (`0x0b`) identifies Capital Gains.
 
 Date-range codes:
 
@@ -89,6 +90,20 @@ code 10 is Sort by Account/Date on itemized-category reports.
 `+0x9e`: 1 = checked, 0 = unchecked on most report types. Transaction reports
 invert it: 0 = checked.
 
+The end of the settings block depends on the report type. A `u16` mask word is
+followed by `u32`-stride words, starting at a type-dependent offset. The mask
+and the words are of unknown meaning.
+
+| Report type             | Mask at  | Words                 |
+| ----------------------- | -------- | --------------------- |
+| 4 Transactions          | `+0xb6`  | from `+0xba`          |
+| 9 Investment Transactions | `+0xa6` | 14, from `+0xa8`     |
+| 11 Capital Gains        | `+0x9e`  | 11, from `+0xa0`      |
+
+So `+0x9e` is not the Cents checkbox on Capital Gains or Investment
+Transactions reports, and `+0xb6` is the selected budget ID only on budget
+reports.
+
 `+0x96` and `+0x9a` values depend on the report type. One example: on
 cash-flow table reports, transfers 1 = Exclude internal and subcategories
 5 = Hide all.
@@ -102,9 +117,14 @@ carry an extra trailer of unknown content.
 | ---------------: | ---------------------------------- |
 | `+0x0c`, `+0x10` | Filter flag words (below)          |
 |          `+0x18` | 16 group capacities                |
+|          `+0x38` | 16 group used-slot counts (below)  |
 |          `+0x98` | Group entity arrays, `u16` entries |
 
 Empty entity slots hold `0` or `0xffff`.
+
+The `u16` word at `+0x38 + 2 × group` is the highest filled slot of that group
+plus one. It is not the number of selected entities, since empty slots can sit
+below it.
 
 | Group | Contents                           |
 | ----: | ---------------------------------- |
