@@ -16,6 +16,7 @@ Layouts observed with build 27.1.69.53.
   ├─ +0x4E ──► 0x080 category or transfer account
   ├─ +0x52 ──► 0x07f tag
   ├─ +0x63 ──► 0x000 string pool (payee)
+  ├─ +0x67 ──► 0x000 string pool (memo)
   └─ +0x85 ──► 0x0f2 security (investment rows)
 ```
 
@@ -30,7 +31,7 @@ Item size 211 bytes.
 | `+0x06` |     1 | Day                                                                           |
 | `+0x07` |     1 | Month                                                                         |
 | `+0x08` |     2 | Year − 1900                                                                   |
-| `+0x0A` |     4 | Numeric check number plus 1000; see [check numbers](#check-numbers)           |
+| `+0x0A` |     4 | Numeric check number plus 1000; see [check numbers](#check-numbers); on investment rows see [register order](#register-order) |
 | `+0x24` |     8 | Amount, signed cents; on investment rows the carried cost basis; see [investment amounts](#investment-amounts) |
 | `+0x2C` |    13 | Text check number, Windows-1252, NUL-terminated                               |
 | `+0x4E` |     4 | Category handle, or account handle for a transfer                             |
@@ -38,13 +39,14 @@ Item size 211 bytes.
 | `+0x56` |     4 | Register reference of the other side of a transfer; see [transfers](#transfers) |
 | `+0x5F` |     4 | Flags; see [flags](#flags)                                                    |
 | `+0x63` |     4 | Payee string ID: the payee as displayed, after renaming                       |
+| `+0x67` |     4 | Memo string ID; 0 = none; see [memo](#memo)                                   |
 | `+0x85` |     4 | Security reference (`0x0f2` `+0x00`); investment rows only                    |
 | `+0x89` |     8 | Shares, signed share64; investment rows only                                  |
-| `+0x91` |     1 | Investment action code (below); 0 on rows that are not investment rows        |
+| `+0x91` |     2 | Investment action code (below); 0 on rows that are not investment rows        |
 | `+0x93` |     8 | Investment amount, signed cents; see [investment amounts](#investment-amounts) |
 | `+0xAB` |     8 | Commission or fee, cents; 0 on rows that are not trades                       |
 
-Other bytes are unknown. The memo is not at a known offset.
+Other bytes are unknown.
 
 A handle at `+0x4E` that matches an account in the `0x080` catalog is a
 transfer; otherwise it is a category. Resolve both through
@@ -59,6 +61,7 @@ transfer; otherwise it is a category. Resolve both through
 |  2–3 | Cleared status: `0` uncleared, `1` cleared, `2` reconciled                 |
 |   15 | Paycheck deposit ([paychecks](paychecks.md#register-link-0x0f8-336))       |
 |   16 | Has lot assignments in `0x0f9` ([investment lots](investment-lots.md))     |
+|   20 | Backfill cash row; its pair is in the companion body at `+296`             |
 |   25 | Shares transferred out; see [share transfers](#share-transfers)            |
 
 Other bits are unknown.
@@ -70,7 +73,23 @@ A check number is stored in one of two places:
 - **Text** at `+0x2C`, for values such as `ATM` or `EFT`. Use it when it is
   non-empty and printable.
 - **Number** at `+0x0A` as `n + 1000`. Values below 1000 mean no number.
-  Investment rows use this field for something else; ignore it there.
+  Investment rows use this field for ordering instead; see
+  [register order](#register-order).
+
+### Memo
+
+`+0x67` is a `u32` [string pool](strings.md) ID; 0 means the row has no memo.
+Memos are interned, so rows with the same memo text share one ID. Split-line
+memos are separate, in each [split line](#split-lines-0x0b3) at `+8`.
+
+### Register order
+
+Rows of an investment account are ordered by date, then by `+0x0A` read as a
+signed 32-bit integer, then by register reference. The order covers every row
+of the account, including rows with action 0. A row's position in this order
+is its 1-based register key. On investment rows `+0x0A` is usually 0, so the
+register reference breaks most ties. Its other meaning on investment rows is
+unknown.
 
 ### Transfers
 
@@ -84,12 +103,24 @@ assume the link is symmetric.
 
 ### Investment amounts
 
-On most rows `+0x24` and `+0x93` hold the same amount. On the rows a
+On many rows `+0x24` and `+0x93` hold the same amount. `+0x24` is the
+register amount; `+0x93` carries the sign of the investment transaction
+(negative for `Bought`, positive for `Sold`). On a `Sold` row `+0x24` is minus
+the cost basis and `+0x93` the proceeds. On the rows a
 [share transfer](#share-transfers) writes they differ: `+0x24` is the cost
 basis carried with the shares, and `+0x93` is their market value on the
 transfer date. The same carried basis is in the companion body at `+302`.
 Example (invented): 10 shares moved with a basis of 500.00 and a market value
 of 800.00 have `+0x24` = 50000 and `+0x93` = ±80000.
+
+Which field holds an amount depends on the [action](#investment-actions):
+
+- **Investment amount.** `+0x93` for codes `0x01`, `0x02`, `0x04`, `0x06`,
+  `0x08`, `0x11`–`0x14`, `0x1B`–`0x1E`, `0x20` and `0x27`–`0x2A`; `+0x24` for
+  every other code.
+- **Transaction amount.** The same choice, except that codes `0x29` and `0x2A`
+  use `+0x24`. If the chosen value is 0, use `+0x24`, negated for `Bought`,
+  `BoughtX` and `Added` when `+0x24` is positive.
 
 ### Share transfers
 
@@ -133,6 +164,11 @@ own acquired date and basis.
 
 Codes not listed were not observed.
 
+A row is an investment row when its account is in [catalog family](accounts.md)
+8 and `+0x91` is non-zero. `XIn`, `XOut`, `ContribX` and `WithdrwX` are cash
+transactions: they move cash into or out of the account and involve no
+security.
+
 ### Shares (share64)
 
 Shares use the share64 encoding also used by [investment lots](investment-lots.md):
@@ -145,8 +181,9 @@ Shares use the share64 encoding also used by [investment lots](investment-lots.m
 Example (invented): `-2.5` shares is high word `0x80000000 + 50000000`, low
 word `0x80000002`.
 
-Shares are negative when they leave the account. The price per share is not
-stored in the register row.
+Shares are negative when they leave the account. On `StkSplit` rows the field
+holds the split ratio. The price per share is not in the register row; it is in
+the [companion body](#companion-body-0x0f8) at `+184`.
 
 ## Split lines (`0x0b3`)
 
@@ -188,6 +225,16 @@ Invented example, a 120.00 payment split two ways:
 Item size 360 bytes, one per `0x0f7` record. `+0` is the register reference.
 `+336` is a link field described in [paychecks](paychecks.md#register-link-0x0f8-336).
 
+| Offset | Size | Field                                                                                             |
+| ------ | ---: | ------------------------------------------------------------------------------------------------- |
+| `+184` |    8 | Price per share, [share64](data-types.md#share64); 0 = no price                                    |
+| `+296` |    4 | Register reference of the paired backfill row; 0 = none                                           |
+| `+300` |    2 | Account handle (`0x080` `+0x00`) of the transfer account; 0 and `0xFFFF` = none                    |
+
+`+184` is written when the row is saved. A price that Quicken computed from
+amount and shares is stored already rounded to 8 decimal places. Cash-only
+actions such as `Div`, `XIn` and `ContribX` store 0.
+
 Four signed 64-bit amounts in cents follow. They restate the `0x0f7` amount
 (`+0x24`), split by role. Which ones are set depends on the
 [investment action](#investment-actions):
@@ -201,7 +248,15 @@ Four signed 64-bit amounts in cents follow. They restate the `0x0f7` amount
 
 On many older rows the fields are all zero. On the rows a
 [share transfer](#share-transfers) writes, `+302` holds the carried cost
-basis, as `0x0f7` `+0x24` does.
+basis, as `0x0f7` `+0x24` does. On a ReinvDiv row, for example, `+310` is
+minus the amount and `+318` is the amount.
+
+`+310`, `+318` and `+326` are the cash legs. Summed in
+[register order](#register-order) over every row of an investment account,
+they give the account's running cash balance: `Bought` subtracts the cost
+(`+310`), `Sold` adds the proceeds (`+310` basis plus `+318` gain), `XIn` and
+`XOut` add the transfer (`+326`), reinvestments net to zero, and rows with no
+investment action add their amount (`+318`).
 
 Another field in the body is the acquired date:
 
@@ -214,9 +269,8 @@ earlier or later than the row's own date. A lot's acquired date is `+224`
 when it is non-zero and the row date otherwise. On other actions the field has
 other uses and is not an acquired date; some rows hold values that are not
 valid dates. Read it only on `Added` rows.
- On a ReinvDiv row, for example,
-`+310` is minus the amount and `+318` is the amount. The rest of the record is
-unknown.
+
+The rest of the record is unknown.
 
 ## FITIDs (`0x086`)
 

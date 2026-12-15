@@ -54,8 +54,9 @@ signed shares of a security's register rows (`0x0f7` `+0x89`, see
 [transactions](transactions.md#shares-share64)) per account, applying stock
 splits in date order. An ESPP security also takes the stock splits of its
 underlying security in the same account
-([investment lots](investment-lots.md#underlying-security-and-espp-splits)). The register row does not store a price per
-share; prices come from `.QPH`.
+([investment lots](investment-lots.md#underlying-security-and-espp-splits)). Each investment row stores its own
+transaction price in the [companion body](transactions.md#companion-body-0x0f8)
+at `+184`; quotes come from `.QPH`.
 
 ## Price history (`.QPH`)
 

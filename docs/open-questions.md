@@ -22,11 +22,11 @@ Unresolved points, grouped by page. Each page links here.
 
 ## [Transactions](transactions.md)
 
-- Memo location in `0x0f7`.
 - Layout of `0x0b3` records with sequence 1 and higher.
 - Other `0x0f7` flag bits and unknown bytes.
 - Meaning of `0x0f8` `+224` on actions other than `Added`.
-- Investment action (bought, sold, dividend and so on) location.
+- Names of investment action codes not seen in files.
+- Meaning of `0x0f7` `+0x0A` on investment rows, beyond ordering.
 
 ## [Accounts](accounts.md)
 
