@@ -58,6 +58,10 @@ Date-range codes:
 |       23 | Last 12 months                   |
 | `0xffff` | Custom; dates at `+0x5a`–`+0x60` |
 
+With code `0xffff`, bit `0x0004` of the option word `+0x4e` marks Custom to
+date: the range ends today and the stored end date is stale (one confirmed
+report).
+
 Interval code 18 is Month on some report types and Year on others
 (unverified). Organization code 2 is Cash-flow basis on cash-flow reports;
 code 10 is Sort by Account/Date on itemized-category reports.
