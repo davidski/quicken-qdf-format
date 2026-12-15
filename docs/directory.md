@@ -115,7 +115,7 @@ were not seen.
 | `0x120` |           466 |         | Saved report definitions                                               | confirmed | [saved-reports](saved-reports.md)                             |
 | `0x121` |               |         |                                                                        | unknown   |                                                               |
 | `0x124` |               |         |                                                                        | unknown   |                                                               |
-| `0x125` |               |         |                                                                        | unknown   |                                                               |
+| `0x125` |               |         | Payee latest register date                                             | probable  | [transactions](transactions.md#register-dates)                |
 | `0x127` |           256 | `0x0f7` | Register sidecar                                                       | probable  | [record index](record-index.md#type-table)                    |
 | `0x128` |          2546 | `0x0f7` | Register sidecar                                                       | probable  | [record index](record-index.md#type-table)                    |
 | `0x129` |               |         |                                                                        | unknown   |                                                               |

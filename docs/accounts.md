@@ -17,6 +17,7 @@ bytes from the account record and can silently lose matches.
 | `0x080` |  850 | `+0x04` | u8   | Catalog family                          |
 | `0x0a3` |  278 | `+0x00` | u32  | Account record ID for child records     |
 | `0x0a3` |  278 | `+0x04` | u16  | Catalog handle                          |
+| `0x0a3` |  278 | `+0x2a` | u32  | Register row count                      |
 | `0x0a3` |  278 | `+0x36` | i64  | Credit limit in cents for credit cards  |
 | `0x0a3` |  278 | `+0x66` | u8   | Subtype within the catalog family       |
 | `0x0a3` |  278 | `+0xb8` | u16  | IRA designation for investing subtype 2 |
@@ -96,6 +97,13 @@ Positions-only (simple) tracking applies to investment accounts. The account
 still stores downloaded transactions, but its holdings come from the positions
 the institution reports, not from those transactions. The bit is clear on every
 non-investment account and on accounts that use full tracking.
+
+## Register dates and count
+
+`0x0a3 +0x4c` and `+0x50` hold the account's first and last register dates
+(day u8, month u8, year − 1900 u16). `+0x2a` is the number of register rows.
+Zero there means the count is unknown and is rebuilt from the rows. See
+[register dates](transactions.md#register-dates).
 
 ## Financial institution ID (BID)
 
