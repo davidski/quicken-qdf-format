@@ -31,7 +31,7 @@ Item size 211 bytes.
 | `+0x07` |     1 | Month                                                                         |
 | `+0x08` |     2 | Year − 1900                                                                   |
 | `+0x0A` |     4 | Numeric check number plus 1000; see [check numbers](#check-numbers)           |
-| `+0x24` |     8 | Amount, signed cents                                                          |
+| `+0x24` |     8 | Amount, signed cents; on investment rows the carried cost basis; see [investment amounts](#investment-amounts) |
 | `+0x2C` |    13 | Text check number, Windows-1252, NUL-terminated                               |
 | `+0x4E` |     4 | Category handle, or account handle for a transfer                             |
 | `+0x52` |     4 | Tag handle (`0x07f` `+0x00`)                                                  |
@@ -41,6 +41,7 @@ Item size 211 bytes.
 | `+0x85` |     4 | Security reference (`0x0f2` `+0x00`); investment rows only                    |
 | `+0x89` |     8 | Shares, signed share64; investment rows only                                  |
 | `+0x91` |     1 | Investment action code (below); 0 on rows that are not investment rows        |
+| `+0x93` |     8 | Investment amount, signed cents; see [investment amounts](#investment-amounts) |
 | `+0xAB` |     8 | Commission or fee, cents; 0 on rows that are not trades                       |
 
 Other bytes are unknown. The memo is not at a known offset.
@@ -58,6 +59,7 @@ transfer; otherwise it is a category. Resolve both through
 |  2–3 | Cleared status: `0` uncleared, `1` cleared, `2` reconciled                 |
 |   15 | Paycheck deposit ([paychecks](paychecks.md#register-link-0x0f8-336))       |
 |   16 | Has lot assignments in `0x0f9` ([investment lots](investment-lots.md))     |
+|   25 | Shares transferred out; see [share transfers](#share-transfers)            |
 
 Other bits are unknown.
 
@@ -73,9 +75,47 @@ A check number is stored in one of two places:
 ### Transfers
 
 `+0x56` holds the register reference of the matching row in the other
-account. `0`, `0xFFFFFFFF` or the row's own reference mean the row is not a
-transfer. The other side usually points back, but not always; do not
+account. `0`, `0xFFFFFFFF` or the row's own reference mean the row has no
+such link. For investment rows this is the cash-transfer link (BoughtX,
+SoldX, XIn, XOut, ContribX, WithdrwX): `Added`, `Removed` and most other
+rows with no cash transfer carry their own reference. The account handle
+at `+0x4E` of such a row similarly equals the row's own account. The other side usually points back, but not always; do not
 assume the link is symmetric.
+
+### Investment amounts
+
+On most rows `+0x24` and `+0x93` hold the same amount. On the rows a
+[share transfer](#share-transfers) writes they differ: `+0x24` is the cost
+basis carried with the shares, and `+0x93` is their market value on the
+transfer date. The same carried basis is in the companion body at `+302`.
+Example (invented): 10 shares moved with a basis of 500.00 and a market value
+of 800.00 have `+0x24` = 50000 and `+0x93` = ±80000.
+
+### Share transfers
+
+A transfer of shares between accounts is written as two independent
+investment rows: a `Removed` row in the source account and `Added` rows in the
+destination. Neither side stores the register reference of the other. `+0x56`
+of these rows is the row's own reference, so it gives no link, and no other
+record type pairs them.
+
+- **Flag.** Bit 25 of the `+0x5F` flags (mask `0x02000000`) is set on the
+  `Removed` row of a transfer out. It is set only on `Removed` rows and is
+  clear on a `Removed` row that is a disposal. Capital gains reports leave out
+  `Removed` rows with the bit set and report other `Removed` rows as
+  disposals with no gain or loss.
+- **Lots.** The destination gets one `Added` row per source lot, each with
+  that lot's [acquired date](#companion-body-0x0f8) and cost basis. Their
+  share counts add up to the shares removed. The source's `0x0f9` entries name
+  the `Removed` row as the closing transaction
+  ([investment lots](investment-lots.md#lot-assignments-0x0f9)).
+- **Memo.** The memo text usually names the other account, but it is free text
+  and can be edited.
+
+Example (invented): moving 30 shares of one security that were bought in
+three lots of 10 writes one `Removed` row (−30, bit 25 set) in the source
+account and three `Added` rows (10 each) in the destination, each with its
+own acquired date and basis.
 
 ### Investment actions
 
@@ -159,7 +199,22 @@ Four signed 64-bit amounts in cents follow. They restate the `0x0f7` amount
 | `+318` |    8 | The amount, on banking rows and on reinvestment, dividend and interest actions                                     |
 | `+326` |    8 | The amount, on transfer-type actions (BoughtX, Added, Removed, XIn, XOut, ContribX, WithdrwX)                      |
 
-On many older rows the fields are all zero. On a ReinvDiv row, for example,
+On many older rows the fields are all zero. On the rows a
+[share transfer](#share-transfers) writes, `+302` holds the carried cost
+basis, as `0x0f7` `+0x24` does.
+
+Another field in the body is the acquired date:
+
+| Offset | Size | Field                                                                                             |
+| ------ | ---: | ------------------------------------------------------------------------------------------------- |
+| `+224` |    4 | Date acquired (cost basis date), [date](data-types.md); 0 = not set                               |
+
+On an `Added` row, `+224` is the date the shares were acquired. It can be
+earlier or later than the row's own date. A lot's acquired date is `+224`
+when it is non-zero and the row date otherwise. On other actions the field has
+other uses and is not an acquired date; some rows hold values that are not
+valid dates. Read it only on `Added` rows.
+ On a ReinvDiv row, for example,
 `+310` is minus the amount and `+318` is the amount. The rest of the record is
 unknown.
 

@@ -29,6 +29,11 @@ more than 10 closes. Each entry has this layout:
 | `+8` | `u64` | Shares closed, in the acquisition lot's terms |
 | `+16` | `u64` | The same shares in the closing transaction's terms |
 
+An `Added` row's acquired date is not its register date; see
+[companion body](transactions.md#companion-body-0x0f8). A
+[share transfer](transactions.md#share-transfers) carries each source lot's
+acquired date and cost basis to the destination row for that lot.
+
 The share values use the [share64](data-types.md#share64) encoding; lot
 entries were only seen with positive values. The two share fields
 can differ when a stock split occurs between acquisition and close.
