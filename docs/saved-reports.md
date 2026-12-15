@@ -50,6 +50,8 @@ Component *i* starts at `0x78 + i × 0x15a`.
 |  `+0x96` | Advanced-tab transfers code        |
 |  `+0x9a` | Advanced-tab subcategories code    |
 |  `+0x9e` | Cents (no rounding) checkbox       |
+|  `+0xae` | Budget columns (2 = per month)     |
+|  `+0xb6` | Selected budget ID (budget reports) |
 | `+0x112` | Filter block size                  |
 
 Date-range codes:
