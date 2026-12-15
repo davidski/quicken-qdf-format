@@ -26,6 +26,7 @@ real files are marked **unverified**. All examples are invented.
 ## Pages
 
 Start with [Directory](docs/directory.md): every stream and record type, with links to the page that covers it.
+For a byte-by-byte walkthrough, see [Worked example: index entry to register row](docs/record-index.md#worked-example-index-entry-to-register-row).
 
 ### Structure
 
