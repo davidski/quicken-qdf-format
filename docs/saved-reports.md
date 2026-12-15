@@ -67,6 +67,8 @@ Component *i* starts at `0x78 + i × 0x15a`.
 |  `+0xb6` | Selected budget ID (budget reports) |
 | `+0x112` | Filter block size                  |
 
+Report type `11` (`0x0b`) identifies Capital Gains.
+
 Date-range codes:
 
 |     Code | Range                            |
