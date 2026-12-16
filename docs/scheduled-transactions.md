@@ -1,6 +1,7 @@
 # Scheduled and memorized transactions
 
-Scheduled bills, deposits and transfers, and memorized payees.
+Scheduled bills, deposits and transfers, and memorized payees. Memorized
+transactions have their own page: [memorized transactions](memorized-transactions.md).
 
 ## Record families
 

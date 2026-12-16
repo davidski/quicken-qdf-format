@@ -77,7 +77,7 @@ Unresolved points, grouped by page. Each page links here.
 
 ## [Scheduled and memorized transactions](scheduled-transactions.md)
 
-- Field offsets in `0x106`, and the unmapped bytes of `0x0fc` and `0x105`.
+- The unmapped bytes of `0x0fc` and `0x105`.
 - Roles of the associated and companion types, including `0x0fe` and `0x101`.
 - Whether `0x100` records with sequence number 1 or higher continue a split
   schedule beyond 10 lines.
@@ -90,6 +90,15 @@ Unresolved points, grouped by page. Each page links here.
 - Whether `0x0fc` flag bit 0 (`+0x5F`) marks a split schedule that has no
   split lines.
 - Schedule groups and their link to memorized transactions.
+
+## [Memorized transactions](memorized-transactions.md)
+
+- `0x10f` flag word A bits 25–26 (always set) and the meaning of the other
+  transaction-type values.
+- `0x107 +0x12C` on banking rows of older files.
+- `0x106 +0x10` to `+0x23`, and `0x107 +0x28`, `+0xC0` and `+0xC8`.
+- `0x156` object classes 0, 8 and 9, and the flag at `+0x20`.
+- Whether removing a `0x106` row also removes its `0x10a` records.
 
 ## [Transaction notes, flags and attachments](transaction-annotations.md)
 

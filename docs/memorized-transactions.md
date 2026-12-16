@@ -1,0 +1,117 @@
+# Memorized transactions
+
+Memorized transactions (the Memorized Payee List and QuickFill) use the same
+record shapes as register transactions under their own item types. All of
+them are keyed by the memorized transaction's reference, the `0x106` key.
+
+```text
+0x106 memorized row        (211 bytes, own key from the next-key table)
+  ├─ 0x107 companion body  (360 bytes, same key)
+  ├─ 0x10f flags and rules (190 bytes, same key)
+  └─ 0x10a split lines     (778 bytes, (key, sequence), only for 2+ lines)
+```
+
+`0x107`, `0x10f` and `0x10a` do not use the next-key table: their entries
+stay 0. The `0x106` key space is independent of register references, so
+a memorized row and a register row with the same number are unrelated.
+
+## Memorized row (`0x106`)
+
+Same layout as the [register row](transactions.md#register-row-0x0f7), with
+these differences:
+
+| Offset  | Width | Meaning                                                                          |
+| ------- | ----: | -------------------------------------------------------------------------------- |
+| `+0x00` |     4 | Memorized reference (the key)                                                    |
+| `+0x04` |     2 | Account handle; **0 = not tied to an account**                                   |
+| `+0x06` |     4 | Date last used: the date of the transaction when it was last memorized (day, month, year − 1900) |
+| `+0x24` |     8 | Amount, signed cents                                                             |
+| `+0x2C` |    13 | Check-number text, as on register rows                                           |
+| `+0x4E` |     4 | Category handle, or the account handle for a transfer; on a split, the first line's category |
+| `+0x52` |     4 | Tag handle                                                                       |
+| `+0x5F` |     4 | Flags: bit 0 = split; bits 2–4 = cleared status (2, value `0x08`, or 0)         |
+| `+0x63` |     4 | Payee [string](strings.md) ID                                                    |
+| `+0x67` |     4 | Memo string ID; 0 = none                                                         |
+| `+0x85` |     4 | Security reference (investment rows only)                                        |
+| `+0x89` |     8 | Shares (investment rows only)                                                    |
+| `+0x91` |     2 | Investment action (investment rows only; 0 otherwise)                            |
+
+Fields that register rows use but memorized rows leave at 0: the sort key at
+`+0x0A`, the other transfer leg at `+0x56`, the status word at `+0x5A`, the
+amount copies at `+0x93` and `+0xA3`, the commission at `+0xAB`, and the row
+GUID at `+0xC3`. A transfer is memorized as one row from the side it was
+entered on.
+
+When a transaction is memorized again, the new row is written under a **new
+key** and the old row is removed. A payee can hold several memorized rows (by
+default at most 50). The oldest unlocked one is replaced when the limit is
+reached.
+
+## Companion body (`0x107`)
+
+The memorized counterpart of the register [companion
+body](transactions.md#companion-body-0x0f8). On banking rows it holds only the
+key, with the rest zero, including the 16-byte ID at `+0x04`. Investment rows
+use the price at `+0xB8` and the following share fields, and `+0x12C` holds
+the transfer account. Some older rows also carry a copy of the low 16 bits of
+`0x106 +0x4E` at `+0x12C` on banking rows. Why is unknown.
+
+## Flags and rules (`0x10f`)
+
+| Offset  | Width | Meaning                                                                    |
+| ------- | ----: | -------------------------------------------------------------------------- |
+| `+0x00` |     4 | Memorized reference                                                        |
+| `+0x04` |     4 | Flag word A (below)                                                        |
+| `+0x08` |     4 | Flag word B: bit 4 = investment action; bit 5 = amount filter on; bit 6 = account filter on |
+| `+0x3E` |     2 | Number of split lines (0 if not split)                                     |
+| `+0x44` |     8 | Amount filter: range start, cents                                          |
+| `+0x4C` |     8 | Amount filter: range end, cents                                            |
+| `+0x54` |     2 | Amount filter condition                                                    |
+| `+0x56` |     4 | "Rename to" payee string ID; 0 = none                                      |
+| `+0x5A` |    20 | Account filter: up to 10 account handles (`u16`)                           |
+
+Other bytes are zero in every file seen.
+
+Flag word A:
+
+| Bits  | Mask         | Meaning                                                    |
+| ----- | ------------ | ---------------------------------------------------------- |
+| 0–3   | `0x0000000F` | Scheduled-transaction group (0 = none)                     |
+| 4–5   | `0x00000030` | Transaction type: 2 = payment, 3 = deposit                 |
+| 6     | `0x00000040` | Mark as cleared off; set exactly when `0x106 +0x5F` is 0   |
+| 13    | `0x00002000` | Has a category                                             |
+| 14    | `0x00004000` | Electronic payment (with transaction type 1)               |
+| 15    | `0x00008000` | Split amounts are percentages                              |
+| 16–19 | `0x000F0000` | Last scheduled group                                       |
+| 20    | `0x00100000` | Amortize                                                   |
+| 23    | `0x00800000` | Locked: QuickFill does not overwrite or replace the row    |
+| 24    | `0x01000000` | Show on calendar                                           |
+| 25–26 | `0x06000000` | Always set; meaning unknown                                |
+| 27    | `0x08000000` | Never auto-categorize; the same on every row of one payee  |
+
+A row the user memorizes explicitly is locked and on the calendar. Rows
+memorized automatically from register entry are not locked.
+
+## Split lines (`0x10a`)
+
+Same layout as the register [split lines](transactions.md#split-lines-0x0b3),
+keyed by `(memorized reference, sequence)`, with up to 10 lines per record.
+Sequence 1 and up hold lines 11 and beyond. A record exists only when the
+transaction has **two or more** lines. A one-line split sets bit 0 of
+`0x106 +0x5F` and `0x10f +0x3E` = 1, with no `0x10a`. The line ID at `+49`
+is 0 on rows written by current versions.
+
+## Links
+
+- Each memorized row has one `0x096` [identity link](record-index.md#identity-links-0x096-50-bytes)
+  (target type `0x106`). When a register row is memorized, its link joins the
+  memorized row's identity group. Links to removed memorized rows are not
+  cleaned up.
+- `0x156` (38 bytes) maps an object to a stable 16-byte client ID: `+0x04`
+  object class, `+0x08` object reference, `+0x0C` GUID, `+0x1C` `u16` split
+  line index, `+0x1E` split line ID. Class 5 is a memorized transaction, 7 a
+  register split line, 1 a category, 3 an account, 4 a renaming rule, 10 a
+  scheduled split line and 11 a memorized split line. Re-memorizing moves the
+  class-5 entry to the new key.
+
+See [open questions](open-questions.md#memorized-transactions).
