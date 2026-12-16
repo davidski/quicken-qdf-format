@@ -74,7 +74,15 @@ then the row header and the rows. A table with every row slot used is valid.
 Capacity can be raised by re-laying the sections at the new size, with every
 list and row kept and the capacity fields updated. Below capacity 24 the
 stream is shorter than 4,096 bytes and is stored in the compound file's mini
-stream.
+stream. From capacity 24 it is a regular stream. Moving it there means:
+
+- writing it to newly allocated sectors, with its directory entry pointing at
+  them,
+- freeing its mini sectors in the miniFAT,
+- reducing the root entry's mini-stream size to the end of the last mini
+  sector still in use.
+
+Writers rewriting `.IDX` may leave each row's `+0x54` pointer as zero.
 
 | Row offset | Type | Field |
 | --- | --- | --- |
