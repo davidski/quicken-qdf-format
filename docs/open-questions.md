@@ -90,6 +90,8 @@ Unresolved points, grouped by page. Each page links here.
 - Whether `0x0fc` flag bit 0 (`+0x5F`) marks a split schedule that has no
   split lines.
 - Schedule groups and their link to memorized transactions.
+- The layout of `0x110` (variable-length scheduled-transaction data) after
+  `+0x48`, and how it relates to `0x0fc` and `0x105`.
 
 ## [Memorized transactions](memorized-transactions.md)
 
