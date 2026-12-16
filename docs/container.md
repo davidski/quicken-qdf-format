@@ -100,10 +100,28 @@ Writers rewriting `.IDX` may leave each row's `+0x54` pointer as zero.
 | --- | --- |
 | 0 | Register reference |
 | 1, 3 | Account, date, sort key, register reference: the register display order |
-| 2, 4 | Unknown |
+| 2 | Unknown; any order is accepted |
+| 4 | Payee string ID, then date; the order of ties varies |
 
-The date copies and lists 1 and 3 must agree with the `0x0f7` rows, and each
-`+0x50` pointer must resolve to its row's slot. See
+### Cache digest
+
+`.IDX` is a cache of the `0x0f7` rows. It is used only when it matches a
+digest stored in the database: a [`0x0fa`](record-index.md#index-digest-0x0fa-56-bytes)
+record whose `+4` is `0x0f7` and whose `+8` holds the MD5 of the `.IDX`
+sections. The sections are hashed at their table sizes, with unused capacity
+included, in this order: list header *n* then list entries *n* for *n* = 0 to
+4, then the row header and the rows. For the usual contiguous layout this is
+the MD5 of everything after the 96-byte pair table.
+
+The digest record is removed once it has been checked. When the digest is
+missing or does not match, the index is rebuilt from the `0x0f7` rows and the
+stored `.IDX` is ignored. When it matches, the stream is used as stored, with
+no further checks. A writer that changes register rows must therefore either
+write a correct `.IDX` with a matching digest, or make sure no matching digest
+remains, for example by zeroing it.
+
+When the cache is used, the date copies and lists 1 and 3 must agree with the
+`0x0f7` rows, and each `+0x50` pointer must resolve to its row's slot. See
 [register dates](transactions.md#register-dates) for the other fields that
 carry a register date.
 
