@@ -136,6 +136,12 @@ transaction alone does not keep one. The `+0x04` reference does not count
 toward the string's usage count. When a row's payee at `+0x63` changes, the
 `0x125` rows must follow. Quicken does not refresh them when it opens a file.
 
+### Category changes
+
+The category handle at `+0x4E` has no copies elsewhere. Changing a
+non-split, non-transfer row's category needs no other record changes.
+No stored category totals were observed to change.
+
 ### Transfers
 
 `+0x56` holds the register reference of the matching row in the other
