@@ -63,9 +63,13 @@ The stream starts with 12 `(u32 offset, u32 size)` pairs:
 | Pair | Section |
 | --- | --- |
 | 0–4 | List headers, 32 bytes each |
-| 5–9 | Entries of lists 0–4, 5 bytes each: `u8` live flag (1), `u32` register reference |
+| 5–9 | Entries of lists 0–4, 5 bytes each: `u8` live flag (1), `u32` 1-based row number in the row table (not a register reference) |
 | 10 | Row header, 32 bytes; its fourth `u32` is the row capacity |
 | 11 | Rows, 136 bytes each; unused capacity is zero-filled |
+
+List entries name rows by their position in the row table, counting from 1.
+Rows are kept in register-reference order, but references have gaps, so a
+row's number and its reference usually differ.
 
 A list header is eight `u32`: the third is the live entry count and the
 fourth is the capacity. With capacity *n* the stream is `288 + 161 × n` bytes.
@@ -99,7 +103,8 @@ Writers rewriting `.IDX` may leave each row's `+0x54` pointer as zero.
 | List | Order |
 | --- | --- |
 | 0 | Register reference |
-| 1, 3 | Account, date, sort key, register reference: the register display order |
+| 1 | Account, date, sort key, register reference: the register display order |
+| 3 | Register display order within each account; how accounts interleave is unknown |
 | 2 | Unknown; any order is accepted |
 | 4 | Payee string ID, then date; the order of ties varies |
 

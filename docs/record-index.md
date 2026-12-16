@@ -145,7 +145,40 @@ record IDs.
   it points to is tagged with type t. This is how per-file blobs such as the
   [file header](#file-header-0x001) are found. Some types with a blob also have
   ordinary indexed records.
-- **Kind 3:** sparse `(u32, page)` pairs, mostly to kind-1 pages (unverified).
+- **Kind 3:** the [type directory](#type-directory-kind-3).
+
+### Type directory (kind 3)
+
+The kind-3 pages form one chain: an array of `(u32 chain length, u32 head
+page)` entries, 507 per page, which locates every chain in the file.
+
+| Entry | Chain |
+| ---: | --- |
+| 0 | Free pages (empty in every file seen) |
+| 1 | Kind-4 chain (blob free space) |
+| 2 | Kind-5 blob directory |
+| `3 + 2t` | Kind-7 free list of record type `t` |
+| `4 + 2t` | Kind-8 leaf chain of record type `t` |
+
+The chain length is the number of pages in that chain. Pages added to a chain
+later can sit anywhere in the stream, so only this directory finds them.
+
+### Growing chains
+
+- Leaf pages hold at most `4,058 / entry width` entries: 338 of 12 bytes, or
+  289 of 14 bytes. Leaves are linked through `+8`, and keys ascend along the
+  chain. Empty leaves can stay in a chain.
+- A key above every existing key goes at the end of the last non-empty leaf.
+  When that leaf is full, a new leaf page is appended to the chain.
+- An insert into a full leaf in the middle splits it. A new page is linked
+  after the full leaf, which keeps half its capacity and passes the rest to the
+  new page.
+- A new free run is listed on the first free-list page with room. A new
+  kind-7 page is appended only when every page in the chain is full.
+- A slot is taken from the first free run, in chain order, that is large
+  enough. An exact fit removes the run's entry.
+- New pages are numbered by the page count, which is then raised. Each new
+  page raises its chain's length in the type directory.
 
 ### Next keys
 
