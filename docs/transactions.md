@@ -131,6 +131,10 @@ A row's date at `+0x06` is repeated elsewhere, and the copies must agree:
 `0x125` (44 bytes) has one row per payee: `+0x00` reference, `+0x04` payee
 [string](strings.md) ID, `+0x08` the latest register date for that payee
 (day u8, month u8, year − 1900 u16). Its exact purpose is unconfirmed.
+A payee has a row only while at least one register row uses it. A memorized
+transaction alone does not keep one. The `+0x04` reference does not count
+toward the string's usage count. When a row's payee at `+0x63` changes, the
+`0x125` rows must follow. Quicken does not refresh them when it opens a file.
 
 ### Transfers
 
