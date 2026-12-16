@@ -90,7 +90,7 @@ Writers rewriting `.IDX` may leave each row's `+0x54` pointer as zero.
 | `+0x08`, `+0x30` | u16 | Account catalog handle (as `0x0f7 +0x04`) |
 | `+0x0A`, `+0x32`, `+0x40` | u8, u8, u16 | Register date: day, month, year − 1900 |
 | `+0x0E`, `+0x36`, `+0x44` | i32 | Register sort key (`0x0f7 +0x0A`) |
-| `+0x3C` | u32 | Payee [string](strings.md) ID (`0x0f7 +0x63`) |
+| `+0x3C` | u32 | Payee [string](strings.md) ID (`0x0f7 +0x63`); changes with the row's payee |
 | `+0x50` | u32 | [Record pointer](record-index.md#record-pointers) to the `0x0f7` register slot |
 | `+0x54` | u32 | Record pointer to the companion slot, or 0 |
 | `+0x60` | u32 | Record pointer to the split-line (`0x0b3`) slot on split rows, or 0 |

@@ -136,6 +136,22 @@ transaction alone does not keep one. The `+0x04` reference does not count
 toward the string's usage count. When a row's payee at `+0x63` changes, the
 `0x125` rows must follow. Quicken does not refresh them when it opens a file.
 
+The consistent state, which file validation rebuilds, has one row for each
+payee used by a register row with a nonzero amount, dated with that payee's
+latest row. Ordinary editing only ever moves a date forward. When a payee's
+latest row moves to another payee, its date can be left later than any of
+its remaining rows. A writer should store the consistent value.
+
+### Changing a payee
+
+Changing a row's payee also changes:
+
+- the string usage counts (old −1; new +1, or a new string with count 1),
+- the row's [`.IDX`](container.md#register-index-idx) payee copy at `+0x3C`,
+- the `0x125` rows: the new payee gets a row or a later date, and the old
+  payee's date becomes the latest of its remaining rows, or its row goes when
+  none remain.
+
 ### Adding a row
 
 A new register row needs, besides its `0x0f7`:
