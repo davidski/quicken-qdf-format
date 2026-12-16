@@ -166,6 +166,19 @@ A record added in existing free space follows this pattern:
 4. Add `(pointer, length, key, 0)` to the type's leaf in key order and
    increment the leaf's count.
 
+A freed slot of exactly the record's size can be reused instead. Its
+`0xFFFF` header is overwritten and its kind-7 entry removed.
+
+### Adding a page
+
+When no free run is large enough, a page can be appended to the end of the
+`.QDF` stream. It is an ordinary kind-9 slot page (its index at `+0`, kind 9,
+flags 0) whose first slot at `+16` holds the record, followed by one `0xFFFF`
+free slot covering the rest of the payload. That free slot is appended to the
+type's kind-7 list, and the page count in page 0 (`+24`) is raised by one. No
+other allocation structure changes. In the compound file, the `.QDF` stream
+grows by one 4,112-byte page, extending its sector chain in the FAT.
+
 ## Link and ID records
 
 48-bit values are a `u32` followed by a `u16` high word: milliseconds since
