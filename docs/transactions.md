@@ -136,6 +136,21 @@ transaction alone does not keep one. The `+0x04` reference does not count
 toward the string's usage count. When a row's payee at `+0x63` changes, the
 `0x125` rows must follow. Quicken does not refresh them when it opens a file.
 
+### Adding a row
+
+A new register row needs, besides its `0x0f7`:
+
+- a `0x0f8` companion body keyed by the same register reference. `0x0f8`
+  does not use the next-key table.
+- a `0x096` identity link to the row.
+- a `0x125` payee row when the payee is new.
+- the account's balance, row count and last date in `0x0a3`
+  ([accounts](accounts.md#register-dates-and-count)).
+- a `.IDX` row and list entries ([register index](container.md#register-index-idx)).
+
+`0x0f7 +0xc3` is a 16-byte version-4 GUID unique to the row. A full `.IDX`
+table, with every row slot used, is valid.
+
 ### Category changes
 
 The category handle at `+0x4E` has no copies elsewhere. Changing a

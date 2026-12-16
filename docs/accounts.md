@@ -102,6 +102,8 @@ non-investment account and on accounts that use full tracking.
 
 `0x0a3 +0x4c` and `+0x50` hold the account's first and last register dates
 (day u8, month u8, year − 1900 u16). `+0x2a` is the number of register rows.
+`+0x22` is an i64 holding the account balance in cents, including every
+register row. Adding or removing a row must update it.
 Zero there means the count is unknown and is rebuilt from the rows. See
 [register dates](transactions.md#register-dates).
 
