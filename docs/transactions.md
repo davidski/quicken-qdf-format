@@ -151,6 +151,21 @@ A new register row needs, besides its `0x0f7`:
 `0x0f7 +0xc3` is a 16-byte version-4 GUID unique to the row. A full `.IDX`
 table, with every row slot used, is valid.
 
+### Adding a split or transfer
+
+A split row sets `+0x4E` to its first line's category, `+0x56` to
+`0xFFFFFFFF` and flags `+0x5A` to `0x22`, with `+0x5F` = 1. It also has a
+[`0x0b3`](#split-lines-0x0b3) record and a 2,546-byte `0x128` record, both
+keyed by the register reference. The `0x0b3` index uses 14-byte entries (key
+and sequence).
+
+A transfer is two rows, one per account, each with flags `0x12` and `+0x5F` =
+2. Each row's `+0x4E` is the other account's handle and its `+0x56` the other
+row's reference. The side entered by the user holds the amount at `+0x24`,
+`+0x93` and `+0xA3`. The other side holds it only at `+0x24`, and its
+`0x0f8` carries no amount. Each row has its own `0x0f8`, `0x096` link and
+`.IDX` row, and both accounts' balance, row count and last date change.
+
 ### Category changes
 
 The category handle at `+0x4E` has no copies elsewhere. Changing a
@@ -272,6 +287,7 @@ Each line:
 |   `+4` |     4 | Tag handle                                               |
 |   `+8` |     4 | Memo string ID                                           |
 |  `+12` |     8 | Amount, signed cents                                     |
+|  `+49` |     4 | Line ID, unique across the file, from the `0x038` next key |
 
 The rest of the line is unknown. The lines sum to the register amount. The
 same 77-byte line shape appears in [paychecks](paychecks.md) and
