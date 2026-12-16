@@ -214,17 +214,18 @@ directory entry 1. Its body holds the
 [investment-type table](securities.md#investment-type-table) at `+0x36`.
 Other header fields are unknown.
 
-### Token (`0x0fa`, 56 bytes)
+### Index digest (`0x0fa`, 56 bytes)
 
-Transient: present in some saved files and absent from others. A file holds
-at most one (unverified).
+The digest that validates the [`.IDX` cache](container.md#cache-digest). It is
+transient: it is written when the index is saved and removed when the cache is
+checked, so many saved files have none.
 
-| Offset | Width | Meaning                                                                                   |
-| -----: | ----: | ----------------------------------------------------------------------------------------- |
-|   `+0` |     4 | Own record ID (equals the leaf record ID); not a reference to another record (unverified) |
-|   `+4` |     4 | Record type the token refers to; observed `0x0f7`                                         |
-|   `+8` |    16 | Opaque value, unique in the file; not an RFC 4122 GUID                                    |
-|  `+24` |    32 | Zero                                                                                      |
+| Offset | Width | Meaning                                                         |
+| -----: | ----: | --------------------------------------------------------------- |
+|   `+0` |     4 | Own record ID                                                   |
+|   `+4` |     4 | Indexed record type; `0x0f7` for the register index (`.IDX`)    |
+|   `+8` |    16 | MD5 of the index sections (see [cache digest](container.md#cache-digest)) |
+|  `+24` |    32 | Zero                                                            |
 
 ## Type table
 
