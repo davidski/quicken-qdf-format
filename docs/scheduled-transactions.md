@@ -196,6 +196,25 @@ In Quicken for Windows 27.1.69.53, a read operation can clear bit
 `0x096` link. The register transaction remains in the file, but the two
 links no longer share a group ID.
 
+## Payments (`0x110`)
+
+For each scheduled transaction, a variable-length `0x110` record lists the
+register transactions recorded as its payments. There is no fixed item size.
+
+| Offset | Width | Meaning |
+| -----: | ----: | ------- |
+| `+0x00` | 4 | Key: the schedule's `0x0fc` key |
+| `+0x04` | 4 | Number of payments `n` |
+| `+0x08` | 64 | Zero |
+| `+0x48 + 8i` | 8 | Payment `i`: `u32` register reference, then the instance's original scheduled date (day u8, month u8, year − 1900 u16; 0 if unknown) |
+
+- **Length:** `0x48 + 8 × max(n, 5)`, unused entries zero. The record is
+  written whole.
+- **Creation:** a schedule gets a record when its first payment is recorded.
+- **Deletion:** deleting a schedule leaves its record behind, and entries for
+  deleted register rows are kept.
+- **Only link:** no register row stores the schedule reference.
+
 ## Open questions
 
 See [open questions](open-questions.md#scheduled-and-memorized-transactions).
