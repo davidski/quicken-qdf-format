@@ -103,7 +103,7 @@ were not seen.
 | `0x107` | 360 |  | Memorized companion body; one per `0x106` record | confirmed | [memorized transactions](memorized-transactions.md) |
 | `0x10a` | 778 |  | Memorized split lines (two or more lines) | confirmed | [memorized transactions](memorized-transactions.md) |
 | `0x10f` | 190 |  | Memorized flags and QuickFill rules; one per `0x106` record | confirmed | [memorized transactions](memorized-transactions.md) |
-| `0x110` | variable |  | Scheduled-transaction variable data (variable length; `+0x04` often the `0x0fc` schedule reference); payload undecoded | probable | [scheduled-transactions](scheduled-transactions.md) |
+| `0x110` | variable |  | Scheduled-transaction payments: schedule key, count, then (register reference, scheduled date) per payment | confirmed | [scheduled-transactions](scheduled-transactions.md#payments-0x110) |
 | `0x111` |               |         |                                                                        | unknown   |                                                               |
 | `0x113` |            85 | `0x0f7` | Transaction note and flag, variable length                             | confirmed | [transaction-annotations](transaction-annotations.md)         |
 | `0x116` |               |         |                                                                        | unknown   |                                                               |

@@ -182,6 +182,22 @@ row's reference. The side entered by the user holds the amount at `+0x24`,
 `0x0f8` carries no amount. Each row has its own `0x0f8`, `0x096` link and
 `.IDX` row, and both accounts' balance, row count and last date change.
 
+### Splits with a transfer line
+
+A split line whose `+0` handle is below `0x1000` is an account handle: a
+transfer line. Its `+0x18` holds the register reference of the counterpart row
+in that account, or 0 when there is none (zero-amount lines have none).
+
+- **Split row:** `+0x56` stays `0xFFFFFFFF`. With a nonzero transfer line,
+  `+0x5A` gains bit `0x10` and `+0x5F` bit `0x2`.
+- **Counterpart:** an ordinary other-side row in the target account, with the
+  split's date and payee, `+0x24` = minus the line amount, `+0x4E` = the
+  split's account and `+0x56` = the split's reference.
+  - Banking targets use flags `0x12` and `+0x5F` = 2.
+  - Investment targets use action XIn (`0x16`) or XOut (`0x17`).
+- **Several lines to one banking account:** they share one counterpart whose
+  amount is minus their sum.
+
 ### Category changes
 
 The category handle at `+0x4E` has no copies elsewhere. Changing a
