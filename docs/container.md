@@ -93,6 +93,8 @@ Writers rewriting `.IDX` may leave each row's `+0x54` pointer as zero.
 | `+0x3C` | u32 | Payee [string](strings.md) ID (`0x0f7 +0x63`) |
 | `+0x50` | u32 | [Record pointer](record-index.md#record-pointers) to the `0x0f7` register slot |
 | `+0x54` | u32 | Record pointer to the companion slot, or 0 |
+| `+0x60` | u32 | Record pointer to the split-line (`0x0b3`) slot on split rows, or 0 |
+| `+0x68` | u32 | Record pointer to the `0x128` slot on split rows, or 0 |
 
 | List | Order |
 | --- | --- |
