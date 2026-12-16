@@ -99,10 +99,10 @@ were not seen.
 | `0x100` |           778 |         | Schedule split lines, `0x0b3` layout                                   | confirmed | [scheduled-transactions](scheduled-transactions.md#split-lines-0x100) |
 | `0x101` |           308 |         |                                                                        | unknown   |                                                               |
 | `0x105` |           280 |         | Scheduled-transaction body: recurrence, amount rule, entry mode        | confirmed | [scheduled-transactions](scheduled-transactions.md#schedule-body-0x105) |
-| `0x106` |           211 |         | Memorized transactions                                                 | probable  | [scheduled-transactions](scheduled-transactions.md)           |
-| `0x107` |               |         | Memorized-transaction companion; one per `0x106` record                | probable  | [scheduled-transactions](scheduled-transactions.md)           |
-| `0x10a` |               |         |                                                                        | unknown   |                                                               |
-| `0x10f` |               |         | Memorized-transaction companion; one per `0x106` record                | probable  | [scheduled-transactions](scheduled-transactions.md)           |
+| `0x106` | 211 |  | Memorized transactions | confirmed | [memorized transactions](memorized-transactions.md) |
+| `0x107` | 360 |  | Memorized companion body; one per `0x106` record | confirmed | [memorized transactions](memorized-transactions.md) |
+| `0x10a` | 778 |  | Memorized split lines (two or more lines) | confirmed | [memorized transactions](memorized-transactions.md) |
+| `0x10f` | 190 |  | Memorized flags and QuickFill rules; one per `0x106` record | confirmed | [memorized transactions](memorized-transactions.md) |
 | `0x111` |               |         |                                                                        | unknown   |                                                               |
 | `0x113` |            85 | `0x0f7` | Transaction note and flag, variable length                             | confirmed | [transaction-annotations](transaction-annotations.md)         |
 | `0x116` |               |         |                                                                        | unknown   |                                                               |
@@ -139,7 +139,7 @@ were not seen.
 | `0x14f` |               |         | Attachment list for two other transaction kinds (unverified)           | probable  | [transaction-annotations](transaction-annotations.md)         |
 | `0x150` |               |         | Attachment list for two other transaction kinds (unverified)           | probable  | [transaction-annotations](transaction-annotations.md)         |
 | `0x154` |               |         |                                                                        | unknown   |                                                               |
-| `0x156` |               |         |                                                                        | unknown   |                                                               |
+| `0x156` | 38 |  | Client IDs: object class, reference and GUID | probable | [memorized transactions](memorized-transactions.md) |
 | `0x158` |               |         |                                                                        | unknown   |                                                               |
 | `0x15f` |               |         |                                                                        | unknown   |                                                               |
 | `0x160` |               |         |                                                                        | unknown   |                                                               |

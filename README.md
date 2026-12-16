@@ -55,7 +55,8 @@ For a byte-by-byte walkthrough, see [Worked example: index entry to register row
 | [Budgets](docs/budgets.md)                                 | Budget header, years and groups (`0x144`, `0x14b`, `0x146`) |
 | [Paychecks](docs/paychecks.md)                             | Paycheck definitions (`0x0c6`) and register links           |
 | [Saved reports](docs/saved-reports.md)                     | Report definitions (`0x120`)                                |
-| [Scheduled transactions](docs/scheduled-transactions.md)   | Schedules (`0x0fc`, `0x105`, `0x100`) and memorized transactions |
+| [Scheduled transactions](docs/scheduled-transactions.md)   | Schedules (`0x0fc`, `0x105`, `0x100`) |
+| [Memorized transactions](docs/memorized-transactions.md)   | Memorized rows (`0x106`), flags (`0x10f`), splits (`0x10a`) |
 | [Transaction annotations](docs/transaction-annotations.md) | Notes, flags and attachments (`0x113`, `0x14e`, `0x14d`)    |
 
 ## Behavior and data integrity
