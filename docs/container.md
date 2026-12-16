@@ -67,8 +67,14 @@ The stream starts with 12 `(u32 offset, u32 size)` pairs:
 | 10 | Row header, 32 bytes; its fourth `u32` is the row capacity |
 | 11 | Rows, 136 bytes each; unused capacity is zero-filled |
 
-A list header is eight `u32`; the fourth is the capacity. With capacity *n*
-the stream is `288 + 161 × n` bytes.
+A list header is eight `u32`: the third is the live entry count and the
+fourth is the capacity. With capacity *n* the stream is `288 + 161 × n` bytes.
+The sections are packed in order: each list's header followed by its entries,
+then the row header and the rows. A table with every row slot used is valid.
+Capacity can be raised by re-laying the sections at the new size, with every
+list and row kept and the capacity fields updated. Below capacity 24 the
+stream is shorter than 4,096 bytes and is stored in the compound file's mini
+stream.
 
 | Row offset | Type | Field |
 | --- | --- | --- |
