@@ -8,9 +8,9 @@ container with 4,096-byte sectors and 64-byte mini-sectors.
 | CFB path    | Type    | Contents                                                                                       |
 | ----------- | ------- | ---------------------------------------------------------------------------------------------- |
 | `.QDF`      | stream  | Paged datastore; all record types in [directory](directory.md)                                 |
-| `.IDX`      | stream  | Register index and register display order; see [below](#register-index-idx)                   |
+| `.IDX`      | stream  | Register index and register display order; see [below](#register-index-idx)                    |
 | `.QEL`      | stream  | Online-services and downloaded-transaction data                                                |
-| `.QPH`      | stream  | Security price history; see [securities](securities.md#price-history-qph)                                        |
+| `.QPH`      | stream  | Security price history; see [securities](securities.md#price-history-qph)                      |
 | `.QTX`      | stream  | Tax Planner data                                                                               |
 | `Attach`    | storage | Attachment files; see [transaction annotations](transaction-annotations.md#attachment-streams) |
 | `KMS`       | storage | AWS KMS-related key-management section                                                         |
@@ -60,12 +60,12 @@ stream, not from the order of slots in `.QDF`.
 
 The stream starts with 12 `(u32 offset, u32 size)` pairs:
 
-| Pair | Section |
-| --- | --- |
-| 0–4 | List headers, 32 bytes each |
-| 5–9 | Entries of lists 0–4, 5 bytes each: `u8` live flag (1), `u32` 1-based row number in the row table (not a register reference) |
-| 10 | Row header, 32 bytes; its fourth `u32` is the row capacity |
-| 11 | Rows, 136 bytes each; unused capacity is zero-filled |
+| Pair | Section                                                                                                                      |
+| ---- | ---------------------------------------------------------------------------------------------------------------------------- |
+| 0–4  | List headers, 32 bytes each                                                                                                  |
+| 5–9  | Entries of lists 0–4, 5 bytes each: `u8` live flag (1), `u32` 1-based row number in the row table (not a register reference) |
+| 10   | Row header, 32 bytes; its fourth `u32` is the row capacity                                                                   |
+| 11   | Rows, 136 bytes each; unused capacity is zero-filled                                                                         |
 
 List entries name rows by their position in the row table, counting from 1.
 Rows are kept in register-reference order, but references have gaps, so a
@@ -88,26 +88,26 @@ stream. From capacity 24 it is a regular stream. Moving it there means:
 
 Writers rewriting `.IDX` may leave each row's `+0x54` pointer as zero.
 
-| Row offset | Type | Field |
-| --- | --- | --- |
-| `+0x00`, `+0x04`, `+0x2C` | u32 | Register reference |
-| `+0x08`, `+0x30` | u16 | Account catalog handle (as `0x0f7 +0x04`) |
-| `+0x0A`, `+0x32`, `+0x40` | u8, u8, u16 | Register date: day, month, year − 1900 |
-| `+0x0E`, `+0x36`, `+0x44` | i32 | Register sort key (`0x0f7 +0x0A`) |
-| `+0x28` | u32 | Security reference (`0x0f7 +0x85`); 0 for non-investment rows |
-| `+0x3C` | u32 | Payee [string](strings.md) ID (`0x0f7 +0x63`); changes with the row's payee |
-| `+0x50` | u32 | [Record pointer](record-index.md#record-pointers) to the `0x0f7` register slot |
-| `+0x54` | u32 | Record pointer to the companion slot, or 0 |
-| `+0x60` | u32 | Record pointer to the split-line (`0x0b3`) slot on split rows, or 0 |
-| `+0x68` | u32 | Record pointer to the `0x128` slot on split rows, or 0 |
+| Row offset                | Type        | Field                                                                          |
+| ------------------------- | ----------- | ------------------------------------------------------------------------------ |
+| `+0x00`, `+0x04`, `+0x2C` | u32         | Register reference                                                             |
+| `+0x08`, `+0x30`          | u16         | Account catalog handle (as `0x0f7 +0x04`)                                      |
+| `+0x0A`, `+0x32`, `+0x40` | u8, u8, u16 | Register date: day, month, year − 1900                                         |
+| `+0x0E`, `+0x36`, `+0x44` | i32         | Register sort key (`0x0f7 +0x0A`)                                              |
+| `+0x28`                   | u32         | Security reference (`0x0f7 +0x85`); 0 for non-investment rows                  |
+| `+0x3C`                   | u32         | Payee [string](strings.md) ID (`0x0f7 +0x63`); changes with the row's payee    |
+| `+0x50`                   | u32         | [Record pointer](record-index.md#record-pointers) to the `0x0f7` register slot |
+| `+0x54`                   | u32         | Record pointer to the companion slot, or 0                                     |
+| `+0x60`                   | u32         | Record pointer to the split-line (`0x0b3`) slot on split rows, or 0            |
+| `+0x68`                   | u32         | Record pointer to the `0x128` slot on split rows, or 0                         |
 
-| List | Order |
-| --- | --- |
-| 0 | Register reference |
-| 1 | Account, date, sort key, register reference: the register display order |
-| 3 | Security reference (row `+0x28`, unsigned), then account, date, sort key, register reference. Rows with no security (0) come first, in register order |
-| 2 | Unknown; any order is accepted |
-| 4 | Payee string ID, then date; equal keys are not ordered further, so the order of ties varies |
+| List | Order                                                                                                                                                 |
+| ---- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 0    | Register reference                                                                                                                                    |
+| 1    | Account, date, sort key, register reference: the register display order                                                                               |
+| 3    | Security reference (row `+0x28`, unsigned), then account, date, sort key, register reference. Rows with no security (0) come first, in register order |
+| 2    | Unknown; any order is accepted                                                                                                                        |
+| 4    | Payee string ID, then date; equal keys are not ordered further, so the order of ties varies                                                           |
 
 ### Cache digest
 

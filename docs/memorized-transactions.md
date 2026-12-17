@@ -20,21 +20,21 @@ a memorized row and a register row with the same number are unrelated.
 Same layout as the [register row](transactions.md#register-row-0x0f7), with
 these differences:
 
-| Offset  | Width | Meaning                                                                          |
-| ------- | ----: | -------------------------------------------------------------------------------- |
-| `+0x00` |     4 | Memorized reference (the key)                                                    |
-| `+0x04` |     2 | Account handle; **0 = not tied to an account**                                   |
+| Offset  | Width | Meaning                                                                                          |
+| ------- | ----: | ------------------------------------------------------------------------------------------------ |
+| `+0x00` |     4 | Memorized reference (the key)                                                                    |
+| `+0x04` |     2 | Account handle; **0 = not tied to an account**                                                   |
 | `+0x06` |     4 | Date last used: the date of the transaction when it was last memorized (day, month, year − 1900) |
-| `+0x24` |     8 | Amount, signed cents                                                             |
-| `+0x2C` |    13 | Check-number text, as on register rows                                           |
-| `+0x4E` |     4 | Category handle, or the account handle for a transfer; on a split, the first line's category |
-| `+0x52` |     4 | Tag handle                                                                       |
-| `+0x5F` |     4 | Flags: bit 0 = split; bits 2–4 = cleared status (2, value `0x08`, or 0)         |
-| `+0x63` |     4 | Payee [string](strings.md) ID                                                    |
-| `+0x67` |     4 | Memo string ID; 0 = none                                                         |
-| `+0x85` |     4 | Security reference (investment rows only)                                        |
-| `+0x89` |     8 | Shares (investment rows only)                                                    |
-| `+0x91` |     2 | Investment action (investment rows only; 0 otherwise)                            |
+| `+0x24` |     8 | Amount, signed cents                                                                             |
+| `+0x2C` |    13 | Check-number text, as on register rows                                                           |
+| `+0x4E` |     4 | Category handle, or the account handle for a transfer; on a split, the first line's category     |
+| `+0x52` |     4 | Tag handle                                                                                       |
+| `+0x5F` |     4 | Flags: bit 0 = split; bits 2–4 = cleared status (2, value `0x08`, or 0)                          |
+| `+0x63` |     4 | Payee [string](strings.md) ID                                                                    |
+| `+0x67` |     4 | Memo string ID; 0 = none                                                                         |
+| `+0x85` |     4 | Security reference (investment rows only)                                                        |
+| `+0x89` |     8 | Shares (investment rows only)                                                                    |
+| `+0x91` |     2 | Investment action (investment rows only; 0 otherwise)                                            |
 
 Fields that register rows use but memorized rows leave at 0: the sort key at
 `+0x0A`, the other transfer leg at `+0x56`, the status word at `+0x5A`, the
@@ -60,17 +60,17 @@ the transfer account. Some older rows also carry a copy of the low 16 bits of
 
 ## Flags and rules (`0x10f`)
 
-| Offset  | Width | Meaning                                                                    |
-| ------- | ----: | -------------------------------------------------------------------------- |
-| `+0x00` |     4 | Memorized reference                                                        |
-| `+0x04` |     4 | Flag word A (below)                                                        |
+| Offset  | Width | Meaning                                                                                     |
+| ------- | ----: | ------------------------------------------------------------------------------------------- |
+| `+0x00` |     4 | Memorized reference                                                                         |
+| `+0x04` |     4 | Flag word A (below)                                                                         |
 | `+0x08` |     4 | Flag word B: bit 4 = investment action; bit 5 = amount filter on; bit 6 = account filter on |
-| `+0x3E` |     2 | Number of split lines (0 if not split)                                     |
-| `+0x44` |     8 | Amount filter: range start, cents                                          |
-| `+0x4C` |     8 | Amount filter: range end, cents                                            |
-| `+0x54` |     2 | Amount filter condition                                                    |
-| `+0x56` |     4 | "Rename to" payee string ID; 0 = none                                      |
-| `+0x5A` |    20 | Account filter: up to 10 account handles (`u16`)                           |
+| `+0x3E` |     2 | Number of split lines (0 if not split)                                                      |
+| `+0x44` |     8 | Amount filter: range start, cents                                                           |
+| `+0x4C` |     8 | Amount filter: range end, cents                                                             |
+| `+0x54` |     2 | Amount filter condition                                                                     |
+| `+0x56` |     4 | "Rename to" payee string ID; 0 = none                                                       |
+| `+0x5A` |    20 | Account filter: up to 10 account handles (`u16`)                                            |
 
 Other bytes are zero in every file seen.
 

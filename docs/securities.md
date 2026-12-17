@@ -15,14 +15,14 @@ Integers are little-endian. Layouts observed with build 27.1.69.53.
 
 Item size 390 bytes.
 
-|  Offset | Width | Meaning                                                       |
-| ------: | ----: | ------------------------------------------------------------- |
-| `+0x00` |     4 | Security reference                                            |
-| `+0x04` |   n/a | Full name, Windows-1252, NUL-terminated                       |
-| `+0x91` |   n/a | Ticker symbol, Windows-1252, NUL-terminated; empty when none  |
-| `+0xB3` |     1 | Investment-type index, 1-based, into the [investment-type table](#investment-type-table); not the type code |
-| `+0xB4` |     1 | Bit 5: uses average cost (probable; see [investment lots](investment-lots.md#average-cost)) |
-| `+0x109` |    2 | Underlying security reference for employee stock options and ESPP securities; 0 = none (see [investment lots](investment-lots.md#underlying-security-and-espp-splits)) |
+|   Offset | Width | Meaning                                                                                                                                                                |
+| -------: | ----: | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+|  `+0x00` |     4 | Security reference                                                                                                                                                     |
+|  `+0x04` |   n/a | Full name, Windows-1252, NUL-terminated                                                                                                                                |
+|  `+0x91` |   n/a | Ticker symbol, Windows-1252, NUL-terminated; empty when none                                                                                                           |
+|  `+0xB3` |     1 | Investment-type index, 1-based, into the [investment-type table](#investment-type-table); not the type code                                                            |
+|  `+0xB4` |     1 | Bit 5: uses average cost (probable; see [investment lots](investment-lots.md#average-cost))                                                                            |
+| `+0x109` |     2 | Underlying security reference for employee stock options and ESPP securities; 0 = none (see [investment lots](investment-lots.md#underlying-security-and-espp-splits)) |
 
 Other bytes are unknown. A security need not have a ticker.
 
@@ -35,11 +35,11 @@ unused entry means no type.
 
 The table starts at header `+0x36` and holds 32 entries of 6 bytes:
 
-| Offset | Width | Meaning                                                   |
-| -----: | ----: | --------------------------------------------------------- |
+| Offset | Width | Meaning                                                          |
+| -----: | ----: | ---------------------------------------------------------------- |
 |   `+0` |     4 | Type name, [string-pool](strings.md) reference; 0 = unused entry |
-|   `+4` |     1 | Flags; bit 0 set on every used entry; otherwise unknown   |
-|   `+5` |     1 | Type code                                                 |
+|   `+4` |     1 | Flags; bit 0 set on every used entry; otherwise unknown          |
+|   `+5` |     1 | Type code                                                        |
 
 Type codes: 1 Other, 2 Bond, 3 CD, 4 Employee stock option, 5 Market index,
 6 Mutual fund, 7 Stock, 8 ESPP, 9 US savings bond, 10 Option, 11 Crypto,
@@ -74,10 +74,10 @@ Associated with `0x0f2`, keyed by the security reference. Not every security
 has one. It holds the security ID used for each financial institution (BID,
 see [accounts](accounts.md#financial-institution-id-bid)).
 
-| Offset  | Width | Meaning                                        |
-| ------- | ----: | ---------------------------------------------- |
-| `+0x00` |     4 | Security reference                             |
-| `+0x04` |     2 | Entry count                                    |
+| Offset  | Width | Meaning                                         |
+| ------- | ----: | ----------------------------------------------- |
+| `+0x00` |     4 | Security reference                              |
+| `+0x04` |     2 | Entry count                                     |
 | `+0x22` |    24 | First entry; entry `i` starts at `+0x22 + 24*i` |
 
 Within entry `i`, the `u32` at `+0x26 + 24*i` is a string-pool reference to the
@@ -110,11 +110,11 @@ little-endian.
 
 ### Prefix
 
-| Offset | Size | Meaning                                     |
-| -----: | ---: | ------------------------------------------- |
+| Offset | Size | Meaning                                          |
+| -----: | ---: | ------------------------------------------------ |
 | `0x00` |    4 | Always `4`; reject other values. Meaning unknown |
-| `0x04` |    4 | Offset of the first series record; 0 = none |
-| `0x08` |   28 | Unknown                                     |
+| `0x04` |    4 | Offset of the first series record; 0 = none      |
+| `0x08` |   28 | Unknown                                          |
 
 ### Series record (51 bytes)
 

@@ -50,9 +50,9 @@ unverified.
 `0x0f8` is the 360-byte companion of `0x0f7`. Records pair by record ID:
 `0x0f8` `+0` holds the same transaction ref as `0x0f7` `+0`.
 
-| Type    | Offset | Width | Meaning               |
-| ------- | -----: | ----: | --------------------- |
-| `0x0f8` |   `+0` |     4 | Transaction ref       |
+| Type    | Offset | Width | Meaning                                                               |
+| ------- | -----: | ----: | --------------------------------------------------------------------- |
+| `0x0f8` |   `+0` |     4 | Transaction ref                                                       |
 | `0x0f8` | `+336` |     4 | Scheduled-transaction ID; on paycheck rows, the paycheck ID; 0 = none |
 
 A register row is a paycheck deposit when bit 15 of its `0x0f7` flags

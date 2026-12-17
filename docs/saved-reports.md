@@ -48,24 +48,24 @@ created after the report was saved.
 
 Component *i* starts at `0x78 + i × 0x15a`.
 
-|   Offset | Meaning                            |
-| -------: | ---------------------------------- |
-|  `+0x00` | Report name, NUL-terminated        |
-|  `+0x42` | Header setting / organization code |
-|  `+0x46` | Report type (numeric)              |
-|  `+0x4a` | Option word                        |
-|  `+0x52` | Date-range code (below)            |
-|  `+0x56` | Interval / heading-column code     |
-|  `+0x5a` | Custom start month/day word        |
-|  `+0x5c` | Custom start year word             |
-|  `+0x5e` | Custom end month/day word          |
-|  `+0x60` | Custom end year word               |
-|  `+0x96` | Advanced-tab transfers code        |
-|  `+0x9a` | Advanced-tab subcategories code    |
+|   Offset | Meaning                                              |
+| -------: | ---------------------------------------------------- |
+|  `+0x00` | Report name, NUL-terminated                          |
+|  `+0x42` | Header setting / organization code                   |
+|  `+0x46` | Report type (numeric)                                |
+|  `+0x4a` | Option word                                          |
+|  `+0x52` | Date-range code (below)                              |
+|  `+0x56` | Interval / heading-column code                       |
+|  `+0x5a` | Custom start month/day word                          |
+|  `+0x5c` | Custom start year word                               |
+|  `+0x5e` | Custom end month/day word                            |
+|  `+0x60` | Custom end year word                                 |
+|  `+0x96` | Advanced-tab transfers code                          |
+|  `+0x9a` | Advanced-tab subcategories code                      |
 |  `+0x9e` | Cents (no rounding) checkbox (most types; see below) |
-|  `+0xae` | Budget columns (2 = per month)     |
-|  `+0xb6` | Selected budget ID (budget reports) |
-| `+0x112` | Filter block size                  |
+|  `+0xae` | Budget columns (2 = per month)                       |
+|  `+0xb6` | Selected budget ID (budget reports)                  |
+| `+0x112` | Filter block size                                    |
 
 Report type `9` (`0x09`) identifies Investment Transactions and report type
 `11` (`0x0b`) identifies Capital Gains.
@@ -94,11 +94,11 @@ The end of the settings block depends on the report type. A `u16` mask word is
 followed by `u32`-stride words, starting at a type-dependent offset. The mask
 and the words are of unknown meaning.
 
-| Report type             | Mask at  | Words                 |
-| ----------------------- | -------- | --------------------- |
-| 4 Transactions          | `+0xb6`  | from `+0xba`          |
-| 9 Investment Transactions | `+0xa6` | 14, from `+0xa8`     |
-| 11 Capital Gains        | `+0x9e`  | 11, from `+0xa0`      |
+| Report type               | Mask at | Words            |
+| ------------------------- | ------- | ---------------- |
+| 4 Transactions            | `+0xb6` | from `+0xba`     |
+| 9 Investment Transactions | `+0xa6` | 14, from `+0xa8` |
+| 11 Capital Gains          | `+0x9e` | 11, from `+0xa0` |
 
 So `+0x9e` is not the Cents checkbox on Capital Gains or Investment
 Transactions reports, and `+0xb6` is the selected budget ID only on budget
