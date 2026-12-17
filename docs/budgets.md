@@ -65,13 +65,15 @@ category rows can both be present, so do not sum every row.
 ### Parent budgets
 
 A parent category's rows share its target ID and group ID: the parent row
-(`0x0020`), a row with `0x0300`, and the remainder row (`0x8000`). Match the
+(`0x0020`), the "Other" row (`0x0300`), and the remainder row (`0x8000`). The
+Other and remainder rows are separate budget lines, and either can be
+budgeted. Match the
 remainder by both target ID and group ID, because a category can have rows in
 more than one group.
 
 | Parent `0x0010` | Remainder `0x0010` | Parent's budget |
 | --- | --- | --- |
-| set | set | Sum of the budgeted rows under it, remainder included. Ignore the parent's stored amounts. |
+| set | set | Sum of the budgeted rows under it, Other and remainder included. Ignore the parent's stored amounts. |
 | set | clear | The parent's own stored amounts (`0x20`), covering the whole subtree. Its subcategories are not budgeted separately. |
 | clear | any | Sum of the budgeted rows under it. |
 
