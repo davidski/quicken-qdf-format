@@ -43,7 +43,9 @@ GUID at `+0xC3`. A transfer is memorized as one row from the side it was
 entered on.
 
 When a transaction is memorized again, the new row is written under a **new
-key** and the old row is removed. A payee can hold several memorized rows (by
+key** and the old row is removed: its `0x106`, `0x107`, `0x10f`, any `0x10a`
+records and its `0x096` link are freed, while its `0x156` client ID stays.
+Rows added by QIF import are not memorized. A payee can hold several memorized rows (by
 default at most 50). The oldest unlocked one is replaced when the limit is
 reached.
 

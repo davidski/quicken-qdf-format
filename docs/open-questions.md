@@ -4,9 +4,9 @@ Unresolved points, grouped by page. Each page links here.
 
 ## [Container](container.md)
 
-- Internal layouts of `.IDX`, `.QEL` and `.QTX`.
-- The `.IDX` row size and pointer offset, both unverified.
-- Whether `.IDX` is rebuildable.
+- Internal layouts of `.QEL` and `.QTX`.
+- `.IDX`: the order of list 2, the list-header counters, and the row bytes
+  not in the row table.
 
 ## [Record index](record-index.md)
 
