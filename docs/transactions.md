@@ -175,6 +175,10 @@ A split row sets `+0x4E` to its first line's category, `+0x56` to
 keyed by the register reference. The `0x0b3` index uses 14-byte entries (key
 and sequence).
 
+The `0x128` record is optional. Splits added by QIF import have none (`.IDX`
+`+0x68` is 0), and their lines have line ID 0 and 0 at `+37`. Both forms are
+valid.
+
 A transfer is two rows, one per account, each with flags `0x12` and `+0x5F` =
 2. Each row's `+0x4E` is the other account's handle and its `+0x56` the other
 row's reference. The side entered by the user holds the amount at `+0x24`,
@@ -187,8 +191,10 @@ row's reference. The side entered by the user holds the amount at `+0x24`,
 Deleting a register row frees ([deleting a record](record-index.md#deleting-a-record))
 its `0x0f7`, `0x0f8`, its `0x096` link and any
 [note and flag](transaction-annotations.md) record. A split also frees its
-`0x0b3` records (every sequence) and its `0x128`. Deleting either side of a
-transfer deletes both rows.
+`0x0b3` records (every sequence) and its `0x128`, if any. Deleting either
+side of a transfer deletes both rows. Deleting a split with transfer lines
+(flags `0x32`, which is `0x22 | 0x10`) also deletes each counterpart row, a
+counterpart shared by several lines once.
 
 - **Strings:** the usage counts of the row's payee and memo drop by one. The
   strings stay. Split-line memos keep their counts.
@@ -339,7 +345,7 @@ Each line:
 |   `+4` |     4 | Tag handle                                               |
 |   `+8` |     4 | Memo string ID                                           |
 |  `+12` |     8 | Amount, signed cents                                     |
-|  `+49` |     4 | Line ID, unique across the file, from the `0x038` next key |
+|  `+49` |     4 | Line ID, unique across the file, from the `0x038` next key; 0 on imported lines |
 
 The rest of the line is unknown. The lines sum to the register amount. The
 same 77-byte line shape appears in [paychecks](paychecks.md) and
