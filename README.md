@@ -1,10 +1,10 @@
 # Quicken QDF format
 
+Unofficial; not affiliated with or endorsed by Quicken Inc. Quicken is a trademark of its owner.
+
 A reference for the Quicken for Windows data file (`.QDF`). Layouts were
 observed with Quicken for Windows build 27.1.69.53; some were also seen with
 27.1.68.x. Other versions may differ.
-
-Unofficial; not affiliated with or endorsed by Quicken Inc. Quicken is a trademark of its owner.
 
 ## Who this is for
 
