@@ -16,12 +16,28 @@ For a working implementation that writes the data to SQLite, see
 
 [Coverage](docs/coverage.md) summarizes what is known and what is not.
 
-The .QDF stream pages and attachment streams are encrypted by Quicken; layouts describe the decrypted contents.
+The `.QDF` stream pages and attachment streams are encrypted by Quicken. This
+reference assumes you already have the record bytes; the layouts describe
+those bytes.
 
 Conventions: integers are little-endian; offsets are hexadecimal unless
 plain decimal; record types are written `0x0f7`. Shared encodings (dates,
 amounts, shares, text, handles) are in [data types](docs/data-types.md). Fields not confirmed in
 real files are marked **unverified**. All examples are invented.
+
+## File at a glance
+
+```mermaid
+flowchart TD
+    F["Quicken data file (CFB container)"] --> Q[".QDF stream: 4,112-byte pages"]
+    F --> I[".IDX stream: register index"]
+    F --> P[".QPH stream: price history"]
+    F --> A["Attach storage: attachment files"]
+    F --> O[".QEL, .QTX, KMS"]
+    Q --> X["Record index: type table and index leaves"]
+    X --> R["Records by type, e.g. 0x0f7"]
+    R --> S["String pool (type 0x000)"]
+```
 
 ## Pages
 
@@ -30,34 +46,34 @@ For a byte-by-byte walkthrough, see [Worked example: index entry to register row
 
 ### Structure
 
-| Page                                 | Covers                                                       |
-| ------------------------------------ | ------------------------------------------------------------ |
-| [Container](docs/container.md)       | CFB streams, `.QDF` page framing                             |
-| [Directory](docs/directory.md)       | Every stream and record type: item size, parent, purpose     |
-| [Record index](docs/record-index.md) | Page kinds, slots, record pointers, index leaves, type table |
-| [String pool](docs/strings.md)       | Type `0x000` text records                                    |
-| [Data types](docs/data-types.md)     | Dates, amounts, share64, text, handles, pointers             |
-| [Coverage](docs/coverage.md)         | How well each area is understood                             |
-| [Open questions](docs/open-questions.md) | Unresolved points, by page                               |
+| Page                                     | Covers                                                       |
+| ---------------------------------------- | ------------------------------------------------------------ |
+| [Container](docs/container.md)           | CFB streams, `.QDF` page framing                             |
+| [Directory](docs/directory.md)           | Every stream and record type: item size, parent, purpose     |
+| [Record index](docs/record-index.md)     | Page kinds, slots, record pointers, index leaves, type table |
+| [String pool](docs/strings.md)           | Type `0x000` text records                                    |
+| [Data types](docs/data-types.md)         | Dates, amounts, share64, text, handles, pointers             |
+| [Coverage](docs/coverage.md)             | How well each area is understood                             |
+| [Open questions](docs/open-questions.md) | Unresolved points, by page                                   |
 
 ### Records
 
 | Page                                                       | Covers                                                      |
 | ---------------------------------------------------------- | ----------------------------------------------------------- |
 | [Transactions](docs/transactions.md)                       | Register rows, cleared status, transfers and split lines    |
-| [Securities](docs/securities.md)                           | Security names and tickers, `.QPH` price history            |
 | [Accounts](docs/accounts.md)                               | Account families, IRA types, flags and credit limits        |
 | [Categories](docs/categories.md)                           | Category descriptions, group references and tax codes       |
 | [Tags](docs/tags.md)                                       | Tag record names, descriptions and hidden status            |
-| [Sign-in records](docs/sign-in.md) | Quicken ID storage and saved institution logins (`0x0f5`) |
+| [Securities](docs/securities.md)                           | Security names and tickers, `.QPH` price history            |
 | [Investment lots](docs/investment-lots.md)                 | Specific-ID lot assignments and security lot method         |
-| [Loans](docs/loans.md)                                     | Loan details and rate changes (`0x0cb`, `0x0cc`)            |
-| [Budgets](docs/budgets.md)                                 | Budget header, years and groups (`0x144`, `0x14b`, `0x146`) |
-| [Paychecks](docs/paychecks.md)                             | Paycheck definitions (`0x0c6`) and register links           |
-| [Saved reports](docs/saved-reports.md)                     | Report definitions (`0x120`)                                |
-| [Scheduled transactions](docs/scheduled-transactions.md)   | Schedules (`0x0fc`, `0x105`, `0x100`) |
+| [Scheduled transactions](docs/scheduled-transactions.md)   | Schedules (`0x0fc`, `0x105`, `0x100`)                       |
 | [Memorized transactions](docs/memorized-transactions.md)   | Memorized rows (`0x106`), flags (`0x10f`), splits (`0x10a`) |
 | [Transaction annotations](docs/transaction-annotations.md) | Notes, flags and attachments (`0x113`, `0x14e`, `0x14d`)    |
+| [Budgets](docs/budgets.md)                                 | Budget header, years and groups (`0x144`, `0x14b`, `0x146`) |
+| [Loans](docs/loans.md)                                     | Loan details and rate changes (`0x0cb`, `0x0cc`)            |
+| [Paychecks](docs/paychecks.md)                             | Paycheck definitions (`0x0c6`) and register links           |
+| [Saved reports](docs/saved-reports.md)                     | Report definitions (`0x120`)                                |
+| [Sign-in records](docs/sign-in.md)                         | Quicken ID storage and saved institution logins (`0x0f5`)   |
 
 ## Behavior and data integrity
 

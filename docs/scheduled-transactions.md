@@ -48,22 +48,22 @@ Other register-row fields are not mapped for schedules.
 
 Item size 280 bytes.
 
-|  Offset | Width | Meaning                                                                    |
-| ------: | ----: | -------------------------------------------------------------------------- |
-| `+0x00` |     4 | Schedule ID                                                                |
-| `+0x05` |     2 | Flags; bit `0x0800` = [loan payment](#loan-payment-flag-0x105-0x05)        |
-| `+0x07` |     2 | Remaining payments; 999 = unlimited                                        |
-| `+0x0B` |     1 | [Entry mode](#entry-mode)                                                  |
-| `+0x10` |     1 | [Transaction type](#transaction-type)                                      |
-| `+0x22` |     2 | [Amount type](#amount-type)                                                |
-| `+0x24` |     2 | Number of recent amounts kept                                              |
-| `+0x26` |     2 | Capacity of the recent-amount list; 6 in files seen                        |
-| `+0x28` |  8 × 6 | Recent amounts, signed cents                                              |
-| `+0x67` |     1 | Bit `0x10`: [linked](#linked-flag-0x105-0x67) (unverified)                 |
-| `+0x6A` |     4 | [Frequency](#frequency) code                                               |
-| `+0x72` |     4 | End date: day `u8`, month `u8`, year `u16`; see [dates](#dates)            |
-| `+0x84` |     2 | Interval *n* for the "every *n*" frequencies, signed                       |
-| `+0xC3` |     2 | Lead days                                                                  |
+|  Offset | Width | Meaning                                                             |
+| ------: | ----: | ------------------------------------------------------------------- |
+| `+0x00` |     4 | Schedule ID                                                         |
+| `+0x05` |     2 | Flags; bit `0x0800` = [loan payment](#loan-payment-flag-0x105-0x05) |
+| `+0x07` |     2 | Remaining payments; 999 = unlimited                                 |
+| `+0x0B` |     1 | [Entry mode](#entry-mode)                                           |
+| `+0x10` |     1 | [Transaction type](#transaction-type)                               |
+| `+0x22` |     2 | [Amount type](#amount-type)                                         |
+| `+0x24` |     2 | Number of recent amounts kept                                       |
+| `+0x26` |     2 | Capacity of the recent-amount list; 6 in files seen                 |
+| `+0x28` | 8 × 6 | Recent amounts, signed cents                                        |
+| `+0x67` |     1 | Bit `0x10`: [linked](#linked-flag-0x105-0x67) (unverified)          |
+| `+0x6A` |     4 | [Frequency](#frequency) code                                        |
+| `+0x72` |     4 | End date: day `u8`, month `u8`, year `u16`; see [dates](#dates)     |
+| `+0x84` |     2 | Interval *n* for the "every *n*" frequencies, signed                |
+| `+0xC3` |     2 | Lead days                                                           |
 
 Other bytes are unknown.
 
@@ -78,15 +78,15 @@ end date".
 
 `u32` code at `+0x6A`; *n* is the `i16` at `+0x84`.
 
-| Code | Frequency                           | Code      | Frequency                            |
-| ---: | ----------------------------------- | --------- | ------------------------------------ |
-|    0 | Only Once                           | 7         | Twice a year                         |
-|    1 | Weekly; *n* > 1: every *n* weeks    | 8         | Yearly; *n* > 1: every *n* years     |
-|    2 | Every 2 weeks                       | 10        | Every 2 months                       |
-|    3 | Twice a month                       | 11        | Estimated Tax                        |
-|    4 | Every 4 weeks                       | 13        | Daily; *n* > 1: every *n* days       |
-|    5 | Monthly; *n* > 1: every *n* months  | 9, 12, 14+ | No frequency text                  |
-|    6 | Quarterly                           |           |                                      |
+| Code | Frequency                          | Code       | Frequency                        |
+| ---: | ---------------------------------- | ---------- | -------------------------------- |
+|    0 | Only Once                          | 7          | Twice a year                     |
+|    1 | Weekly; *n* > 1: every *n* weeks   | 8          | Yearly; *n* > 1: every *n* years |
+|    2 | Every 2 weeks                      | 10         | Every 2 months                   |
+|    3 | Twice a month                      | 11         | Estimated Tax                    |
+|    4 | Every 4 weeks                      | 13         | Daily; *n* > 1: every *n* days   |
+|    5 | Monthly; *n* > 1: every *n* months | 9, 12, 14+ | No frequency text                |
+|    6 | Quarterly                          |            |                                  |
 
 ### Transaction type
 
@@ -201,12 +201,12 @@ links no longer share a group ID.
 For each scheduled transaction, a variable-length `0x110` record lists the
 register transactions recorded as its payments. There is no fixed item size.
 
-| Offset | Width | Meaning |
-| -----: | ----: | ------- |
-| `+0x00` | 4 | Key: the schedule's `0x0fc` key |
-| `+0x04` | 4 | Number of payments `n` |
-| `+0x08` | 64 | Zero |
-| `+0x48 + 8i` | 8 | Payment `i`: `u32` register reference, then the instance's original scheduled date (day u8, month u8, year − 1900 u16; 0 if unknown) |
+|       Offset | Width | Meaning                                                                                                                              |
+| -----------: | ----: | ------------------------------------------------------------------------------------------------------------------------------------ |
+|      `+0x00` |     4 | Key: the schedule's `0x0fc` key                                                                                                      |
+|      `+0x04` |     4 | Number of payments `n`                                                                                                               |
+|      `+0x08` |    64 | Zero                                                                                                                                 |
+| `+0x48 + 8i` |     8 | Payment `i`: `u32` register reference, then the instance's original scheduled date (day u8, month u8, year − 1900 u16; 0 if unknown) |
 
 - **Length:** `0x48 + 8 × max(n, 5)`, unused entries zero. The record is
   written whole.

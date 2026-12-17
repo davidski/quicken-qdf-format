@@ -24,27 +24,27 @@ Layouts observed with build 27.1.69.53.
 
 Item size 211 bytes.
 
-|  Offset | Width | Meaning                                                                       |
-| ------: | ----: | ----------------------------------------------------------------------------- |
-| `+0x00` |     4 | Register reference                                                            |
-| `+0x04` |     2 | Account handle (`0x080` `+0x00`)                                              |
-| `+0x06` |     1 | Day                                                                           |
-| `+0x07` |     1 | Month                                                                         |
-| `+0x08` |     2 | Year − 1900                                                                   |
-| `+0x0A` |     4 | Register sort key; see [check numbers](#check-numbers) and [register order](#register-order) |
+|  Offset | Width | Meaning                                                                                                        |
+| ------: | ----: | -------------------------------------------------------------------------------------------------------------- |
+| `+0x00` |     4 | Register reference                                                                                             |
+| `+0x04` |     2 | Account handle (`0x080` `+0x00`)                                                                               |
+| `+0x06` |     1 | Day                                                                                                            |
+| `+0x07` |     1 | Month                                                                                                          |
+| `+0x08` |     2 | Year − 1900                                                                                                    |
+| `+0x0A` |     4 | Register sort key; see [check numbers](#check-numbers) and [register order](#register-order)                   |
 | `+0x24` |     8 | Amount, signed cents; on investment rows the carried cost basis; see [investment amounts](#investment-amounts) |
-| `+0x2C` |    13 | Check number, text or number; see [check numbers](#check-numbers)             |
-| `+0x4E` |     4 | Category handle, or account handle for a transfer                             |
-| `+0x52` |     4 | Tag handle (`0x07f` `+0x00`)                                                  |
-| `+0x56` |     4 | Register reference of the other side of a transfer; see [transfers](#transfers) |
-| `+0x5F` |     4 | Flags; see [flags](#flags)                                                    |
-| `+0x63` |     4 | Payee string ID: the payee as displayed, after renaming                       |
-| `+0x67` |     4 | Memo string ID; 0 = none; see [memo](#memo)                                   |
-| `+0x85` |     4 | Security reference (`0x0f2` `+0x00`); investment rows only                    |
-| `+0x89` |     8 | Shares, signed share64; investment rows only                                  |
-| `+0x91` |     2 | Investment action code (below); 0 on rows that are not investment rows        |
-| `+0x93` |     8 | Investment amount, signed cents; see [investment amounts](#investment-amounts) |
-| `+0xAB` |     8 | Commission or fee, cents; 0 on rows that are not trades                       |
+| `+0x2C` |    13 | Check number, text or number; see [check numbers](#check-numbers)                                              |
+| `+0x4E` |     4 | Category handle, or account handle for a transfer                                                              |
+| `+0x52` |     4 | Tag handle (`0x07f` `+0x00`)                                                                                   |
+| `+0x56` |     4 | Register reference of the other side of a transfer; see [transfers](#transfers)                                |
+| `+0x5F` |     4 | Flags; see [flags](#flags)                                                                                     |
+| `+0x63` |     4 | Payee string ID: the payee as displayed, after renaming                                                        |
+| `+0x67` |     4 | Memo string ID; 0 = none; see [memo](#memo)                                                                    |
+| `+0x85` |     4 | Security reference (`0x0f2` `+0x00`); investment rows only                                                     |
+| `+0x89` |     8 | Shares, signed share64; investment rows only                                                                   |
+| `+0x91` |     2 | Investment action code (below); 0 on rows that are not investment rows                                         |
+| `+0x93` |     8 | Investment amount, signed cents; see [investment amounts](#investment-amounts)                                 |
+| `+0xAB` |     8 | Commission or fee, cents; 0 on rows that are not trades                                                        |
 
 Other bytes are unknown.
 
@@ -290,17 +290,17 @@ own acquired date and basis.
 
 ### Investment actions
 
-| Code | Action | Code | Action | Code | Action |
-| ---: | --- | ---: | --- | ---: | --- |
-| `0x01` | Bought | `0x0E` | ReinvSh | `0x17` | XOut |
-| `0x02` | BoughtX | `0x10` | RtrnCap | `0x19` | ReinvInt |
-| `0x03` | CGLong | `0x11` | Sold | `0x1B` | IntIncX |
-| `0x05` | CGShort | `0x12` | SoldX | `0x22` | Grant |
-| `0x07` | Div | `0x13` | Added | `0x23` | Vest |
-| `0x09` | IntInc | `0x14` | Removed | `0x24` | Exercise |
-| `0x0C` | ReinvDiv | `0x15` | StkSplit | `0x27` | ShtSell |
-| `0x0D` | ReinvLg | `0x16` | XIn | `0x2C` | ContribX |
-| | | | | `0x2D` | WithdrwX |
+|   Code | Action   |   Code | Action   |   Code | Action   |
+| -----: | -------- | -----: | -------- | -----: | -------- |
+| `0x01` | Bought   | `0x0E` | ReinvSh  | `0x17` | XOut     |
+| `0x02` | BoughtX  | `0x10` | RtrnCap  | `0x19` | ReinvInt |
+| `0x03` | CGLong   | `0x11` | Sold     | `0x1B` | IntIncX  |
+| `0x05` | CGShort  | `0x12` | SoldX    | `0x22` | Grant    |
+| `0x07` | Div      | `0x13` | Added    | `0x23` | Vest     |
+| `0x09` | IntInc   | `0x14` | Removed  | `0x24` | Exercise |
+| `0x0C` | ReinvDiv | `0x15` | StkSplit | `0x27` | ShtSell  |
+| `0x0D` | ReinvLg  | `0x16` | XIn      | `0x2C` | ContribX |
+|        |          |        |          | `0x2D` | WithdrwX |
 
 Codes not listed were not observed.
 
@@ -339,12 +339,12 @@ Item size 778 bytes. A split transaction has one `0x0b3` record holding up to
 
 Each line:
 
-| Offset | Width | Meaning                                                  |
-| -----: | ----: | -------------------------------------------------------- |
-|   `+0` |     4 | Category handle, or account handle for a transfer; 0 = none |
-|   `+4` |     4 | Tag handle                                               |
-|   `+8` |     4 | Memo string ID                                           |
-|  `+12` |     8 | Amount, signed cents                                     |
+| Offset | Width | Meaning                                                                         |
+| -----: | ----: | ------------------------------------------------------------------------------- |
+|   `+0` |     4 | Category handle, or account handle for a transfer; 0 = none                     |
+|   `+4` |     4 | Tag handle                                                                      |
+|   `+8` |     4 | Memo string ID                                                                  |
+|  `+12` |     8 | Amount, signed cents                                                            |
 |  `+49` |     4 | Line ID, unique across the file, from the `0x038` next key; 0 on imported lines |
 
 The rest of the line is unknown. The lines sum to the register amount. The
@@ -366,11 +366,11 @@ Invented example, a 120.00 payment split two ways:
 Item size 360 bytes, one per `0x0f7` record. `+0` is the register reference.
 `+336` is a link field described in [paychecks](paychecks.md#register-link-0x0f8-336).
 
-| Offset | Size | Field                                                                                             |
-| ------ | ---: | ------------------------------------------------------------------------------------------------- |
-| `+184` |    8 | Price per share, [share64](data-types.md#share64); 0 = no price                                    |
-| `+296` |    4 | Register reference of the paired backfill row; 0 = none                                           |
-| `+300` |    2 | Account handle (`0x080` `+0x00`) of the transfer account; 0 and `0xFFFF` = none                    |
+| Offset | Size | Field                                                                           |
+| ------ | ---: | ------------------------------------------------------------------------------- |
+| `+184` |    8 | Price per share, [share64](data-types.md#share64); 0 = no price                 |
+| `+296` |    4 | Register reference of the paired backfill row; 0 = none                         |
+| `+300` |    2 | Account handle (`0x080` `+0x00`) of the transfer account; 0 and `0xFFFF` = none |
 
 `+184` is written when the row is saved. A price that Quicken computed from
 amount and shares is stored already rounded to 8 decimal places. Cash-only
@@ -380,12 +380,12 @@ Four signed 64-bit amounts in cents follow. They restate the `0x0f7` amount
 (`+0x24`), split by role. Which ones are set depends on the
 [investment action](#investment-actions):
 
-| Offset | Size | Field                                                                                                              |
-| ------ | ---: | ------------------------------------------------------------------------------------------------------------------ |
-| `+302` |    8 | Investment amount                                                                                                  |
+| Offset | Size | Field                                                                                                                              |
+| ------ | ---: | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `+302` |    8 | Investment amount                                                                                                                  |
 | `+310` |    8 | Minus the amount, on actions that move shares (Bought, BoughtX, Sold, SoldX, Added, Removed, ReinvDiv, ReinvInt, ReinvLg, ReinvSh) |
-| `+318` |    8 | The amount, on banking rows and on reinvestment, dividend and interest actions                                     |
-| `+326` |    8 | The amount, on transfer-type actions (BoughtX, Added, Removed, XIn, XOut, ContribX, WithdrwX)                      |
+| `+318` |    8 | The amount, on banking rows and on reinvestment, dividend and interest actions                                                     |
+| `+326` |    8 | The amount, on transfer-type actions (BoughtX, Added, Removed, XIn, XOut, ContribX, WithdrwX)                                      |
 
 On many older rows the fields are all zero. On the rows a
 [share transfer](#share-transfers) writes, `+302` holds the carried cost

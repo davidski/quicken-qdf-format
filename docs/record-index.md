@@ -97,11 +97,11 @@ All bytes and IDs in this example are invented. Offsets are hexadecimal.
 1. **Read the index entry.** In this kind-8 head, the entry width is 12 bytes.
    The first entry starts at payload offset `+0x16`.
 
-   | Offset from entry start | Bytes | Value |
-   | --- | --- | --- |
-   | `+0x00` | `03 00 80 02` | Pointer `0x02800003` |
-   | `+0x04` | `d3 00 00 00` | Record length 211 bytes |
-   | `+0x08` | `29 23 00 00` | Record ID 9001 |
+   | Offset from entry start | Bytes         | Value                   |
+   | ----------------------- | ------------- | ----------------------- |
+   | `+0x00`                 | `03 00 80 02` | Pointer `0x02800003`    |
+   | `+0x04`                 | `d3 00 00 00` | Record length 211 bytes |
+   | `+0x08`                 | `29 23 00 00` | Record ID 9001          |
 
 2. **Find the slot header.** The pointer's low 20 bits give page 3. Add
    `0x10` to the high 12 bits (`0x28`) to get payload offset `+0x38`.
@@ -119,11 +119,11 @@ All bytes and IDs in this example are invented. Offsets are hexadecimal.
 4. **Read and resolve the fields.** The offsets below are relative to the
    register body's start.
 
-   | Offset from body start | Bytes | Value |
-   | --- | --- | --- |
-   | `+0x00` | `29 23 00 00` | Register reference 9001 |
-   | `+0x04` | `2a 23` | Account handle 9002 |
-   | `+0x63` | `11 00 00 00` | Payee string ID 17 |
+   | Offset from body start | Bytes         | Value                   |
+   | ---------------------- | ------------- | ----------------------- |
+   | `+0x00`                | `29 23 00 00` | Register reference 9001 |
+   | `+0x04`                | `2a 23`       | Account handle 9002     |
+   | `+0x63`                | `11 00 00 00` | Payee string ID 17      |
 
    Match account handle 9002 to the four-byte catalog handle at `+0x00` in
    a [type-`0x080` account entry](accounts.md#joining-the-records). In the
@@ -152,13 +152,13 @@ record IDs.
 The kind-3 pages form one chain: an array of `(u32 chain length, u32 head
 page)` entries, 507 per page, which locates every chain in the file.
 
-| Entry | Chain |
-| ---: | --- |
-| 0 | Free pages (empty in every file seen) |
-| 1 | Kind-4 chain (blob free space) |
-| 2 | Kind-5 blob directory |
-| `3 + 2t` | Kind-7 free list of record type `t` |
-| `4 + 2t` | Kind-8 leaf chain of record type `t` |
+|    Entry | Chain                                 |
+| -------: | ------------------------------------- |
+|        0 | Free pages (empty in every file seen) |
+|        1 | Kind-4 chain (blob free space)        |
+|        2 | Kind-5 blob directory                 |
+| `3 + 2t` | Kind-7 free list of record type `t`   |
+| `4 + 2t` | Kind-8 leaf chain of record type `t`  |
 
 The chain length is the number of pages in that chain. Pages added to a chain
 later can sit anywhere in the stream, so only this directory finds them.
@@ -268,12 +268,12 @@ The digest that validates the [`.IDX` cache](container.md#cache-digest). It is
 transient: it is written when the index is saved and removed when the cache is
 checked, so many saved files have none.
 
-| Offset | Width | Meaning                                                         |
-| -----: | ----: | --------------------------------------------------------------- |
-|   `+0` |     4 | Own record ID                                                   |
-|   `+4` |     4 | Indexed record type; `0x0f7` for the register index (`.IDX`)    |
+| Offset | Width | Meaning                                                                   |
+| -----: | ----: | ------------------------------------------------------------------------- |
+|   `+0` |     4 | Own record ID                                                             |
+|   `+4` |     4 | Indexed record type; `0x0f7` for the register index (`.IDX`)              |
 |   `+8` |    16 | MD5 of the index sections (see [cache digest](container.md#cache-digest)) |
-|  `+24` |    32 | Zero                                                            |
+|  `+24` |    32 | Zero                                                                      |
 
 ## Type table
 
