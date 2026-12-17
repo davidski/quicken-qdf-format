@@ -23,8 +23,8 @@ How much of the file this reference describes. Per-type status is in the
 | [`.IDX`](container.md#register-index-idx)                | Partial  |
 | `.QEL`, `.QTX`, `KMS`                                    | None     |
 
-**Good:** enough to read the area reliably. **Partial:** the common fields
-are known; some fields or variants are not. **Thin:** structure only.
-**None:** not described.
+- **Good:** enough to read the area reliably.
+- **Partial:** the common fields are known. Some fields or variants are not.
+- **None:** not described.
 
 [Open questions](open-questions.md) lists the gaps in each area.
