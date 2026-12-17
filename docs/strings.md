@@ -22,6 +22,9 @@ record ID is the string ID. Each string fits in one slot.
 - **Interned:** no two IDs hold the same text.
 - **Category marker:** a leading `=` is part of the stored text.
 - Texts may contain CR, LF or tab.
+- **Usage count:** each register row adds one to its payee and memo strings,
+  so a transfer pair adds two. Deleting a row removes one. Memorized
+  transactions add uses too. Validate and Repair does not recompute it.
 
 A tag-`0x8000` slot can also appear on a kind-6 page. No leaf points at it and
 it does not follow this layout; it is not part of the pool.
