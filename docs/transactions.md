@@ -182,6 +182,26 @@ row's reference. The side entered by the user holds the amount at `+0x24`,
 `0x0f8` carries no amount. Each row has its own `0x0f8`, `0x096` link and
 `.IDX` row, and both accounts' balance, row count and last date change.
 
+### Deleting a row
+
+Deleting a register row frees ([deleting a record](record-index.md#deleting-a-record))
+its `0x0f7`, `0x0f8`, its `0x096` link and any
+[note and flag](transaction-annotations.md) record. A split also frees its
+`0x0b3` records (every sequence) and its `0x128`. Deleting either side of a
+transfer deletes both rows.
+
+- **Strings:** the usage counts of the row's payee and memo drop by one. The
+  strings stay. Split-line memos keep their counts.
+- **`0x125`:** the payee's row is removed when the payee has no register rows
+  left. Otherwise its date is the latest date of the remaining rows.
+- **`0x0a3`:** balance, row count and last date are recomputed. The last date
+  can go down.
+- **Memorized transactions** are kept.
+- **`.IDX`:** the row's slot is cleared (ref 0) and rows are not renumbered.
+  Each list drops the row's number, later entries move down and the tail is
+  zeroed. Each list header's `+0x08` count drops and its `+0x18` counter rises
+  by one per deleted row.
+
 ### Splits with a transfer line
 
 A split line whose `+0` handle is below `0x1000` is an account handle: a

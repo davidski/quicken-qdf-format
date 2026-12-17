@@ -212,6 +212,21 @@ type's kind-7 list, and the page count in page 0 (`+24`) is raised by one. No
 other allocation structure changes. In the compound file, the `.QDF` stream
 grows by one 4,112-byte page, extending its sector chain in the FAT.
 
+### Deleting a record
+
+Deleting a record frees its slot:
+
+1. Remove its entry from the type's leaf. Later entries move down one place,
+   the vacated tail is zeroed and the leaf count drops by one. An emptied leaf
+   stays in its chain.
+2. Turn the slot into a free slot: header `0xFFFF`, length the body length
+   rounded up to 8, link 0, body zeroed.
+3. Append `(pointer, length)` to the type's kind-7 list, on the first page
+   with room.
+
+Free slots next to each other are not merged. A later record of exactly that
+rounded size can reuse the slot (see [Adding a record](#adding-a-record)).
+
 ## Link and ID records
 
 48-bit values are a `u32` followed by a `u16` high word: milliseconds since
