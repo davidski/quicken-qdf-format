@@ -70,7 +70,7 @@ Unresolved points, grouped by page. Each page links here.
 - Whether layouts and `+336` are stable across builds.
 - What other `+336` values point to.
 - Whether `0x0f8` and `0x0f7` refs always match.
-- Name field length (at most 67 bytes if it ends at `0x47`; unverified).
+- Name field length (at most 67 bytes if it ends at `0x47`, unverified).
 
 ## [Saved reports](saved-reports.md)
 
@@ -86,7 +86,7 @@ Unresolved points, grouped by page. Each page links here.
 - Roles of the associated and companion types, including `0x0fe` and `0x101`.
 - Whether `0x100` records with sequence number 1 or higher continue a split
   schedule beyond 10 lines.
-- Amount type 4 and how its amount is computed; the meaning of amount type 3.
+- Amount type 4 and how its amount is computed, and the meaning of amount type 3.
 - `0x105` `+0x0E` nonzero: whether the amount is then held outside the record.
 - `0x105` `+0x66` bit 7: per-occurrence amount overrides.
 - Whether a loan payment schedule's shown amount comes from the loan rather

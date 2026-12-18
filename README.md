@@ -1,9 +1,9 @@
 # Quicken QDF format
 
-Unofficial; not affiliated with or endorsed by Quicken Inc. Quicken is a trademark of its owner.
+Unofficial. Not affiliated with or endorsed by Quicken Inc. Quicken is a trademark of its owner.
 
 A reference for the Quicken for Windows data file (`.QDF`). Layouts were
-observed with Quicken for Windows build 27.1.69.53; some were also seen with
+observed with Quicken for Windows build 27.1.69.53, and some were also seen with
 27.1.68.x. Other versions may differ.
 
 ## Who this is for
@@ -17,11 +17,11 @@ For a working implementation that writes the data to SQLite, see
 [Coverage](docs/coverage.md) summarizes what is known and what is not.
 
 The `.QDF` stream pages and attachment streams are encrypted by Quicken. This
-reference assumes you already have the record bytes; the layouts describe
+reference assumes you already have the record bytes. The layouts describe
 those bytes.
 
-Conventions: integers are little-endian; offsets are hexadecimal unless
-plain decimal; record types are written `0x0f7`. Shared encodings (dates,
+Conventions: integers are little-endian, offsets are hexadecimal unless
+plain decimal, and record types are written `0x0f7`. Shared encodings (dates,
 amounts, shares, text, handles) are in [data types](docs/data-types.md). Fields not confirmed in
 real files are marked **unverified**. All examples are invented.
 

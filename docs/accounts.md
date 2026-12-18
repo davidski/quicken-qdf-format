@@ -132,11 +132,11 @@ record types, both keyed by the `0x0a3` account record key:
 
 Read `0x0a7` first and fall back to `0x0ae`. The two agree where both exist.
 A value of 0 means no institution. A BID can remain after an account stops
-downloading. The file stores no institution names; the BID is only a number.
+downloading. The file stores no institution names. The BID is only a number.
 
-Downloaded transactions record the BID they came from;
-see [transactions](transactions.md#fitids-0x086). Securities keep a per-BID
-security ID; see [securities](securities.md#associated-record-0x0f3).
+Downloaded transactions record the BID they came from
+(see [transactions](transactions.md#fitids-0x086)). Securities keep a per-BID
+security ID (see [securities](securities.md#associated-record-0x0f3)).
 
 ## Reconciliation
 

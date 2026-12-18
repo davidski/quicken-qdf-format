@@ -1,7 +1,7 @@
 # Categories
 
 Category names and metadata are stored in the type `0x080` catalog. The
-catalog item size is 850 bytes. Multibyte values are little-endian; text
+catalog item size is 850 bytes. Multibyte values are little-endian, and text
 references point to the type `0x000` string pool.
 
 | Record  |   Offset |           Width | Meaning                                                                      |
@@ -13,10 +13,10 @@ references point to the type `0x000` string pool.
 | `0x080` | `+0x2B0` |             u32 | Description string ID; resolve through the string pool                       |
 | `0x080` | `+0x32A` |             u16 | Group key                                                                    |
 
-The group key is the `+0x00` ID of a type `0x146` category group record;
-zero means no group. The layout and the group names used by budgets are in
+The group key is the `+0x00` ID of a type `0x146` category group record.
+Zero means no group. The layout and the group names used by budgets are in
 [budgets](budgets.md#category-group-0x146). Category groups are not type
-`0x07f` records; that type is the [tag catalog](tags.md).
+`0x07f` records. That type is the [tag catalog](tags.md).
 
 These layouts were observed in Quicken for Windows 27.1.69.53. Other builds
 may differ.

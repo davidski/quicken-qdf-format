@@ -11,7 +11,7 @@ the transaction ref: the `u32` at `+0` of its `0x0f7` register record.
                                      `-- stored path --> Attach/Txn/<%08X ref>/<name>
 ```
 
-A `0x113` or `0x14e` record's `+0x00` holds the transaction ref; match on
+A `0x113` or `0x14e` record's `+0x00` holds the transaction ref. Match on
 that field. A `0x14d` record's `+0x00` holds the attachment ID and its
 `+0x008` the transaction ref.
 
@@ -89,7 +89,7 @@ Fixed size `0x600`.
 | `+0x52a` | 4     | Second date; equal to `+0x526` when observed; role unverified                                  |
 | `+0x53b` | 0x64  | Original file name, e.g. `Receipt.pdf`                                                         |
 
-There is no MIME type field; only the extension string.
+There is no MIME type field, only the extension string.
 
 Attach type, also the stored file-name prefix:
 

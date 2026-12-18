@@ -2,7 +2,7 @@
 
 Quicken stores explicit sell-to-lot matches when a sale uses specific
 identification. It does not store a separate table of open lots, remaining
-shares, or per-lot cost basis; those are based on the acquisition transactions
+shares, or per-lot cost basis. Those are based on the acquisition transactions
 and are calculated as needed.
 
 ## Lot assignments (`0x0f9`)
@@ -29,12 +29,12 @@ more than 10 closes. Each entry has this layout:
 | `+8`         | `u64`   | Shares closed, in the acquisition lot's terms                   |
 | `+16`        | `u64`   | The same shares in the closing transaction's terms              |
 
-An `Added` row's acquired date is not its register date; see
-[companion body](transactions.md#companion-body-0x0f8). A
+An `Added` row's acquired date is not its register date (see
+[companion body](transactions.md#companion-body-0x0f8)). A
 [share transfer](transactions.md#share-transfers) carries each source lot's
 acquired date and cost basis to the destination row for that lot.
 
-The share values use the [share64](data-types.md#share64) encoding; lot
+The share values use the [share64](data-types.md#share64) encoding. Lot
 entries were only seen with positive values. The two share fields
 differ when a stock split occurs between acquisition and close. Example
 (invented): 10 shares bought before a 2-for-1 split and then all sold store 10
@@ -84,5 +84,5 @@ security uses average cost. This interpretation is probable, not confirmed.
 The setting is per security.
 
 Stored `0x0f9` entries describe explicit lot choices. Other closing
-transactions have no persisted lot assignment; their lot treatment is not
-represented by this sidecar.
+transactions have no persisted lot assignment. Their lot treatment is not
+represented by these associated records.

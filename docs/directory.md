@@ -19,9 +19,9 @@ page that covers it.
 
 ## Record types (`.QDF` stream)
 
-Type numbers are hexadecimal. Item size is the fixed record width in bytes;
-variable-length types give the base or minimum size. Parent is the type whose
-record IDs index this type (see [record index](record-index.md#type-table)); blank means the
+Type numbers are hexadecimal. Item size is the fixed record width in bytes.
+Variable-length types give the base or minimum size. Parent is the type whose
+record IDs index this type (see [record index](record-index.md#type-table)). Blank means the
 type indexes itself. Status: **confirmed** (layout decoded and consistent
 with Quicken's data), **probable** (role likely, layout or role
 unverified), **unknown** (present, role not identified). Types not listed

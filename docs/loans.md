@@ -2,7 +2,7 @@
 
 A loan account has one loan record (type `0x0cb`) and one rate-change row
 (type `0x0cc`) per change to its rate or payment. Both are top-level types.
-Integers are little-endian; amounts are signed 64-bit cents. Dates are day
+Integers are little-endian, and amounts are signed 64-bit cents. Dates are day
 `u8`, month `u8`, year − 1900 `u16`.
 
 ```text
@@ -21,7 +21,7 @@ see [accounts](accounts.md#account-families-and-subtypes)) without a `0x0cb`
 record is a plain liability.
 
 Budgets refer to a loan by the account record ID (`0x0a3 +0x00`), not by the
-handle; see [budgets](budgets.md#target-kind).
+handle (see [budgets](budgets.md#target-kind)).
 
 ## Loan (`0x0cb`)
 
@@ -51,7 +51,7 @@ stored. Derive them:
 - Balance on a date: the sum of the loan account's register amounts dated on
   or before that date. The original balance (`0x12`) is already in the
   register as the opening row or rows, so do not add it again. Payments post
-  only principal to the loan register; interest is a category line on the
+  only principal to the loan register. Interest is a category line on the
   paying account. Liability accounts without a loan record are summed the
   same way.
 - Current rate and payment: the latest `0x0cc` row dated on or before the

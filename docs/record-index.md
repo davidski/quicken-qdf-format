@@ -16,7 +16,7 @@ Integers are little-endian.
 |    8 | Index leaves                                                                    |
 |    9 | Slot pages; hold the records                                                    |
 
-Kind 1 pages are referenced from kind 3; their role is unknown.
+Kind 1 pages are referenced from kind 3. Their role is unknown.
 
 ## Slots
 
@@ -75,14 +75,14 @@ Entry forms:
 
 - `id` is the record ID. `length` is the record length, used to follow
   multi-slot records.
-- The leaf does not store the record type; the tag of the slot the pointer
+- The leaf does not store the record type. The tag of the slot the pointer
   reaches does.
 - Entries ascend by `(id, seq)` along a chain.
-- Variable-length types such as `0x120` use 12-byte entries; `length` is
+- Variable-length types such as `0x120` use 12-byte entries, and `length` is
   the full record size.
 - 14-byte entries occur on sidecar types (`0x0b3`, `0x128`, `0x0cd`, `0x10a`,
   `0x0e7`, `0x0f9`, `0x100`, `0x101`). `seq` 0 is the current record. The
-  `0x0f9` sidecar uses `seq` ≥ 1 to continue an investment lot list; the
+  `0x0f9` associated record uses `seq` ≥ 1 to continue an investment lot list. The
   meaning of these sequences on the other listed types is unknown. See
   [investment lots](investment-lots.md).
 
@@ -134,14 +134,14 @@ All bytes and IDs in this example are invented. Offsets are hexadecimal.
 ## Allocation pages (kinds 3, 4, 5, 7)
 
 These share the leaf header (flags at `+6`, next at `+8`, width 8 at `+16`,
-`u16` count at `+20`; a full page holds 507 entries). They map space, not
+`u16` count at `+20`, and a full page holds 507 entries). They map space, not
 record IDs.
 
 - **Kind 7:** `(pointer, bytes)` entries pointing at free (`0xFFFF`) slots.
   A free slot's length field holds the whole free run, header included.
 - **Kind 4:** free space in kind-6 pages.
 - **Kind 5:** blob directory. The entry for type t is at `+22 + 8*t`: a `u32`
-  slot pointer and a `u32` total length; a zero pointer means none. The slot
+  slot pointer and a `u32` total length. A zero pointer means none. The slot
   it points to is tagged with type t. This is how per-file blobs such as the
   [file header](#file-header-0x001) are found. Some types with a blob also have
   ordinary indexed records.
@@ -257,7 +257,7 @@ One record on a kind-6 page, not in any leaf chain.
 
 ### File header (`0x001`)
 
-One record on a kind-6 page, not in any leaf chain; found through kind-5
+One record on a kind-6 page, not in any leaf chain. It is found through kind-5
 directory entry 1. Its body holds the
 [investment-type table](securities.md#investment-type-table) at `+0x36`.
 Other header fields are unknown.

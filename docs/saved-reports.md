@@ -1,11 +1,11 @@
 # Saved reports
 
 Saved (memorized) report definitions are type `0x120`. Integers are
-little-endian; fields marked "word" are `u16`.
+little-endian, and fields marked "word" are `u16`.
 
 ## Record
 
-Variable length. The 466-byte (`0x1d2`) item size is a minimum; `+0x14` holds
+Variable length. The 466-byte (`0x1d2`) item size is a minimum, and `+0x14` holds
 the full size.
 
 ### Storage
@@ -16,9 +16,9 @@ the full size.
   entry length equals `+0x14`.
 - The type's [index leaves](record-index.md#index-leaves-kind-8) use 12-byte
   entries, so there are no sequence versions. No other record type is keyed to
-  `0x120`; the filters are inline.
+  `0x120`. The filters are inline.
 - Reports are listed in ascending report ID (`+0x00`). IDs are sparse, and a
-  report that is deleted and saved again gets a new ID; the old one is not
+  report that is deleted and saved again gets a new ID, and the old one is not
   reused.
 
 ```text
@@ -84,7 +84,7 @@ date: the range ends today and the stored end date is stale (one confirmed
 report).
 
 Interval code 18 is Month on some report types and Year on others
-(unverified). Organization code 2 is Cash-flow basis on cash-flow reports;
+(unverified). Organization code 2 is Cash-flow basis on cash-flow reports, and
 code 10 is Sort by Account/Date on itemized-category reports.
 
 `+0x9e`: 1 = checked, 0 = unchecked on most report types. Transaction reports

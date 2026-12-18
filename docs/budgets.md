@@ -81,7 +81,7 @@ Example (invented): a parent has `0x0010`, its remainder does not, and the
 parent stores 50.00 in every month. Its budget is 600.00 for the year, and
 spending in any of its subcategories counts against it.
 
-Item byte `+0x08` is 0, 1 or 2; its meaning is unknown.
+Item byte `+0x08` is 0, 1 or 2. Its meaning is unknown.
 
 ## Target kind
 
@@ -140,7 +140,7 @@ Group rows appear to be stored in alphabetical order of their names
 ### Category group (`0x146`)
 
 Item size 84 bytes. One record per user-defined category group. Type `0x07f`
-is the [tag catalog](tags.md), not category groups; the two ID ranges
+is the [tag catalog](tags.md), not category groups. The two ID ranges
 overlap only by numbering.
 
 | Offset | Width | Meaning                                                          |

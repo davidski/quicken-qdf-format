@@ -2,7 +2,7 @@
 
 A paycheck has a definition (type `0x0c6`) and, each payday, a split
 transaction in the register (`0x0f7` with `0x0f8`). Budgets refer to the
-definition by its paycheck ID. Integers are little-endian; amounts are signed
+definition by its paycheck ID. Integers are little-endian, and amounts are signed
 64-bit cents.
 
 ```text
@@ -42,7 +42,7 @@ Line *i* starts at `0x61 + i × 0x4d`:
 |      3, 4 | Unknown                                                      | unknown  |
 
 Targets of other types resolve through the `0x080` catalog as categories,
-except where noted. Layout observed with build 27.1.69.53; other builds are
+except where noted. Layout observed with build 27.1.69.53. Other builds are
 unverified.
 
 ## Register link (`0x0f8` +336)
@@ -60,7 +60,7 @@ A register row is a paycheck deposit when bit 15 of its `0x0f7` flags
 On other rows `+336` holds a scheduled-transaction ID from a different
 namespace, so read it as a paycheck link only when bit 15 is set. A flagged
 row whose `+336` names no `0x0c6` record belongs to a paycheck whose
-definition was deleted; a flagged row can also have `+336` = 0. A value that
+definition was deleted. A flagged row can also have `+336` = 0. A value that
 happens to equal a `0x0c6` record ID (`+0x00`) is not a paycheck link.
 
 ### Budget actual
@@ -99,8 +99,8 @@ Invented example, net deposit 3,317.50:
 |    6 | Transfer to `401k Account` (employer match) |  −200.00 |
 |    7 | Employer match income                       |   200.00 |
 
-The split lines are stored in `0x0b3`; see
-[transactions](transactions.md#split-lines-0x0b3).
+The split lines are stored in `0x0b3` (see
+[transactions](transactions.md#split-lines-0x0b3)).
 
 ## What is and isn't stored
 
@@ -112,11 +112,11 @@ Stored:
 
 Not stored, or not linked:
 
-- `0x0f8` `+336` is not set on every instance; an instance can lack the link.
+- `0x0f8` `+336` is not set on every instance. An instance can lack the link.
   Bit 15 of `0x0f7` `+0x5F` still marks it as a paycheck deposit.
 - The paycheck ID does not appear in `0x0b3` or in the `0x080` catalog.
 - A scheduled paycheck deposit is an ordinary scheduled transaction (method
-  `Paycheck Deposit`); no field linking it to `0x0c6` is known.
+  `Paycheck Deposit`). No field linking it to `0x0c6` is known.
 
 ## Open questions
 
