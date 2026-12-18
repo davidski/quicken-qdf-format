@@ -130,22 +130,24 @@ little-endian.
 
 Rows form a chain per series. Rows need not be contiguous or in stream order.
 
-| Offset | Size | Meaning                                                             |
-| -----: | ---: | ------------------------------------------------------------------- |
-| `0x00` |    4 | Offset of the next row; 0 ends the chain                            |
-| `0x04` |    3 | Date: day, month, year − 1900                                       |
-| `0x08` |    4 | Unknown; observed 0, 10, 40, 50, 60                                 |
-| `0x0c` |    4 | Row kind: `0` quote, `1` split, `999` end of list                   |
-| `0x10` |    2 | Presence mask: `1` close, `2` high, `4` low, `8` volume             |
-| `0x12` |    8 | Close, encoded                                                      |
-| `0x1a` |    8 | High, encoded; 0 = empty                                            |
-| `0x22` |    8 | Low, encoded; 0 = empty                                             |
-| `0x2a` |    4 | Volume, signed                                                      |
-| `0x2e` |    4 | Volume multiplier, signed, usually 1                                |
-| `0x32` |    4 | Source code, usually 1 (unverified)                                 |
+| Offset | Size | Meaning                                                                                                 |
+| -----: | ---: | ------------------------------------------------------------------------------------------------------- |
+| `0x00` |    4 | Offset of the next row; 0 ends the chain                                                                |
+| `0x04` |    3 | Date: day, month, year − 1900                                                                           |
+| `0x08` |    4 | Unknown; observed 0, 10, 40, 50, 60 (10 on prices from transactions, 60 on downloaded quotes)           |
+| `0x0c` |    4 | Row kind: `0` quote, `1` split, `999` end of list                                                       |
+| `0x10` |    2 | Presence mask: `1` close, `2` high, `4` low, `8` volume                                                 |
+| `0x12` |    8 | Close, encoded                                                                                          |
+| `0x1a` |    8 | High, encoded; 0 = empty                                                                                |
+| `0x22` |    8 | Low, encoded; 0 = empty                                                                                 |
+| `0x2a` |    4 | Volume, signed                                                                                          |
+| `0x2e` |    4 | Volume multiplier, signed, usually 1                                                                    |
+| `0x32` |    4 | Source code: 2 on prices from transactions (4 when dated after the day entered), 1 on downloaded quotes |
 
 A field whose mask bit is clear is 0. Volume is `0x2a` × `0x2e`. A split
-row is not a quote; its ratio is somewhere in `0x10`–`0x1f` (not decoded).
+row is not a quote. It holds the ratio as two share64 values, new shares at
+`0x10` and old shares at `0x18`; its bytes from `0x20` on are undefined.
+Example (invented): a 3-for-2 split stores 3 at `0x10` and 2 at `0x18`.
 
 Encoded prices are 64-bit little-endian. The low `u32` is the whole part. The
 high `u32` is `0x80000000` plus the fraction in units of 1e-8. Example: 123.45
@@ -167,6 +169,17 @@ other, keeping the first row in chain order on ties (unverified as
 Quicken's own rule).
 
 Some prefix and row bytes are unknown.
+
+### Prices written by transactions
+
+Saving an investment row adds a quote row to the ticker series of its
+security, dated as the row: `Bought`, `BoughtX`, `Sold`, `SoldX` and the
+reinvestments at the row's price, `Added` at the cost per share and `Removed`
+at the basis per share. Such rows have `0x08` = 10, mask 1 (close only) and
+`0x32` = 2. A security with no series gets a new kind-1 series, put first in
+the series list. A new row goes first in its series' chain. A second price on
+the same date overwrites that row's close. A `StkSplit` row adds a split row
+in the same way.
 
 ## Open questions
 
