@@ -183,9 +183,13 @@ valid.
 
 A transfer is two rows, one per account, each with flags `0x12` and `+0x5F` =
 2. Each row's `+0x4E` is the other account's handle and its `+0x56` the other
-row's reference. The side entered by the user holds the amount at `+0x24`,
-`+0x93` and `+0xA3`. The other side holds it only at `+0x24`, and its
-`0x0f8` carries no amount. Each row has its own `0x0f8`, `0x096` link and
+row's reference. The side entered by the user has the lower reference and holds
+the amount at `+0x24`, `+0x93` and `+0xA3`. A payment side not entered by the
+user holds them too, with the amount in its `0x0f8`. A deposit side not entered
+by the user holds the amount only at `+0x24`, and its `0x0f8` carries no amount.
+Example (invented): a card payment of 25.00 entered in the card's register
+stores the card's +25.00 deposit first, then the checking account's −25.00
+payment, both with all three amounts. Each row has its own `0x0f8`, `0x096` link and
 `.IDX` row, and both accounts' balance, row count and last date change.
 
 ### Deleting a row
@@ -387,13 +391,13 @@ Item size 778 bytes. A split transaction has one `0x0b3` record holding up to
 
 Each line:
 
-| Offset | Width | Meaning                                                                         |
-| -----: | ----: | ------------------------------------------------------------------------------- |
-|   `+0` |     4 | Category handle, or account handle for a transfer; 0 = none                     |
-|   `+4` |     4 | Tag handle                                                                      |
-|   `+8` |     4 | Memo string ID                                                                  |
-|  `+12` |     8 | Amount, signed cents                                                            |
-|  `+49` |     4 | Line ID, unique across the file, from the `0x038` next key; 0 on imported lines |
+| Offset | Width | Meaning                                                             |
+| -----: | ----: | ------------------------------------------------------------------- |
+|   `+0` |     4 | Category handle, or account handle for a transfer; 0 = none         |
+|   `+4` |     4 | Tag handle                                                          |
+|   `+8` |     4 | Memo string ID                                                      |
+|  `+12` |     8 | Amount, signed cents                                                |
+|  `+49` |     4 | Line ID, one more than the highest in the file; 0 on imported lines |
 
 The rest of the line is unknown. The lines sum to the register amount. The
 same 77-byte line shape appears in [paychecks](paychecks.md) and

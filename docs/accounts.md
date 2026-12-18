@@ -27,7 +27,12 @@ bytes from the account record and can silently lose matches.
 The catalog also contains non-account entries. A catalog row can lack a
 matching account. Keep missing metadata distinct from zero-valued fields.
 For credit cards, a stored zero does not establish whether the user entered
-a zero limit or left it unset.
+a zero limit or left it unset. Example (invented): a limit of 7,654.32 stores
+765432.
+
+A credit card's register rows have the same layout as a banking account's:
+charges are negative and refunds and payments positive. Its balance (`0x0a3`
+`+0x22`) is the signed sum, so an amount owed is negative.
 
 For category descriptions, group references and tax codes in the same catalog,
 see [Categories](categories.md).
@@ -108,7 +113,9 @@ account it is the market value: the cash (the sum of every row's
 [cash legs](transactions.md#companion-body-0x0f8)) plus each holding's shares
 times the security's latest price, adjusted for any later split. Example
 (invented): cash 500.00 and 6 shares last priced at 20.00 before a 2-for-1
-split store 56000.
+split store 56000. A new price, from a transaction or a quote, changes this
+value in every investment account holding the security, not only the one
+with the row.
 Zero there means the count is unknown and is rebuilt from the rows. See
 [register dates](transactions.md#register-dates).
 
