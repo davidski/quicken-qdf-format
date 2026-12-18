@@ -91,6 +91,8 @@ A set bit means true.
 | Offset  | Mask   | Meaning                    |
 | ------- | ------ | -------------------------- |
 | `+0x3e` | `0x10` | Hidden in the account list |
+| `+0x3f` | `0x04` | Reconciled at least once   |
+| `+0x3f` | `0x08` | Reconciliation in progress |
 | `+0x40` | `0x40` | Hidden in the account bar  |
 | `+0x40` | `0x80` | Separate account           |
 | `+0x42` | `0x10` | Single mutual fund         |
@@ -135,6 +137,41 @@ downloading. The file stores no institution names; the BID is only a number.
 Downloaded transactions record the BID they came from;
 see [transactions](transactions.md#fitids-0x086). Securities keep a per-BID
 security ID; see [securities](securities.md#associated-record-0x0f3).
+
+## Reconciliation
+
+Two associated record types hold reconciliation data. Both refer to the account
+by its `0x0a3` record key.
+
+**Current statement (`0x0a6`).** One 132-byte record per account, keyed by the
+account record key. It holds the most recent statement, including one that is
+still in progress.
+
+| Offset  | Width | Meaning                                                                                     |
+| ------- | ----: | ------------------------------------------------------------------------------------------- |
+| `+0x00` |     4 | Account record key                                                                          |
+| `+0x5c` |     4 | Statement ending date; 0 = never reconciled                                                 |
+| `+0x60` |     4 | Probably the next statement date to suggest; `+0x64` repeats it                             |
+| `+0x68` |     8 | Statement ending balance, i64 cents. Zero on investment accounts                            |
+
+**Statement history (`0x09c`).** One 100-byte record per completed
+reconciliation. An unfinished reconciliation adds none.
+
+| Offset  | Width | Meaning                                                                      |
+| ------- | ----: | ---------------------------------------------------------------------------- |
+| `+0x00` |     4 | Record key                                                                   |
+| `+0x04` |     4 | Account record key; may name an account that no longer exists                |
+| `+0x08` |     4 | Date of the latest row marked in that reconciliation, not the statement date |
+| `+0x10` |     8 | Statement opening balance, i64 cents                                         |
+| `+0x18` |     8 | Statement ending balance, i64 cents                                          |
+
+For one account, each record's opening balance normally equals the previous
+record's ending balance. The other bytes are unknown.
+
+Example (invented): an account first reconciled to a statement dated
+2025-01-31 with opening balance 5,000.00 and ending balance 7,126.55 has
+`0x0a6 +0x5c` = 2025-01-31 and `+0x68` = 712655, and one `0x09c` record with
+`+0x10` = 500000 and `+0x18` = 712655.
 
 ## Open questions
 

@@ -32,6 +32,10 @@ Unresolved points, grouped by page. Each page links here.
 ## [Accounts](accounts.md)
 
 - Investment subtypes and IRA designations marked unverified.
+- Where a past statement's ending date is stored. `0x09c` keeps only the date
+  of the latest marked row.
+- `0x0a6 +0x60` (probable next statement date) and the other `0x0a6` and
+  `0x09c` bytes.
 
 ## [Categories](categories.md)
 
@@ -39,7 +43,8 @@ Unresolved points, grouped by page. Each page links here.
 
 ## [Securities](securities.md)
 
-- Unknown `0x0f2` bytes.
+- Unknown `0x0f2` bytes, including where the bond type is stored and a second
+  12-byte percentage table at `+0xF4` that also sums to 100.
 - Some `.QPH` prefix and row bytes.
 - Meaning of the `.QPH` row values 0, 10, 40, 50 and 60 at `0x08`.
 - Layout of the split ratio in `.QPH` split rows.

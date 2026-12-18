@@ -2,7 +2,7 @@
 
 How much of the file this reference describes. Per-type status is in the
 [directory](directory.md#record-types-qdf-stream): of 132 record types seen,
-35 are confirmed, 18 probable and 79 unknown.
+37 are confirmed, 18 probable and 77 unknown.
 
 | Area                                                       | Coverage |
 | ---------------------------------------------------------- | -------- |
