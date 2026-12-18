@@ -135,6 +135,22 @@ carry a register date.
 
 The `.QPH` price-history layout is in [securities](securities.md#price-history-qph).
 
+## Files beside the data file
+
+Quicken writes log files next to the data file. They are not part of the
+CFB container, and a reader of the data file does not need them. Their names
+come from the data file's base name (`Example` for `Example.QDF`):
+
+| File                    | Contents                                                                 |
+| ----------------------- | ------------------------------------------------------------------------ |
+| `<base>OFXLOG.DAT`      | Log of OFX sessions (One Step Update, Direct Connect)                    |
+| `<base>OFXOLD.DAT`      | The previous OFX log, after rotation                                     |
+| `<base>_SyncLog.dat`    | Log of Quicken cloud sync requests and responses                         |
+| `<base>_SyncLog<n>.dat` | Rotated sync logs, starting at `1`. The sync log rotates at about 50 MiB |
+
+Both logs are encrypted by Quicken and can hold account numbers, balances
+and transactions. Quicken recreates them when they are deleted.
+
 ## Open questions
 
 See [open questions](open-questions.md#container).
