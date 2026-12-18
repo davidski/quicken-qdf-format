@@ -22,9 +22,23 @@ Item size 390 bytes.
 |  `+0x91` |   n/a | Ticker symbol, Windows-1252, NUL-terminated; empty when none                                                                                                           |
 |  `+0xB3` |     1 | Investment-type index, 1-based, into the [investment-type table](#investment-type-table); not the type code                                                            |
 |  `+0xB4` |     1 | Bit 5: uses average cost (probable; see [investment lots](investment-lots.md#average-cost))                                                                            |
+|  `+0xC0` |     2 | Asset-class code; `0xFFFF` = mixture (see [asset-class mix](#asset-class-mix))                                                                                         |
+|  `+0xD0` |     4 | Bond maturity date; 0 = none                                                                                                                                           |
 | `+0x109` |     2 | Underlying security reference for employee stock options and ESPP securities; 0 = none (see [investment lots](investment-lots.md#underlying-security-and-espp-splits)) |
+| `+0x13A` |     4 | Bond call date; 0 = none                                                                                                                                               |
+| `+0x16E` |    22 | Asset-class mix: one `u8` percentage per asset-class code 0–21                                                                                                         |
 
-Other bytes are unknown. A security need not have a ticker.
+Other bytes are unknown. A security need not have a ticker. No coupon rate
+or face value is stored.
+
+### Asset-class mix
+
+When `+0xC0` is `0xFFFF`, the security is a mixture: byte `+0x16E + code` is
+the percentage held in that asset class. Observed codes include 1 = Domestic
+Bonds, 2 = Large Cap Stocks and 10 = Cash. Example (invented): 30% Domestic
+Bonds, 60% Large Cap Stocks and 10% Cash store 30 at `+0x16F`, 60 at `+0x170`
+and 10 at `+0x178`. Securities with a single class often carry a mix too,
+summing to 100. Use it only when `+0xC0` is `0xFFFF`.
 
 ## Investment-type table
 
