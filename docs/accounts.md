@@ -108,7 +108,9 @@ account it is the market value: the cash (the sum of every row's
 [cash legs](transactions.md#companion-body-0x0f8)) plus each holding's shares
 times the security's latest price, adjusted for any later split. Example
 (invented): cash 500.00 and 6 shares last priced at 20.00 before a 2-for-1
-split store 56000.
+split store 56000. A new price, from a transaction or a quote, changes this
+value in every investment account holding the security, not only the one
+with the row.
 Zero there means the count is unknown and is rebuilt from the rows. See
 [register dates](transactions.md#register-dates).
 

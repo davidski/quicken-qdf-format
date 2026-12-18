@@ -36,7 +36,15 @@ acquired date and cost basis to the destination row for that lot.
 
 The share values use the [share64](data-types.md#share64) encoding; lot
 entries were only seen with positive values. The two share fields
-can differ when a stock split occurs between acquisition and close.
+differ when a stock split occurs between acquisition and close. Example
+(invented): 10 shares bought before a 2-for-1 split and then all sold store 10
+at `+8` and 20 at `+16`.
+
+A `RtrnCap` row lowers the cost basis of the open lots it applies to, shared in
+proportion to their shares, with any rounding remainder on the last lot. A later
+sale's basis (`+0x24` of the `Sold` row) uses the reduced amounts. Example
+(invented): 25.00 returned on one lot of 10 shares that cost 500.00, then a sale
+of 4 of them, stores a basis of 190.00.
 
 ## Security metadata (`0x0f2`)
 
