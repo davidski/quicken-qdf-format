@@ -27,7 +27,12 @@ bytes from the account record and can silently lose matches.
 The catalog also contains non-account entries. A catalog row can lack a
 matching account. Keep missing metadata distinct from zero-valued fields.
 For credit cards, a stored zero does not establish whether the user entered
-a zero limit or left it unset.
+a zero limit or left it unset. Example (invented): a limit of 7,654.32 stores
+765432.
+
+A credit card's register rows have the same layout as a banking account's:
+charges are negative and refunds and payments positive. Its balance (`0x0a3`
+`+0x22`) is the signed sum, so an amount owed is negative.
 
 For category descriptions, group references and tax codes in the same catalog,
 see [Categories](categories.md).
