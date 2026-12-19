@@ -80,11 +80,11 @@ Entry forms:
 - Entries ascend by `(id, seq)` along a chain.
 - Variable-length types such as `0x120` use 12-byte entries, and `length` is
   the full record size.
-- 14-byte entries occur on associated record types (`0x0b3`, `0x128`, `0x0cd`, `0x10a`,
-  `0x0e7`, `0x0f9`, `0x100`, `0x101`). `seq` 0 is the current record. The
-  `0x0f9` associated record uses `seq` ≥ 1 to continue an investment lot list. The
-  meaning of these sequences on the other listed types is unknown. See
-  [investment lots](investment-lots.md).
+- 14-byte entries occur on associated record types (`0x0b3`, `0x128`, `0x0cd`,
+  `0x10a`, `0x0e7`, `0x0f9`, `0x100`, `0x101`). `seq` 0 is the current record.
+  - The `0x0f9` associated record uses `seq` ≥ 1 to continue an investment lot
+    list. See [investment lots](investment-lots.md).
+  - The meaning of these sequences on the other listed types is unknown.
 
 To find a type's chain, look at kind-8 heads (flags `1`) and check the slot
 tag reached by an entry. Once the tag identifies the type, follow the next
@@ -133,9 +133,9 @@ All bytes and IDs in this example are invented. Offsets are hexadecimal.
 
 ## Allocation pages (kinds 3, 4, 5, 7)
 
-These share the leaf header (flags at `+0x06`, next at `+0x08`, width 8 at `+0x10`,
-`u16` count at `+0x14`, and a full page holds 507 entries). They map space, not
-record IDs.
+These pages share the leaf header layout: flags at `+0x06`, next at `+0x08`,
+width 8 at `+0x10` and a `u16` count at `+0x14`. A full page holds 507 entries.
+They map space, not record IDs.
 
 - **Kind 7:** `(pointer, bytes)` entries pointing at free (`0xFFFF`) slots.
   A free slot's length field holds the whole free run, header included.
@@ -165,8 +165,8 @@ later can sit anywhere in the stream, so only this directory finds them.
 
 ### Growing chains
 
-- Leaf pages hold at most `4,058 / entry width` entries: 338 of 12 bytes, or
-  289 of 14 bytes. Leaves are linked through `+0x08`, and keys ascend along the
+- Leaf pages hold at most `4,058 / entry width` entries: 338 at width 12, or
+  289 at width 14. Leaves are linked through `+0x08`, and keys ascend along the
   chain. Empty leaves can stay in a chain.
 - A key above every existing key goes at the end of the last non-empty leaf.
   When that leaf is full, a new leaf page is appended to the chain.
@@ -182,10 +182,10 @@ later can sit anywhere in the stream, so only this directory finds them.
 
 ### Next keys
 
-The kind-6 blob of type `0x0d`, found through the kind-5 directory, holds a
-`u32` next key for each record type at blob `+0x02 + 4*t`: one more than the
-highest key in use. A new record of type t takes that key and the value is
-incremented.
+The kind-6 blob of type `0x00d`, found through the kind-5 directory, holds a
+`u32` next key for each record type at blob `+0x02 + 4*t`. The key is one more
+than the highest key in use. A new record of type t takes that key, and the
+value is incremented.
 
 ### Adding a record
 
@@ -205,12 +205,17 @@ A freed slot of exactly the record's size can be reused instead. Its
 ### Adding a page
 
 When no free run is large enough, a page can be appended to the end of the
-`.QDF` stream. It is an ordinary kind-9 slot page (its index at `+0x00`, kind 9,
-flags 0) whose first slot at `+0x10` holds the record, followed by one `0xFFFF`
-free slot covering the rest of the payload. That free slot is appended to the
-type's kind-7 list, and the page count in page 0 (`+0x18`) is raised by one. No
-other allocation structure changes. In the compound file, the `.QDF` stream
-grows by one 4,112-byte page, extending its sector chain in the FAT.
+`.QDF` stream.
+
+- The page is an ordinary kind-9 slot page: its index at `+0x00`, kind 9,
+  flags 0.
+- Its first slot at `+0x10` holds the record. One `0xFFFF` free slot follows,
+  covering the rest of the payload.
+- That free slot is appended to the type's kind-7 list, and the page count in
+  page 0 (`+0x18`) is raised by one.
+- No other allocation structure changes.
+- In the compound file, the `.QDF` stream grows by one 4,112-byte page,
+  extending its sector chain in the FAT.
 
 ### Deleting a record
 
@@ -277,12 +282,14 @@ checked, so many saved files have none.
 
 ## Type table
 
-Each type has an item size and a parent type, and its own leaf chain. An
-associated record type's records carry the record ID of their parent record: a `0x113`
-record's ID, like its `+0x00`, is the ref of its `0x0f7` record. There is at
-most one current (`seq` 0) associated record per parent record. Sizes and parents
-per type are in [directory](directory.md). Tag fields in type `0x07f` are
-listed in [tags](tags.md).
+Each type has an item size, a parent type and its own leaf chain.
+
+- The records of an associated record type carry the record ID of their parent
+  record. For example, a `0x113` record's ID, like its `+0x00`, is the ref of
+  its `0x0f7` record.
+- There is at most one current (`seq` 0) associated record per parent record.
+- Sizes and parents per type are in [directory](directory.md). Tag fields in
+  type `0x07f` are listed in [tags](tags.md).
 
 | Parent  | Associated record types                                               |
 | ------- | --------------------------------------------------------------------- |

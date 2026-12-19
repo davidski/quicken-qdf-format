@@ -1,7 +1,8 @@
 # Quicken QDF format
 
 A reference for the Quicken Classic for Windows data file (`.QDF`). Layouts were
-observed with build 27.1.69.53, and some were also seen with 27.1.68.x. Other versions may differ.
+observed with build 27.1.69.53, and some were also seen with 27.1.68.x. Other
+versions may differ.
 
 ## Who this is for
 
@@ -17,11 +18,15 @@ The `.QDF` stream pages and attachment streams are encrypted by Quicken. This
 reference assumes you already have the record bytes. The layouts describe
 those bytes.
 
-Conventions: integers are little-endian, and record types are written `0x0f7`.
-Offsets are always hexadecimal, such as `+0x5F`. Sizes, counts and strides are
-decimal. Shared encodings (dates,
-amounts, shares, text, handles) are in [data types](docs/data-types.md). Fields not confirmed in
-real files are marked **unverified**. All examples are invented.
+Conventions:
+
+- Integers are little-endian, and record types are written `0x0f7`.
+- Offsets are always hexadecimal, such as `+0x5F`. Sizes, counts and strides
+  are decimal.
+- Shared encodings (dates, amounts, shares, text, handles) are in
+  [data types](docs/data-types.md).
+- Fields not confirmed in real files are marked **unverified**.
+- All examples are invented.
 
 ## File at a glance
 
@@ -39,8 +44,9 @@ flowchart TD
 
 ## Pages
 
-Start with [Directory](docs/directory.md): every stream and record type, with links to the page that covers it.
-For a byte-by-byte walkthrough, see [Worked example: index entry to register row](docs/record-index.md#worked-example-index-entry-to-register-row).
+Start with [Directory](docs/directory.md): every stream and record type, with
+links to the page that covers it. For a byte-by-byte walkthrough, see
+[Worked example: index entry to register row](docs/record-index.md#worked-example-index-entry-to-register-row).
 
 ### Structure
 

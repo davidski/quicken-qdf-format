@@ -18,22 +18,23 @@ container with 4,096-byte sectors and 64-byte mini-sectors.
 | `KMS/KUN`   | stream  | Quicken ID sign-in email; see [sign-in](sign-in.md)                                            |
 
 A file may omit streams. `Attach` is empty when there are no attachments.
-The `KMS` streams are described only as far as [sign-in](sign-in.md) needs. The internal
-layouts of `.QEL` and `.QTX` are not documented. None of them is a
-paged datastore: their lengths are not multiples of the page size.
+The `KMS` streams are described only as far as [sign-in](sign-in.md) needs.
+The internal layouts of `.QEL` and `.QTX` are not documented. None of the
+other streams is a paged datastore: their lengths are not multiples of the page
+size.
 
 ## Paged datastore (`.QDF`)
 
 The `.QDF` stream is not another CFB container. It is a sequence of 4,112-byte
 (`0x1010`) pages. Page count varies by file.
 
-| Page   | File header | Page prefix | Payload     | Payload length |
-| ------ | ----------- | ----------- | ----------- | -------------: |
-| 0      | `0..608`    | `608..640`  | `640..4112` |          3,472 |
-| Others | none        | `0..32`     | `32..4112`  |          4,080 |
+| Page   | File header    | Page prefix    | Payload         | Payload length |
+| ------ | -------------- | -------------- | --------------- | -------------: |
+| 0      | `0x000..0x260` | `0x260..0x280` | `0x280..0x1010` |          3,472 |
+| Others | none           | `0x000..0x020` | `0x020..0x1010` |          4,080 |
 
-The ranges in this table are relative to the start of each page and exclude
-the end offset. Page headers start at the beginning of the payload. Record
+The ranges in this table are byte offsets relative to the start of each page.
+They exclude the end offset. Page headers start at the beginning of the payload. Record
 fields are relative to the start of the record body.
 
 ### Page header
@@ -71,14 +72,17 @@ List entries name rows by their position in the row table, counting from 1.
 Rows are kept in register-reference order, but references have gaps, so a
 row's number and its reference usually differ.
 
-A list header is eight `u32`: the third is the live entry count and the
-fourth is the capacity. With capacity *n* the stream is `288 + 161 × n` bytes.
+A list header is eight `u32`. The third is the live entry count and the
+fourth is the capacity. With capacity *n*, the stream is `288 + 161 × n` bytes.
 The sections are packed in order: each list's header followed by its entries,
 then the row header and the rows. A table with every row slot used is valid.
+
 Capacity can be raised by re-laying the sections at the new size, with every
-list and row kept and the capacity fields updated. Below capacity 24 the
-stream is shorter than 4,096 bytes and is stored in the compound file's mini
-stream. From capacity 24 it is a regular stream. Moving it there means:
+list and row kept and the capacity fields updated.
+
+Below capacity 24, the stream is shorter than 4,096 bytes and is stored in the
+compound file's mini stream. From capacity 24, it is a regular stream. Moving
+it there means:
 
 - writing it to newly allocated sectors, with its directory entry pointing at
   them,
@@ -87,6 +91,8 @@ stream. From capacity 24 it is a regular stream. Moving it there means:
   sector still in use.
 
 Writers rewriting `.IDX` may leave each row's `+0x54` pointer as zero.
+
+Each row has these fields:
 
 | Row offset                | Type        | Field                                                                          |
 | ------------------------- | ----------- | ------------------------------------------------------------------------------ |
@@ -100,6 +106,8 @@ Writers rewriting `.IDX` may leave each row's `+0x54` pointer as zero.
 | `+0x54`                   | u32         | Record pointer to the companion slot, or 0                                     |
 | `+0x60`                   | u32         | Record pointer to the split-line (`0x0b3`) slot on split rows, or 0            |
 | `+0x68`                   | u32         | Record pointer to the `0x128` slot on split rows, or 0                         |
+
+Each list is ordered by these keys:
 
 | List | Order                                                                                                                                                 |
 | ---- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
