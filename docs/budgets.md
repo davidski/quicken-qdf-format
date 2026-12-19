@@ -69,6 +69,10 @@ Flags:
 Bit `0x0008` is unknown. It is seen on parent rows. Parent and child category
 rows can both be present, so do not sum every row.
 
+Group rows hold zero in both monthly arrays in every file seen. They carry no
+budget of their own: a group's total comes from its items, following the parent
+rules below.
+
 Amounts carry the cash-flow sign. Outflows (expense categories, transfers out,
 loan payments) are negative. Inflows (income categories, transfers in, paycheck
 lines) are positive. This holds whatever the `0x1000` flag says: an expense
@@ -132,12 +136,15 @@ paycheck target: check that a `0x0c6` record has that ID.
 Every item carries a group ID at `+0xE1`. On a group row, `+0xE0` says where
 the name comes from:
 
-| Group row `+0xE0` | Group          | Name                                        |
-| ----------------: | -------------- | ------------------------------------------- |
-|            `0x00` | Category group | `0x146` record whose `+0x00` equals `+0xE1` |
-|            `0x10` | Paychecks      | Fixed Quicken label; no record observed     |
-|            `0x11` | Loan payments  | Fixed Quicken label; no record observed     |
-|            `0x12` | Savings goals  | Fixed Quicken label; no record observed     |
+| Group row `+0xE0` | Group          | Name                                            |
+| ----------------: | -------------- | ----------------------------------------------- |
+|            `0x00` | Category group | `0x146` record whose `+0x00` equals `+0xE1`     |
+|            `0x10` | Paychecks      | Fixed label `Paychecks`, no record              |
+|            `0x11` | Loan payments  | Fixed label `Detailed Loan Payments`, no record |
+|            `0x12` | Savings goals  | Fixed label `Savings Goals`, no record          |
+
+The three labels are the English text Quicken uses for these groups (probable).
+The file stores no name for them.
 
 The three built-in groups take the first three IDs from 0 to 999 that no
 category group uses. ID 0 always counts as used. Loan payments take the first
@@ -146,6 +153,12 @@ when category groups are added or deleted, and can differ between budget years.
 
 A kind-0 group ID with no `0x146` record is a deleted category group. Its
 name was not found anywhere in the files seen.
+
+To name a non-group item's group, find the group row with the same `+0xE1` in
+the same budget year and use that row's kind. Within a year each group ID has
+one group row. Do not look the ID up in `0x146` first: because the built-in
+groups' IDs move, an older year's paycheck or loan group can have the ID of a
+category group created later. An item with group ID 0 has no group.
 
 Group membership is stored per year. A category item's `+0xE1` is normally
 its category's current group (`0x080 +0x32A`, see
