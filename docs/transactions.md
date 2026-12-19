@@ -552,15 +552,22 @@ oldest acquired date among the lots moved.
 
 ### Contribution tax year (ContribX)
 
-On a `ContribX` row, `+0xE0` holds the tax year of the contribution as a
-date: 31 December of that year. Read the year of the date. Example (invented):
-a contribution dated 2026-01-15 for tax year 2025 stores 2025-12-31.
+On a `ContribX` row, the year of the date at `+0xE0` is the tax year of the
+contribution. Quicken shows that year in the contribution's Tax year field.
+Read the year only (u16 at `+0xE2`, plus 1900). The day and month vary:
 
-Some `ContribX` rows hold the row date or zero instead. No tax year is stored
-on those rows. A reader that needs a year can fall back to the row's own year,
-which is a convention and not a stored fact. A writer that adds a `ContribX`
-with a tax year stores 31 December of that year, and otherwise leaves `+0xE0`
-at 0.
+| Stored date                                                                | When                                                                                                                                                                                                       |
+| -------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 31 December of the tax year, day then month (`1F 0C`)                      | The tax year was chosen for a split line into the IRA                                                                                                                                                      |
+| 31 December of the tax year, month then day (`0C 1F`), so not a valid date | A tax year other than the row's year was chosen in the investment register                                                                                                                                 |
+| The row date as first entered                                              | The row's own year was kept in the investment register. It is not updated when the row's date is edited later, so it can differ from the row date by a few days. The year still matches the tax year shown |
+| Zero                                                                       | No tax year is stored                                                                                                                                                                                      |
+
+Example (invented): a contribution dated 2026-03-12 for tax year 2025 stores
+2025-12-31 in either byte order. A writer that adds a `ContribX` with a tax
+year stores 31 December of that year (day, month), and otherwise leaves
+`+0xE0` at 0. `WithdrwX` rows have no tax year: `+0xE0` is zero or a date
+with no known meaning.
 
 The rest of the record is unknown.
 
