@@ -18,7 +18,8 @@ Item size 2,561 bytes.
 |  Offset | Width | Meaning                                                      |
 | ------: | ----: | ------------------------------------------------------------ |
 | `+0x00` |     4 | Record ID                                                    |
-| `+0x04` |   n/a | Name, Windows-1252, NUL-terminated                           |
+| `+0x04` |    65 | Name, Windows-1252, NUL-terminated (at most 64 characters)   |
+| `+0x45` |     2 | Unknown word (8 in the one record seen)                      |
 | `+0x47` |     8 | Gross amount; used when the line count is 0                  |
 | `+0x53` |     4 | Paycheck ID; budgets and register rows use this, not `+0x00` |
 | `+0x5B` |     2 | Line count                                                   |
@@ -34,12 +35,20 @@ Line *i* starts at `0x61 + i × 0x4D`:
 | `+0x0C` |     8 | Amount                                   |
 | `+0x14` |     2 | Flags; line type is `(flags >> 6) & 0xf` |
 
-| Line type | Meaning                                                      | Target   |
-| --------: | ------------------------------------------------------------ | -------- |
-|         1 | Gross pay; gross is the sum of type-1 lines                  | category |
-|         2 | Retirement-account contribution                              | account  |
-|         6 | Retirement-account contribution (employer match, unverified) | account  |
-|      3, 4 | Unknown                                                      | unknown  |
+| Line type | Meaning                                                                                                                                  | Target              |
+| --------: | ---------------------------------------------------------------------------------------------------------------------------------------- | ------------------- |
+|         0 | Not a paycheck line (an ordinary split line)                                                                                             | any                 |
+|         1 | Gross pay; gross is the sum of type-1 lines                                                                                              | category            |
+|         2 | Employee deduction or contribution; negative amount. Flag bit `0x08` marks a 401(k) contribution                                         | account or category |
+|         3 | Tax or other deduction; negative amount (unverified)                                                                                     | category            |
+|         4 | Another deduction; negative amount (unverified)                                                                                          | account or category |
+|         5 | Not part of the net deposit, like type 0 (unverified, not seen)                                                                          | unknown             |
+|         6 | Employer-paid contribution: a transfer to the plan account (negative) and an offsetting income line (positive). Flag bit `0x10` marks it | account or category |
+
+The same type field appears on the split lines of paycheck register rows
+(`0x0b3`). A paycheck deposit's amount is the sum of the line amounts whose
+type is neither 0 nor 5. Lines sort by type, then target. Types 7 to 15 are not
+seen.
 
 Targets of other types resolve through the `0x080` catalog as categories,
 except where noted. Layout observed with build 27.1.69.53. Other builds are
