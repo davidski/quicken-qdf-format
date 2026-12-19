@@ -303,7 +303,7 @@ register transactions recorded as its payments. There is no fixed item size.
 | -----------: | ----: | ------------------------------------------------------------------------------------------------------------------------------------ |
 |      `+0x00` |     4 | Key: the schedule's `0x0fc` key                                                                                                      |
 |      `+0x04` |     4 | Number of payments `n`                                                                                                               |
-|      `+0x08` |    64 | Zero                                                                                                                                 |
+|      `+0x08` |    64 | Reserved: always zero in files seen                                                                                                  |
 | `+0x48 + 8i` |     8 | Payment `i`: `u32` register reference, then the instance's original scheduled date (day u8, month u8, year − 1900 u16; 0 if unknown) |
 
 - **Length:** `72 + 8 × max(n, 5)` bytes, unused entries zero. The record is

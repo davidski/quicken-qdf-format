@@ -39,9 +39,7 @@ flowchart LR
     F --> L[".QEL stream: online store"]
     F --> T[".QTX stream: Tax Planner scenarios"]
     F --> K["KMS storage: sign-in"]
-    Q --> X["Record index: type table and index leaves"]
-    X --> R["Records by type, e.g. 0x0f7"]
-    R --> S["String pool (type 0x000)"]
+    Q --> R["Records by type, e.g. 0x0f7, via the record index"]
 ```
 
 ## Pages
