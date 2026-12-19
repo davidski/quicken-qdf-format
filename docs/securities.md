@@ -95,7 +95,7 @@ see [accounts](accounts.md#financial-institution-id-bid)).
 | `+0x22` |    24 | First entry; entry `i` starts at `+0x22 + 24*i` |
 
 Within entry `i`, the `u32` at `+0x26 + 24*i` is a string-pool reference to the
-security ID, and the `u32` at `+0x2a + 24*i` is the BID. Other entry bytes are
+security ID, and the `u32` at `+0x2A + 24*i` is the BID. Other entry bytes are
 unknown. The base size is 278 bytes, which holds 10 entries, and the record grows
 by 24 bytes per additional entry.
 
@@ -124,39 +124,39 @@ little-endian.
 
 ### Prefix
 
-| Offset | Size | Meaning                                          |
-| -----: | ---: | ------------------------------------------------ |
-| `0x00` |    4 | Always `4`; reject other values. Meaning unknown |
-| `0x04` |    4 | Offset of the first series record; 0 = none      |
-| `0x08` |   28 | Unknown                                          |
+|  Offset | Size | Meaning                                          |
+| ------: | ---: | ------------------------------------------------ |
+| `+0x00` |    4 | Always `4`; reject other values. Meaning unknown |
+| `+0x04` |    4 | Offset of the first series record; 0 = none      |
+| `+0x08` |   28 | Unknown                                          |
 
 ### Series record (51 bytes)
 
-| Offset | Size | Meaning                                             |
-| -----: | ---: | --------------------------------------------------- |
-| `0x00` |    4 | Offset of the next series record; 0 ends the list   |
-| `0x04` |    4 | Kind: `1` ticker series, `2` security-handle series |
-| `0x08` |   39 | Kind 1: ticker, Windows-1252, NUL-padded            |
-| `0x2d` |    2 | Kind 2: security reference (`0x0f2` `+0x00`)        |
-| `0x2f` |    4 | Offset of the series' first quote row; 0 = none     |
+|  Offset | Size | Meaning                                             |
+| ------: | ---: | --------------------------------------------------- |
+| `+0x00` |    4 | Offset of the next series record; 0 ends the list   |
+| `+0x04` |    4 | Kind: `1` ticker series, `2` security-handle series |
+| `+0x08` |   39 | Kind 1: ticker, Windows-1252, NUL-padded            |
+| `+0x2D` |    2 | Kind 2: security reference (`0x0f2` `+0x00`)        |
+| `+0x2F` |    4 | Offset of the series' first quote row; 0 = none     |
 
 ### Quote row (54 bytes)
 
 Rows form a chain per series. Rows need not be contiguous or in stream order.
 
-| Offset | Size | Meaning                                                                                                 |
-| -----: | ---: | ------------------------------------------------------------------------------------------------------- |
-| `0x00` |    4 | Offset of the next row; 0 ends the chain                                                                |
-| `0x04` |    3 | Date: day, month, year − 1900                                                                           |
-| `0x08` |    4 | Unknown; observed 0, 10, 40, 50, 60 (10 on prices from transactions, 60 on downloaded quotes)           |
-| `0x0c` |    4 | Row kind: `0` quote, `1` split, `999` end of list                                                       |
-| `0x10` |    2 | Presence mask: `1` close, `2` high, `4` low, `8` volume                                                 |
-| `0x12` |    8 | Close, encoded                                                                                          |
-| `0x1a` |    8 | High, encoded; 0 = empty                                                                                |
-| `0x22` |    8 | Low, encoded; 0 = empty                                                                                 |
-| `0x2a` |    4 | Volume, signed                                                                                          |
-| `0x2e` |    4 | Volume multiplier, signed, usually 1                                                                    |
-| `0x32` |    4 | Source code: 2 on prices from transactions (4 when dated after the day entered), 1 on downloaded quotes |
+|  Offset | Size | Meaning                                                                                                 |
+| ------: | ---: | ------------------------------------------------------------------------------------------------------- |
+| `+0x00` |    4 | Offset of the next row; 0 ends the chain                                                                |
+| `+0x04` |    3 | Date: day, month, year − 1900                                                                           |
+| `+0x08` |    4 | Unknown; observed 0, 10, 40, 50, 60 (10 on prices from transactions, 60 on downloaded quotes)           |
+| `+0x0C` |    4 | Row kind: `0` quote, `1` split, `999` end of list                                                       |
+| `+0x10` |    2 | Presence mask: `1` close, `2` high, `4` low, `8` volume                                                 |
+| `+0x12` |    8 | Close, encoded                                                                                          |
+| `+0x1A` |    8 | High, encoded; 0 = empty                                                                                |
+| `+0x22` |    8 | Low, encoded; 0 = empty                                                                                 |
+| `+0x2A` |    4 | Volume, signed                                                                                          |
+| `+0x2E` |    4 | Volume multiplier, signed, usually 1                                                                    |
+| `+0x32` |    4 | Source code: 2 on prices from transactions (4 when dated after the day entered), 1 on downloaded quotes |
 
 A field whose mask bit is clear is 0. Volume is `0x2a` × `0x2e`. A split
 row is not a quote. It holds the ratio as two share64 values, new shares at

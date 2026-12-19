@@ -51,8 +51,8 @@ Unresolved points, grouped by page. Each page links here.
 
 ## [Loans](loans.md)
 
-- Meaning of the calculation method at `+0x28` and of `+0x2a`.
-- Fields between `+0x79` and `+0x86` and after `+0x9f8`, which may hold the
+- Meaning of the calculation method at `+0x28` and of `+0x2A`.
+- Fields between `+0x79` and `+0x86` and after `+0x9F8`, which may hold the
   compounding period, payment-period type or a balloon setting.
 - Whether extra principal is folded into split line 0 and the following
   `0x0cc` payment after it changes.
@@ -110,12 +110,12 @@ Unresolved points, grouped by page. Each page links here.
 ## [Transaction notes, flags and attachments](transaction-annotations.md)
 
 - Flag colours other than Green.
-- `0x14e` entry `+0x08`, `0x14d` `+0x52a`, and the `0x14f`/`0x150` variants.
+- `0x14e` entry `+0x08`, `0x14d` `+0x52A`, and the `0x14f`/`0x150` variants.
 - Cloud-only attachments (location ≠ 0).
 
 ## [Sign-in records](sign-in.md)
 
-- Meaning of the other 64-bit IDs in `0x05c` (`+0x26a`) and `0x04d` (`+0x12d`).
+- Meaning of the other 64-bit IDs in `0x05c` (`+0x26A`) and `0x04d` (`+0x12D`).
 - Whether the `0x062` item-type list is the set of types synced to the cloud.
-- The `0x0f5` bytes from `+0x4a`.
+- The `0x0f5` bytes from `+0x4A`.
 - Behavior after signing out of the Quicken ID or changing its email.

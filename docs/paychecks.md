@@ -15,24 +15,24 @@ definition by its paycheck ID. Integers are little-endian, and amounts are signe
 
 Item size 2,561 bytes.
 
-| Offset | Width | Meaning                                                      |
-| -----: | ----: | ------------------------------------------------------------ |
-| `0x00` |     4 | Record ID                                                    |
-| `0x04` |   n/a | Name, Windows-1252, NUL-terminated                           |
-| `0x47` |     8 | Gross amount; used when the line count is 0                  |
-| `0x53` |     4 | Paycheck ID; budgets and register rows use this, not `+0x00` |
-| `0x5b` |     2 | Line count                                                   |
-| `0x61` |   n/a | Lines, `0x4d` bytes each                                     |
+|  Offset | Width | Meaning                                                      |
+| ------: | ----: | ------------------------------------------------------------ |
+| `+0x00` |     4 | Record ID                                                    |
+| `+0x04` |   n/a | Name, Windows-1252, NUL-terminated                           |
+| `+0x47` |     8 | Gross amount; used when the line count is 0                  |
+| `+0x53` |     4 | Paycheck ID; budgets and register rows use this, not `+0x00` |
+| `+0x5B` |     2 | Line count                                                   |
+| `+0x61` |   n/a | Lines, `0x4d` bytes each                                     |
 
 The two IDs can differ. Use `+0x53` to join.
 
 Line *i* starts at `0x61 + i × 0x4d`:
 
-| Offset | Width | Meaning                                  |
-| -----: | ----: | ---------------------------------------- |
-| `0x00` |     4 | Target: category or account handle       |
-| `0x0c` |     8 | Amount                                   |
-| `0x14` |     2 | Flags; line type is `(flags >> 6) & 0xf` |
+|  Offset | Width | Meaning                                  |
+| ------: | ----: | ---------------------------------------- |
+| `+0x00` |     4 | Target: category or account handle       |
+| `+0x0C` |     8 | Amount                                   |
+| `+0x14` |     2 | Flags; line type is `(flags >> 6) & 0xf` |
 
 | Line type | Meaning                                                      | Target   |
 | --------: | ------------------------------------------------------------ | -------- |

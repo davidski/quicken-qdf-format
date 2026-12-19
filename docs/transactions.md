@@ -166,7 +166,7 @@ A new register row needs, besides its `0x0f7`:
   ([accounts](accounts.md#register-dates-and-count)).
 - a `.IDX` row and list entries ([register index](container.md#register-index-idx)).
 
-`0x0f7 +0xc3` is a 16-byte version-4 GUID unique to the row. A full `.IDX`
+`0x0f7 +0xC3` is a 16-byte version-4 GUID unique to the row. A full `.IDX`
 table, with every row slot used, is valid.
 
 ### Adding a split or transfer
@@ -470,7 +470,7 @@ The rest of the record is unknown.
 Item size 961 bytes. `+0` is a register reference and `+0x81` is the
 financial institution's transaction ID (FITID), NUL-terminated.
 
-`+0x3ac` is a `u32` holding the BID of the institution the downloaded row came
+`+0x3AC` is a `u32` holding the BID of the institution the downloaded row came
 from, or 0 for none (see [accounts](accounts.md#financial-institution-id-bid)). The
 canonical downloaded transaction (`0x13c`, also 961 bytes) has the same field
 at the same offset. An account's rows can switch BID over time when the

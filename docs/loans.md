@@ -9,7 +9,7 @@ Integers are little-endian, and amounts are signed 64-bit cents. Dates are day
 0x0cb loan
   +0x00 loan ID     <-- 0x0cc +0x04 (each rate change)
   +0x04 account handle = 0x080 +0x00 = 0x0a3 +0x04
-                    <-- 0x0fc +0x4e (payment schedule, see below)
+                    <-- 0x0fc +0x4E (payment schedule, see below)
 0x0a3 +0x00         <-- 0x14b budget item, kind 0x11 (see budgets)
 ```
 
@@ -27,23 +27,23 @@ handle (see [budgets](budgets.md#target-kind)).
 
 Item size 2,560 bytes.
 
-|  Offset | Width | Meaning                                                                              |
-| ------: | ----: | ------------------------------------------------------------------------------------ |
-|  `0x00` |     4 | Loan ID; `0x0cc` rows join on it                                                     |
-|  `0x04` |     2 | Loan account handle                                                                  |
-|  `0x12` |     8 | Original balance                                                                     |
-|  `0x1a` |     4 | Original length in hundredths of a year; `1500` is 15 years (unverified)             |
-|  `0x22` |     2 | Payments per year                                                                    |
-|  `0x24` |     4 | Opening date                                                                         |
-|  `0x28` |     2 | Calculation method; values 0 and 2 seen, meaning unknown (unverified)                |
-|  `0x2a` |     2 | Category handle, or 0; can equal split line 1's category; meaning unknown            |
-|  `0x32` |     2 | Payment object: 0 = scheduled transaction (`0x0fc`), 1 = memorized (`0x106`)         |
-|  `0x34` |     4 | Payment date at the last loan save; probably the next payment date then (unverified) |
-|  `0x38` |    65 | Payee (lender), Windows-1252, NUL-terminated                                         |
-|  `0x87` |     2 | Handle of the account the payment comes from                                         |
-|  `0xa1` |     2 | Split line count                                                                     |
-|  `0xa3` |   n/a | Split lines, `0x4d` bytes each                                                       |
-| `0x9f6` |     2 | Number of `0x0cc` rows for this loan                                                 |
+|   Offset | Width | Meaning                                                                              |
+| -------: | ----: | ------------------------------------------------------------------------------------ |
+|  `+0x00` |     4 | Loan ID; `0x0cc` rows join on it                                                     |
+|  `+0x04` |     2 | Loan account handle                                                                  |
+|  `+0x12` |     8 | Original balance                                                                     |
+|  `+0x1A` |     4 | Original length in hundredths of a year; `1500` is 15 years (unverified)             |
+|  `+0x22` |     2 | Payments per year                                                                    |
+|  `+0x24` |     4 | Opening date                                                                         |
+|  `+0x28` |     2 | Calculation method; values 0 and 2 seen, meaning unknown (unverified)                |
+|  `+0x2A` |     2 | Category handle, or 0; can equal split line 1's category; meaning unknown            |
+|  `+0x32` |     2 | Payment object: 0 = scheduled transaction (`0x0fc`), 1 = memorized (`0x106`)         |
+|  `+0x34` |     4 | Payment date at the last loan save; probably the next payment date then (unverified) |
+|  `+0x38` |    65 | Payee (lender), Windows-1252, NUL-terminated                                         |
+|  `+0x87` |     2 | Handle of the account the payment comes from                                         |
+|  `+0xA1` |     2 | Split line count                                                                     |
+|  `+0xA3` |   n/a | Split lines, `0x4d` bytes each                                                       |
+| `+0x9F6` |     2 | Number of `0x0cc` rows for this loan                                                 |
 
 Current balance, current rate, next due date and remaining term are not
 stored. Derive them:
@@ -63,11 +63,11 @@ stored. Derive them:
 Line *i* starts at `0xa3 + i × 0x4d`. The layout matches the paycheck line
 ([paychecks](paychecks.md#definition-0x0c6)):
 
-| Offset | Width | Meaning                                    |
-| -----: | ----: | ------------------------------------------ |
-| `0x00` |     4 | Target: category, or account handle        |
-| `0x08` |     4 | Memo string ID ([string pool](strings.md)) |
-| `0x0c` |     8 | Amount; negative is paid out               |
+|  Offset | Width | Meaning                                    |
+| ------: | ----: | ------------------------------------------ |
+| `+0x00` |     4 | Target: category, or account handle        |
+| `+0x08` |     4 | Memo string ID ([string pool](strings.md)) |
+| `+0x0C` |     8 | Amount; negative is paid out               |
 
 | Line | Target                                                  |
 | ---: | ------------------------------------------------------- |
@@ -85,13 +85,13 @@ payment, not the principal portion, with line 1 a separate interest figure
 
 Item size 28 bytes. One row per change.
 
-| Offset | Width | Meaning                                      |
-| -----: | ----: | -------------------------------------------- |
-| `0x00` |     4 | Row ID                                       |
-| `0x04` |     4 | Loan ID (`0x0cb +0x00`)                      |
-| `0x08` |     4 | Effective date                               |
-| `0x0c` |     8 | Interest rate in percent, `f64` (6.8 = 6.8%) |
-| `0x14` |     8 | Payment from that date                       |
+|  Offset | Width | Meaning                                      |
+| ------: | ----: | -------------------------------------------- |
+| `+0x00` |     4 | Row ID                                       |
+| `+0x04` |     4 | Loan ID (`0x0cb +0x00`)                      |
+| `+0x08` |     4 | Effective date                               |
+| `+0x0C` |     8 | Interest rate in percent, `f64` (6.8 = 6.8%) |
+| `+0x14` |     8 | Payment from that date                       |
 
 - Row IDs are not in date order. Sort a loan's rows by `+0x08`.
 - The earliest row is the initial rate. It is dated on or after the opening
@@ -104,7 +104,7 @@ Item size 28 bytes. One row per change.
 The schedule and the loan point at each other through the loan account
 handle and a flag. Neither stores the other's record ID.
 
-- `0x0fc +0x4e` (`u32`, the schedule's category field) holds the loan account
+- `0x0fc +0x4E` (`u32`, the schedule's category field) holds the loan account
   handle (`0x0cb +0x04`). Because the value is an account, it is a transfer to
   the loan account, not a category: read it as the schedule's transfer
   account.
@@ -121,11 +121,11 @@ Invented loan on account handle `0x1234`, record ID 9:
 
 ```text
 0x0cb  +0x00 = 9   +0x04 = 0x1234   +0x12 = 20000000 (200,000.00)
-       +0x1a = 3000 (30 years)   +0x22 = 12   +0x24 = 01 03 7c 00 (2024-03-01)
-       +0x32 = 0   +0x38 = "Example Lender"   +0xa1 = 3   +0x9f6 = 2
+       +0x1A = 3000 (30 years)   +0x22 = 12   +0x24 = 01 03 7c 00 (2024-03-01)
+       +0x32 = 0   +0x38 = "Example Lender"   +0xA1 = 3   +0x9F6 = 2
 0x0cc  +0x00 = 40  +0x04 = 9   +0x08 = 01 04 7c 00   rate 6.5   payment 126414
 0x0cc  +0x00 = 41  +0x04 = 9   +0x08 = 01 04 7d 00   rate 6.5   payment 136414
-0x0fc  +0x4e = 0x1234          0x105 +0x05 bit 0x0800 set
+0x0fc  +0x4E = 0x1234          0x105 +0x05 bit 0x0800 set
 ```
 
 ## Open questions

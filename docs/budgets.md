@@ -15,10 +15,10 @@ Integers are little-endian. Amounts are signed 64-bit cents.
 
 Base size 256 bytes.
 
-| Offset | Width | Meaning                            |
-| -----: | ----: | ---------------------------------- |
-| `0x00` |     4 | Budget ID                          |
-| `0x04` |    41 | Name, Windows-1252, NUL-terminated |
+|  Offset | Width | Meaning                            |
+| ------: | ----: | ---------------------------------- |
+| `+0x00` |     4 | Budget ID                          |
+| `+0x04` |    41 | Name, Windows-1252, NUL-terminated |
 
 ## Budget year (`0x14b`)
 
@@ -30,23 +30,23 @@ Variable length. The 512-byte item size is a minimum. The full record is:
 
 Year header:
 
-| Offset | Width | Meaning                                                              |
-| -----: | ----: | -------------------------------------------------------------------- |
-| `0x00` |     4 | Budget-year ID                                                       |
-| `0x04` |     4 | Parent budget ID (`0x144` `+0x00`)                                   |
-| `0x08` |     4 | Date: day `u8`, month `u8`, year − 1900 `u16`; January 1 of the year |
-| `0x0C` |     2 | Item count                                                           |
+|  Offset | Width | Meaning                                                              |
+| ------: | ----: | -------------------------------------------------------------------- |
+| `+0x00` |     4 | Budget-year ID                                                       |
+| `+0x04` |     4 | Parent budget ID (`0x144` `+0x00`)                                   |
+| `+0x08` |     4 | Date: day `u8`, month `u8`, year − 1900 `u16`; January 1 of the year |
+| `+0x0C` |     2 | Item count                                                           |
 
 Item *i* starts at `0x100 + i × 0x100`:
 
-| Offset | Width | Meaning                                                               |
-| -----: | ----: | --------------------------------------------------------------------- |
-| `0x00` |     4 | Target ID; meaning set by the target kind                             |
-| `0x04` |     4 | Flags                                                                 |
-| `0x20` |    96 | Twelve monthly budget amounts, January first                          |
-| `0x80` |    96 | Twelve secondary monthly values (manual rollover amounts, unverified) |
-| `0xE0` |     1 | Target kind (below)                                                   |
-| `0xE1` |     4 | Group ID: own ID on group rows, else the parent group                 |
+|  Offset | Width | Meaning                                                               |
+| ------: | ----: | --------------------------------------------------------------------- |
+| `+0x00` |     4 | Target ID; meaning set by the target kind                             |
+| `+0x04` |     4 | Flags                                                                 |
+| `+0x20` |    96 | Twelve monthly budget amounts, January first                          |
+| `+0x80` |    96 | Twelve secondary monthly values (manual rollover amounts, unverified) |
+| `+0xE0` |     1 | Target kind (below)                                                   |
+| `+0xE1` |     4 | Group ID: own ID on group rows, else the parent group                 |
 
 Flags:
 
@@ -143,12 +143,12 @@ Item size 84 bytes. One record per user-defined category group. Type `0x07f`
 is the [tag catalog](tags.md), not category groups. The two ID ranges
 overlap only by numbering.
 
-| Offset | Width | Meaning                                                          |
-| -----: | ----: | ---------------------------------------------------------------- |
-| `0x00` |     4 | Group ID; matches `0x14b` item `+0xE1` and `0x080 +0x32A`        |
-| `0x04` |     4 | Sort index, zero-based                                           |
-| `0x08` |    41 | Name, Windows-1252, NUL-terminated                               |
-| `0x31` |     4 | Flags; bits 0–1 give the group's income/expense mix (unverified) |
+|  Offset | Width | Meaning                                                          |
+| ------: | ----: | ---------------------------------------------------------------- |
+| `+0x00` |     4 | Group ID; matches `0x14b` item `+0xE1` and `0x080 +0x32A`        |
+| `+0x04` |     4 | Sort index, zero-based                                           |
+| `+0x08` |    41 | Name, Windows-1252, NUL-terminated                               |
+| `+0x31` |     4 | Flags; bits 0–1 give the group's income/expense mix (unverified) |
 
 IDs are not dense: deleted groups leave gaps.
 
@@ -158,7 +158,7 @@ A budget year (`0x14b`) can retain items whose targets are missing from the
 current catalog or paycheck definitions. Those items can still carry nonzero
 monthly amounts.
 
-In Quicken for Windows 27.1.69.53, several historical years had different
+In Quicken Classic for Windows 27.1.69.53, several historical years had different
 item lists after the user viewed budgets and closed the file without editing
 the budgets. The unmatched items were gone. Some of their monthly amount
 patterns had no exact match in the new lists.

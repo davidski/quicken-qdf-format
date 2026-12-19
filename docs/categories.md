@@ -18,7 +18,7 @@ Zero means no group. The layout and the group names used by budgets are in
 [budgets](budgets.md#category-group-0x146). Category groups are not type
 `0x07f` records. That type is the [tag catalog](tags.md).
 
-These layouts were observed in Quicken for Windows 27.1.69.53. Other builds
+These layouts were observed in Quicken Classic for Windows 27.1.69.53. Other builds
 may differ.
 
 ## Tax-line labels

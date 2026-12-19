@@ -30,13 +30,13 @@ saved report
 
 ### Header
 
-| Offset | Meaning                       |
-| -----: | ----------------------------- |
-| `0x00` | Report ID                     |
-| `0x04` | Next catalog handle at save   |
-| `0x10` | Component count *N*           |
-| `0x14` | Full record size              |
-| `0x3c` | Next record ID at save time   |
+|  Offset | Meaning                     |
+| ------: | --------------------------- |
+| `+0x00` | Report ID                   |
+| `+0x04` | Next catalog handle at save |
+| `+0x10` | Component count *N*         |
+| `+0x14` | Full record size            |
+| `+0x3C` | Next record ID at save time |
 
 `0x3c` is the record ID Quicken would have assigned next when the report was
 saved. Accounts with an ID at or above it were created later. Viewed as saved,
@@ -53,18 +53,18 @@ Component *i* starts at `0x78 + i × 0x15a`.
 |  `+0x00` | Report name, NUL-terminated                          |
 |  `+0x42` | Header setting / organization code                   |
 |  `+0x46` | Report type (numeric)                                |
-|  `+0x4a` | Option word                                          |
+|  `+0x4A` | Option word                                          |
 |  `+0x52` | Date-range code (below)                              |
 |  `+0x56` | Interval / heading-column code                       |
-|  `+0x5a` | Custom start month/day word                          |
-|  `+0x5c` | Custom start year word                               |
-|  `+0x5e` | Custom end month/day word                            |
+|  `+0x5A` | Custom start month/day word                          |
+|  `+0x5C` | Custom start year word                               |
+|  `+0x5E` | Custom end month/day word                            |
 |  `+0x60` | Custom end year word                                 |
 |  `+0x96` | Advanced-tab transfers code                          |
-|  `+0x9a` | Advanced-tab subcategories code                      |
-|  `+0x9e` | Cents (no rounding) checkbox (most types; see below) |
-|  `+0xae` | Budget columns (2 = per month)                       |
-|  `+0xb6` | Selected budget ID (budget reports)                  |
+|  `+0x9A` | Advanced-tab subcategories code                      |
+|  `+0x9E` | Cents (no rounding) checkbox (most types; see below) |
+|  `+0xAE` | Budget columns (2 = per month)                       |
+|  `+0xB6` | Selected budget ID (budget reports)                  |
 | `+0x112` | Filter block size                                    |
 
 Report type `9` (`0x09`) identifies Investment Transactions and report type
@@ -77,9 +77,9 @@ Date-range codes:
 |        2 | Year to date                     |
 |        3 | Last month                       |
 |       23 | Last 12 months                   |
-| `0xffff` | Custom; dates at `+0x5a`–`+0x60` |
+| `0xffff` | Custom; dates at `+0x5A`–`+0x60` |
 
-With code `0xffff`, bit `0x0004` of the option word `+0x4e` marks Custom to
+With code `0xffff`, bit `0x0004` of the option word `+0x4E` marks Custom to
 date: the range ends today and the stored end date is stale (one confirmed
 report).
 
@@ -87,7 +87,7 @@ Interval code 18 is Month on some report types and Year on others
 (unverified). Organization code 2 is Cash-flow basis on cash-flow reports, and
 code 10 is Sort by Account/Date on itemized-category reports.
 
-`+0x9e`: 1 = checked, 0 = unchecked on most report types. Transaction reports
+`+0x9E`: 1 = checked, 0 = unchecked on most report types. Transaction reports
 invert it: 0 = checked.
 
 The end of the settings block depends on the report type. A `u16` mask word is
@@ -96,15 +96,15 @@ and the words are of unknown meaning.
 
 | Report type               | Mask at | Words            |
 | ------------------------- | ------- | ---------------- |
-| 4 Transactions            | `+0xb6` | from `+0xba`     |
-| 9 Investment Transactions | `+0xa6` | 14, from `+0xa8` |
-| 11 Capital Gains          | `+0x9e` | 11, from `+0xa0` |
+| 4 Transactions            | `+0xB6` | from `+0xBA`     |
+| 9 Investment Transactions | `+0xA6` | 14, from `+0xA8` |
+| 11 Capital Gains          | `+0x9E` | 11, from `+0xA0` |
 
-So `+0x9e` is not the Cents checkbox on Capital Gains or Investment
-Transactions reports, and `+0xb6` is the selected budget ID only on budget
+So `+0x9E` is not the Cents checkbox on Capital Gains or Investment
+Transactions reports, and `+0xB6` is the selected budget ID only on budget
 reports.
 
-`+0x96` and `+0x9a` values depend on the report type. One example: on
+`+0x96` and `+0x9A` values depend on the report type. One example: on
 cash-flow table reports, transfers 1 = Exclude internal and subcategories
 5 = Hide all.
 
@@ -115,7 +115,7 @@ carry an extra trailer of unknown content.
 
 |           Offset | Meaning                            |
 | ---------------: | ---------------------------------- |
-| `+0x0c`, `+0x10` | Filter flag words (below)          |
+| `+0x0C`, `+0x10` | Filter flag words (below)          |
 |          `+0x18` | 16 group capacities                |
 |          `+0x38` | 16 group used-slot counts (below)  |
 |          `+0x98` | Group entity arrays, `u16` entries |
@@ -134,11 +134,11 @@ below it.
 
 Other groups are unknown.
 
-Bit 0 of `+0x0c` sets the account group's direction. Clear: the group lists the
+Bit 0 of `+0x0C` sets the account group's direction. Clear: the group lists the
 selected accounts. Set: it lists the unselected ones, and every other account
 is selected. Bit 1 is set on every observed populated category group, which
 then lists the unselected categories. A clear bit 1 has not been observed. The
-remaining bits of `+0x0c` and `+0x10` carry the status filter.
+remaining bits of `+0x0C` and `+0x10` carry the status filter.
 
 ## Open questions
 

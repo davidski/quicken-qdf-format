@@ -7,7 +7,7 @@ and are calculated as needed.
 
 ## Lot assignments (`0x0f9`)
 
-Type `0x0f9` is a 248-byte sidecar of the acquisition transaction in `0x0f7`.
+Type `0x0f9` is a 248-byte associated record of the acquisition transaction in `0x0f7`.
 Its key is the acquisition register reference and a sequence number. A
 `0x0f7` acquisition record has lot assignments when the `u32` at `+95` has bit
 `0x10000` set.
