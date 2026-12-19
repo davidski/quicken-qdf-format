@@ -166,6 +166,29 @@ dated the day it was created:
 It is not a payment. Software that adds the past payments itself must
 remove it, or the principal is counted twice.
 
+## A new loan
+
+Creating a loan in Quicken adds the loan account (liability family 7), with
+these loan-specific parts:
+
+- The account record's u16 at `+0xE4` is the loan type, `0x190` for a mortgage
+  and `0x191` for another loan. Its `0x0a7` record holds the string ID of the
+  rate as text (for example "5" or "6.5") at `+0x28`.
+- One `0x0cb` and one `0x0cc` dated at the next payment, with that payment.
+- A payment reminder (`0x0fc`, `0x100`, `0x105`) for the next payment. `0x105`
+  `+0x07` is the number of payments left: the term in payments less those due
+  before the setup day.
+- An Opening Balance row of minus the amount borrowed, with the amount at
+  `+0x24` only, then the [catch-up row](#catch-up-row) when payments were due
+  before setup.
+- With no suitable categories in the file, Quicken adds `Loan Payment` and
+  its subcategories `Principal`, `Interest` and `ZZZZZ` for the payment lines.
+
+The payment is the standard annuity payment for the monthly rate (rate / 12),
+rounded half up to the cent. Each month's interest is the balance times the
+monthly rate, rounded half up. That reproduces the payment, the catch-up
+principal and the next interest to the cent.
+
 ## Example
 
 Invented loan on account handle `0x1234`, record ID 9:
