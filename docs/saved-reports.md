@@ -17,14 +17,14 @@ the full size.
 - The type's [index leaves](record-index.md#index-leaves-kind-8) use 12-byte
   entries, so there are no sequence versions. No other record type is keyed to
   `0x120`. The filters are inline.
-- Reports are listed in ascending report ID (`+0x00`). IDs are sparse, and a
-  report that is deleted and saved again gets a new ID, and the old one is not
+- Reports are listed in ascending report ID (`+0x00`). IDs are sparse. A
+  report that is deleted and saved again gets a new ID, and the old ID is not
   reused.
 
 ```text
 saved report
-|-- 0x78-byte report header
-|-- N × 0x15a-byte components
+|-- report header, 120 bytes (0x78)
+|-- N × component, 346 bytes (0x15A) each
 `-- N filter blocks
 ```
 
@@ -38,15 +38,15 @@ saved report
 | `+0x14` | Full record size            |
 | `+0x3C` | Next record ID at save time |
 
-`0x3c` is the record ID Quicken would have assigned next when the report was
+`+0x3C` is the record ID Quicken would have assigned next when the report was
 saved. Accounts with an ID at or above it were created later. Viewed as saved,
-an account selection never includes them. `0x04` is the same mark for the
+an account selection never includes them. `+0x04` is the same mark for the
 account and category catalog: categories with a handle at or above it were
 created after the report was saved.
 
 ### Component
 
-Component *i* starts at `0x78 + i × 0x15a`.
+Component *i* starts at `0x78 + i × 0x15A`.
 
 |   Offset | Meaning                                              |
 | -------: | ---------------------------------------------------- |
@@ -80,8 +80,8 @@ Date-range codes:
 | `0xffff` | Custom; dates at `+0x5A`–`+0x60` |
 
 With code `0xffff`, bit `0x0004` of the option word `+0x4E` marks Custom to
-date: the range ends today and the stored end date is stale (one confirmed
-report).
+date. The range then ends today, and the stored end date is stale (one
+confirmed report).
 
 Interval code 18 is Month on some report types and Year on others
 (unverified). Organization code 2 is Cash-flow basis on cash-flow reports, and
@@ -104,9 +104,9 @@ So `+0x9E` is not the Cents checkbox on Capital Gains or Investment
 Transactions reports, and `+0xB6` is the selected budget ID only on budget
 reports.
 
-`+0x96` and `+0x9A` values depend on the report type. One example: on
-cash-flow table reports, transfers 1 = Exclude internal and subcategories
-5 = Hide all.
+`+0x96` and `+0x9A` values depend on the report type. For example, on
+cash-flow table reports, transfers (`+0x96`) 1 = Exclude internal, and
+subcategories (`+0x9A`) 5 = Hide all.
 
 ### Filter block
 
@@ -134,9 +134,13 @@ below it.
 
 Other groups are unknown.
 
-Bit 0 of `+0x0C` sets the account group's direction. Clear: the group lists the
-selected accounts. Set: it lists the unselected ones, and every other account
-is selected. Bit 1 is set on every observed populated category group, which
+Bit 0 of `+0x0C` sets the account group's direction:
+
+- Clear: the group lists the selected accounts.
+- Set: the group lists the unselected accounts, and every other account is
+  selected.
+
+Bit 1 is set on every observed populated category group, which
 then lists the unselected categories. A clear bit 1 has not been observed. The
 remaining bits of `+0x0C` and `+0x10` carry the status filter.
 

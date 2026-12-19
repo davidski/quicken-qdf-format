@@ -17,7 +17,7 @@ that field. A `0x14d` record's `+0x00` holds the attachment ID and its
 
 Integers are little-endian. Text is Windows-1252, NUL-terminated.
 
-**Date:** 4 bytes: day `u8`, month `u8`, year − 1900 `u16`.
+A date is 4 bytes: day `u8`, month `u8`, year − 1900 `u16`.
 
 Follow-up alerts set in the notes-and-flags dialog are stored outside the
 `.QDF` file.
@@ -25,24 +25,24 @@ Follow-up alerts set in the notes-and-flags dialog are stored outside the
 ## Note and flag (`0x113`)
 
 One variable-length record per transaction whose note or flag was ever saved.
-Length is `0x55` + note length.
+Length is 85 (`0x55`) bytes plus the note length.
 
-| Offset  | Size    | Field                                                  |
-| ------- | ------- | ------------------------------------------------------ |
-| `+0x00` | 4       | Transaction ref                                        |
-| `+0x04` | 4       | Has note: 1 when the note is non-empty                 |
-| `+0x08` | 4       | Flagged: nonzero when flagged                          |
-| `+0x0C` | 4       | Flag colour (below); 0 when not flagged                |
-| `+0x10` | 4       | Note length in bytes, at most 2,000                    |
-| `+0x14` | 0x40    | Unknown; zero in all observed records                  |
-| `+0x54` | len + 1 | Note text, NUL-terminated                              |
+| Offset  | Size    | Field                                  |
+| ------- | ------- | -------------------------------------- |
+| `+0x00` | 4       | Transaction ref                        |
+| `+0x04` | 4       | Has note: 1 when the note is non-empty |
+| `+0x08` | 4       | Flagged: nonzero when flagged          |
+| `+0x0C` | 4       | Flag color (below); 0 when not flagged |
+| `+0x10` | 4       | Note length in bytes, at most 2,000    |
+| `+0x14` | 64      | Unknown; zero in all observed records  |
+| `+0x54` | len + 1 | Note text, NUL-terminated              |
 
-Read `+0x0C` only when `+0x08` is nonzero: unflagged records also store 0,
+Read `+0x0C` only when `+0x08` is nonzero. Unflagged records also store 0,
 which is Red.
 
-### Flag colour
+### Flag color
 
-| Value | Colour | Status     |
+| Value | Color  | Status     |
 | ----: | ------ | ---------- |
 |     0 | Red    | unverified |
 |     1 | Yellow | unverified |
@@ -52,7 +52,7 @@ which is Red.
 
 ## Attachment list (`0x14e`)
 
-One record per transaction with attachments, in `0x80`-byte slots. Types
+One record per transaction with attachments, in 128-byte (`0x80`) slots. Types
 `0x14f` and `0x150` hold the same list for two other transaction kinds
 (unverified).
 
@@ -60,7 +60,7 @@ One record per transaction with attachments, in `0x80`-byte slots. Types
 | ----------- | ---- | ---------------------------- |
 | `+0x00`     | 4    | Transaction ref              |
 | `+0x04`     | 4    | Attachment count *n*         |
-| `+0x80 × i` | 0x80 | Entry *i*, for *i* = 1..*n*  |
+| `+0x80 × i` | 128  | Entry *i*, for *i* = 1..*n*  |
 
 Entry:
 
@@ -72,7 +72,7 @@ Entry:
 
 ## Attachment metadata (`0x14d`)
 
-Fixed size `0x600`.
+Fixed size 1,536 bytes (`0x600`).
 
 | Offset   | Size  | Field                                                                                          |
 | -------- | ----- | ---------------------------------------------------------------------------------------------- |
@@ -81,13 +81,13 @@ Fixed size `0x600`.
 | `+0x008` | 4     | Parent ref (the transaction ref)                                                               |
 | `+0x00C` | 4     | Attach type (below)                                                                            |
 | `+0x010` | 4     | Description string ID ([string pool](strings.md)); 0 = none                                    |
-| `+0x014` | 0x105 | Stored path, e.g. `...\Attach\Txn\0000001A\receipt03152025_1.pdf`                              |
-| `+0x119` | 0x401 | Cloud location; empty for local files                                                          |
+| `+0x014` | 261   | Stored path, e.g. `...\Attach\Txn\0000001A\receipt03152025_1.pdf`                              |
+| `+0x119` | 1,025 | Cloud location; empty for local files                                                          |
 | `+0x51A` | 4     | File extension string ID, e.g. `pdf`                                                           |
 | `+0x522` | 4     | Flags: bit 0 = encrypted (the attachment stream is encrypted); bits 1–2 = location (0 = local) |
 | `+0x526` | 4     | Attachment date                                                                                |
 | `+0x52A` | 4     | Second date; equal to `+0x526` when observed; role unverified                                  |
-| `+0x53B` | 0x64  | Original file name, e.g. `Receipt.pdf`                                                         |
+| `+0x53B` | 100   | Original file name, e.g. `Receipt.pdf`                                                         |
 
 There is no MIME type field, only the extension string.
 
@@ -107,7 +107,7 @@ Attach type, also the stored file-name prefix:
 
 Attachment bytes are inside the data file, one CFB stream per attachment
 under the `Attach` storage. The stored path's leading `...\` is the container
-root:
+root, so the stream path is:
 
 ```text
 Attach/Txn/<%08X ref>/<prefix><MMDDYYYY>_<n>.<ext>

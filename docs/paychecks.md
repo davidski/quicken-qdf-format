@@ -7,7 +7,7 @@ definition by its paycheck ID. Integers are little-endian, and amounts are signe
 
 ```text
 0x0c6 paycheck definition
-  +0x53 paycheck ID <-- 0x0f8 +336 (each paycheck instance)
+  +0x53 paycheck ID <-- 0x0f8 +0x150 (each paycheck instance)
                     <-- 0x14b budget item, kind 0x10 (see budgets)
 ```
 
@@ -22,11 +22,11 @@ Item size 2,561 bytes.
 | `+0x47` |     8 | Gross amount; used when the line count is 0                  |
 | `+0x53` |     4 | Paycheck ID; budgets and register rows use this, not `+0x00` |
 | `+0x5B` |     2 | Line count                                                   |
-| `+0x61` |   n/a | Lines, `0x4d` bytes each                                     |
+| `+0x61` |   n/a | Lines, 77 bytes (`0x4D`) each                                |
 
 The two IDs can differ. Use `+0x53` to join.
 
-Line *i* starts at `0x61 + i × 0x4d`:
+Line *i* starts at `0x61 + i × 0x4D`:
 
 |  Offset | Width | Meaning                                  |
 | ------: | ----: | ---------------------------------------- |
@@ -56,19 +56,23 @@ unverified.
 | `0x0f8` | `+0x150` |     4 | Scheduled-transaction ID; on paycheck rows, the paycheck ID; 0 = none |
 
 A register row is a paycheck deposit when bit 15 of its `0x0f7` flags
-(`+0x5F`) is set. On those rows, `+0x150` is the paycheck ID (`0x0c6` `+0x53`).
-On other rows `+0x150` holds a scheduled-transaction ID from a different
-namespace, so read it as a paycheck link only when bit 15 is set. A flagged
-row whose `+0x150` names no `0x0c6` record belongs to a paycheck whose
-definition was deleted. A flagged row can also have `+0x150` = 0. A value that
-happens to equal a `0x0c6` record ID (`+0x00`) is not a paycheck link.
+(`+0x5F`) is set. How to read `+0x150` depends on that bit:
+
+- On a row with bit 15 set, `+0x150` is the paycheck ID (`0x0c6` `+0x53`).
+- On other rows, `+0x150` holds a scheduled-transaction ID from a different
+  namespace. Read it as a paycheck link only when bit 15 is set.
+- A row with bit 15 set whose `+0x150` names no `0x0c6` record belongs to a
+  paycheck whose definition was deleted.
+- A row with bit 15 set can also have `+0x150` = 0.
+- A `+0x150` value that happens to equal a `0x0c6` record ID (`+0x00`) is not
+  a paycheck link.
 
 ### Budget actual
 
-A budget's paycheck line (`0x14b` kind `0x10`) has, as its actual for a
-period, the net register amount of the linked deposits in that period, less
-their split lines whose category or transfer account is itself budgeted in
-that budget year. Those split lines count toward their own budget lines. The
+The actual for a budget's paycheck line (`0x14b` kind `0x10`) in a period is
+the net register amount of the linked deposits in that period, less their
+split lines whose category or transfer account is itself budgeted in that
+budget year. Those split lines count toward their own budget lines. The
 definition's lines and gross are not used.
 
 Example (invented): a linked deposit of 2,000.00 has a 150.00 split line to a
@@ -112,8 +116,8 @@ Stored:
 
 Not stored, or not linked:
 
-- `0x0f8` `+0x150` is not set on every instance. An instance can lack the link.
-  Bit 15 of `0x0f7` `+0x5F` still marks it as a paycheck deposit.
+- `0x0f8` `+0x150` is not set on every instance, so an instance can lack the
+  link. Bit 15 of `0x0f7` `+0x5F` still marks it as a paycheck deposit.
 - The paycheck ID does not appear in `0x0b3` or in the `0x080` catalog.
 - A scheduled paycheck deposit is an ordinary scheduled transaction (method
   `Paycheck Deposit`). No field linking it to `0x0c6` is known.

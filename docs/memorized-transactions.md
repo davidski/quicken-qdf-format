@@ -12,8 +12,8 @@ them are keyed by the memorized transaction's reference, the `0x106` key.
 ```
 
 `0x107`, `0x10f` and `0x10a` do not use the next-key table: their entries
-stay 0. The `0x106` key space is independent of register references, so
-a memorized row and a register row with the same number are unrelated.
+stay 0. The `0x106` key space is independent of register references, so a
+memorized row and a register row with the same number are unrelated.
 
 ## Memorized row (`0x106`)
 
@@ -36,27 +36,34 @@ these differences:
 | `+0x89` |     8 | Shares (investment rows only)                                                                    |
 | `+0x91` |     2 | Investment action (investment rows only; 0 otherwise)                                            |
 
-Fields that register rows use but memorized rows leave at 0: the sort key at
-`+0x0A`, the other transfer leg at `+0x56`, the status word at `+0x5A`, the
-amount copies at `+0x93` and `+0xA3`, the commission at `+0xAB`, and the row
-GUID at `+0xC3`. A transfer is memorized as one row from the side it was
-entered on.
+Memorized rows leave these register-row fields at 0:
+
+- The sort key at `+0x0A`.
+- The other transfer leg at `+0x56`.
+- The status word at `+0x5A`.
+- The amount copies at `+0x93` and `+0xA3`.
+- The commission at `+0xAB`.
+- The row GUID at `+0xC3`.
+
+A transfer is memorized as one row from the side it was entered on.
 
 When a transaction is memorized again, the new row is written under a **new
-key** and the old row is removed: its `0x106`, `0x107`, `0x10f`, any `0x10a`
-records and its `0x096` link are freed, while its `0x156` client ID stays.
-Rows added by QIF import are not memorized. A payee can hold several memorized rows (by
-default at most 50). The oldest unlocked one is replaced when the limit is
-reached.
+key** and the old row is removed. The old row's `0x106`, `0x107`, `0x10f`, any
+`0x10a` records and its `0x096` link are freed, while its `0x156` client ID
+stays.
+
+Rows added by QIF import are not memorized. A payee can hold several memorized
+rows (by default at most 50). When the limit is reached, the oldest unlocked
+row is replaced.
 
 ## Companion body (`0x107`)
 
-The memorized counterpart of the register [companion
-body](transactions.md#companion-body-0x0f8). On banking rows it holds only the
-key, with the rest zero, including the 16-byte ID at `+0x04`. Investment rows
-use the price at `+0xB8` and the following share fields, and `+0x12C` holds
-the transfer account. Some older rows also carry a copy of the low 16 bits of
-`0x106 +0x4E` at `+0x12C` on banking rows. Why is unknown.
+The memorized counterpart of the register
+[companion body](transactions.md#companion-body-0x0f8). On banking rows it
+holds only the key, with the rest zero, including the 16-byte ID at `+0x04`.
+Investment rows use the price at `+0xB8` and the following share fields, and
+`+0x12C` holds the transfer account. Some older banking rows also carry a copy
+of the low 16 bits of `0x106 +0x4E` at `+0x12C`. The reason is unknown.
 
 ## Flags and rules (`0x10f`)
 
@@ -100,20 +107,42 @@ Same layout as the register [split lines](transactions.md#split-lines-0x0b3),
 keyed by `(memorized reference, sequence)`, with up to 10 lines per record.
 Sequence 1 and up hold lines 11 and beyond. A record exists only when the
 transaction has **two or more** lines. A one-line split sets bit 0 of
-`0x106 +0x5F` and `0x10f +0x3E` = 1, with no `0x10a`. The line ID at `+0x31`
-is 0 on rows written by current versions.
+`0x106 +0x5F` and sets `0x10f +0x3E` to 1, with no `0x10a` record. The line ID
+at `+0x31` is 0 on rows written by current versions.
 
 ## Links
 
-- Each memorized row has one `0x096` [identity link](record-index.md#identity-links-0x096-50-bytes)
-  (target type `0x106`). When a register row is memorized, its link joins the
-  memorized row's identity group. Links to removed memorized rows are not
-  cleaned up.
-- `0x156` (38 bytes) maps an object to a stable 16-byte client ID: `+0x04`
-  object class, `+0x08` object reference, `+0x0C` GUID, `+0x1C` `u16` split
-  line index, `+0x1E` split line ID. Class 5 is a memorized transaction, 7 a
-  register split line, 1 a category, 3 an account, 4 a renaming rule, 10 a
-  scheduled split line and 11 a memorized split line. Re-memorizing moves the
-  class-5 entry to the new key.
+Each memorized row has one `0x096`
+[identity link](record-index.md#identity-links-0x096-50-bytes) (target type
+`0x106`). When a register row is memorized, its link joins the memorized row's
+identity group. Links to removed memorized rows are not cleaned up.
+
+### Client ID map (`0x156`)
+
+`0x156` (38 bytes) maps an object to a stable 16-byte client ID:
+
+| Offset  | Meaning                |
+| ------- | ---------------------- |
+| `+0x04` | Object class           |
+| `+0x08` | Object reference       |
+| `+0x0C` | GUID                   |
+| `+0x1C` | `u16` split line index |
+| `+0x1E` | Split line ID          |
+
+Object classes:
+
+| Class | Object                 |
+| ----: | ---------------------- |
+|     1 | Category               |
+|     3 | Account                |
+|     4 | Renaming rule          |
+|     5 | Memorized transaction  |
+|     7 | Register split line    |
+|    10 | Scheduled split line   |
+|    11 | Memorized split line   |
+
+Re-memorizing moves the class-5 entry to the new key.
+
+## Open questions
 
 See [open questions](open-questions.md#memorized-transactions).
