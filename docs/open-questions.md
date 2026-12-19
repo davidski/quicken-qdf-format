@@ -19,6 +19,8 @@ Unresolved points, grouped by page. Each page links here.
 - Whether files with freed leaf pages need the chain walk rather than a scan
   of all kind-8 pages.
 - How a non-empty free-page list behaves. No file seen has one.
+- The exact rule for the next `0x096` stamp when two records are saved within
+  one second.
 
 ## [String pool](strings.md)
 
@@ -26,7 +28,15 @@ Unresolved points, grouped by page. Each page links here.
 
 ## [Transactions](transactions.md)
 
-- Other `0x0f7` flag bits and unknown bytes.
+- Other `0x0f7` flag bits and unknown bytes, including the meaning of
+  `+0x0E` (`0xFFFF`) and `+0x77` (`0x11`), which are constant on every row
+  seen.
+- The register sort key `+0x0A` that Quicken stores on an ordinary banking row
+  with a zero amount.
+- Which amount copies (`+0x93`, `+0xA3` and `0x0f8` `+0x13E`) Quicken writes on
+  a payment-side split counterpart.
+- Which line's memo a counterpart takes when several split lines to one
+  banking account share it.
 - Meaning of `0x0f8` `+0xE0` on actions other than `Added` and `ContribX`,
   including reinvested dividends dated earlier than the row.
 - Whether a split line out of an IRA, or into an account with another
