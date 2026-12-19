@@ -3,9 +3,8 @@
 This page describes record types that hold derived values or saved screen
 layout: the Tax Planner cache (`0x067`), the window layout (`0x0e9`), the
 register column layout (`0x147`), the per-account record (`0x16e`) and the
-Home dashboard tiles (`0x116`). None of them holds user data that exists
-elsewhere in the file, so a reader can ignore them. A writer that creates
-accounts needs to know which of them to add.
+named saved filters (`0x116`). A reader that only needs transactions can ignore
+them. A writer that creates accounts needs to know which of them to add.
 
 Roles are **probable** unless stated. Offsets are from the start of the record.
 
@@ -116,19 +115,24 @@ its type at `+0x04` and the account type at `+0x05`. These are the two bytes of
 the [account handle](#account-handle-bytes). The purpose is not known. A writer
 that creates an account adds one of these records.
 
-## Dashboard tiles (`0x116`)
+## Named filters (`0x116`)
 
-The Home dashboard keeps one record per tile. The record names are NUL-padded
-text at `+0x64`: `Dashboard_Tile1` to `Dashboard_Tile9` in a new file.
+A named saved filter store. Each record holds a version 5
+[filter block](saved-reports.md#filter-block), the same block that a saved
+report keeps inline, and a NUL-padded name at `+0x64`. The name says what owns
+the filter. Account selections are stored as in the filter block: the used-slot
+count at `+0x44` and the list of [account handles](#account-handle-bytes) at
+`+0x98`.
 
-| Offset  | Width | Field                                                                   |
-| ------- | ----: | ----------------------------------------------------------------------- |
-| `+0x44` |     4 | Number of accounts in the tile's selection                              |
-| `+0x64` |     – | Tile name, NUL-padded text                                              |
-| `+0x98` |   2 × | The selected accounts, one [account handle](#account-handle-bytes) each |
+Owners seen:
 
-The count and the list change as accounts are created. Records named `QWSNAP_B` and `QWSNAP_C` share the type. They are
-investment account summary snapshots, probably, and are not decoded.
+- **Home tiles:** the nine records named `Dashboard_Tile1` to `Dashboard_Tile9`
+  in a new file hold each tile's account selection. The count and the list
+  change as accounts are created.
+- **Summary snapshot panels:** a panel keeps its account or category filter in
+  a record named `<prefix>_<snapshot key in hex>`, for example `QWSNAP_B`. The
+  panels belong to investment account summaries. Their other fields are not
+  decoded.
 
 ## Open questions
 

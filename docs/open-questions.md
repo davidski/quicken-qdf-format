@@ -130,8 +130,8 @@ Unresolved points, grouped by page. Each page links here.
 - The entry layout of `0x0e9` and the role of its first field.
 - Which `0x147` fields besides column ID and width hold state.
 - What `0x16e` is used for, and why internal accounts have none.
-- The `0x116` tile fields other than the account count and list, and the
-  layout of its snapshot records.
+- The `0x116` bytes outside the filter block and the name, and which
+  snapshot panels own which records.
 
 ## [Sign-in records](sign-in.md)
 

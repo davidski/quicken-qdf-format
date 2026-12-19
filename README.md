@@ -75,7 +75,7 @@ walkthrough, see
 | [Budgets](docs/budgets.md)                                 | Budget header, years and groups (`0x144`, `0x14b`, `0x146`)    |
 | [Loans](docs/loans.md)                                     | Loan details and rate changes (`0x0cb`, `0x0cc`)               |
 | [Paychecks](docs/paychecks.md)                             | Paycheck definitions (`0x0c6`) and register links              |
-| [Cache and view state](docs/state-records.md)              | Tax Planner cache, window and column layout (`0x067`, `0x0e9`) |
+| [Cache and view state](docs/state-records.md)              | Tax Planner cache, window and column layout, filters (`0x116`) |
 | [Saved reports](docs/saved-reports.md)                     | Report definitions (`0x120`)                                   |
 | [Sign-in records](docs/sign-in.md)                         | Quicken ID storage and saved institution logins (`0x0f5`)      |
 
