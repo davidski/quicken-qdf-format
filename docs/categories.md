@@ -38,7 +38,11 @@ program installation directory (not the data directory).
   three-character code, then the label.
 - The first entry for a reference is the one to use. Other lines, such as
   `End`, are not entries.
-- The meaning of the three-character code is unknown.
+- The first letter of the code is the entry's level: `S` section, `P` part, `L`
+  line. A label such as `Section:Part:Line` is built from the entries above
+  it. The second letter is a flag (`Y` or not). The third is one of `N`, `A`,
+  `C` or `P`. The meaning of the second and third letters is unknown. A line
+  whose reference is 0 or 1 has no code.
 
 Example (invented lines):
 
