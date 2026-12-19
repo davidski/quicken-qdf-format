@@ -286,7 +286,11 @@ One record on a kind-6 page, not in any leaf chain.
 One record on a kind-6 page, not in any leaf chain. It is found through kind-5
 directory entry 1. Its body holds the
 [investment-type table](securities.md#investment-type-table) at `+0x36`.
-Other header fields are unknown.
+From `+0x18` the header holds one u16 per account handle group: the next
+free handle ordinal of group g (the handle's high byte) at `+0x18 + 2g`. For
+example, a file with banking handles 1 and 2 and one card `0x300` has 3 at
+`+0x18` and 1 at `+0x1E`. Quicken's Validate reports a stale slot as "fixed
+some database header records". Other header fields are unknown.
 
 ### Type-0 header blob
 
