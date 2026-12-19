@@ -72,7 +72,7 @@ Item size 280 bytes.
 |            `+0x0B` |     1 | [Entry mode](#entry-mode)                                                                                                                       |
 |            `+0x0E` |     2 | [Schedule group](#schedule-groups) number, 1 to 14, 0 = none                                                                                    |
 |            `+0x10` |     1 | [Transaction type](#transaction-type)                                                                                                           |
-|            `+0x12` |     4 | Repeating-payment model ID, transaction type 5 only, 0 in files seen                                                                            |
+|            `+0x12` |     4 | Repeating-payment model ID, transaction type 5 only. 0 in files seen                                                                            |
 |            `+0x20` |     2 | List state: 0 normal, 3 proposed and not accepted, 4 rejected. Values 1 and 2 are not known                                                     |
 |            `+0x22` |     2 | [Amount type](#amount-type)                                                                                                                     |
 |            `+0x24` |     2 | Number of payments used for the estimate (a setting)                                                                                            |
@@ -83,7 +83,7 @@ Item size 280 bytes.
 |            `+0x6A` |     4 | [Frequency](#frequency) code                                                                                                                    |
 |            `+0x72` |     4 | End date: day `u8`, month `u8`, year `u16`, see [dates](#dates)                                                                                 |
 |            `+0x84` |     2 | Interval *n* for the "every *n*" frequencies, signed                                                                                            |
-|            `+0xB8` |     4 | Web payment URL, a string ID, 0 in files seen                                                                                                   |
+|            `+0xB8` |     4 | Web payment URL, a string ID. 0 in files seen                                                                                                   |
 |            `+0xBC` |     2 | Number of split lines at the last save, older rows hold 0 (unverified)                                                                          |
 |            `+0xBE` |     1 | Delivery method, 0 on most schedules                                                                                                            |
 |            `+0xBF` |     4 | Online-bill ID                                                                                                                                  |
