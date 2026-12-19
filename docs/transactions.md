@@ -32,6 +32,7 @@ Item size 211 bytes.
 | `+0x07` |     1 | Month                                                                                                                                                  |
 | `+0x08` |     2 | Year − 1900                                                                                                                                            |
 | `+0x0A` |     4 | Register sort key; see [check numbers](#check-numbers) and [register order](#register-order)                                                           |
+| `+0x10` |    20 | Cloud sync ID; all zero on most rows. It is a different identifier from the client GUID in `0x156`                                                     |
 | `+0x24` |     8 | Amount, signed cents; on investment rows the carried cost basis; see [investment amounts](#investment-amounts)                                         |
 | `+0x2C` |    13 | Check number, text or number; see [check numbers](#check-numbers)                                                                                      |
 | `+0x4E` |     4 | Category handle, or account handle for a transfer                                                                                                      |
@@ -60,9 +61,12 @@ transfer. Otherwise it is a category. Resolve both through
 
 | Bits | Meaning                                                                |
 | ---: | ---------------------------------------------------------------------- |
+|    0 | Has split lines: a `0x0b3` record exists for the row                   |
 |  2–3 | Cleared status: `0` uncleared, `1` cleared, `2` reconciled             |
 |   15 | Paycheck deposit ([paychecks](paychecks.md#register-link-0x0f8-0x150)) |
 |   16 | Has lot assignments in `0x0f9` ([investment lots](investment-lots.md)) |
+|   17 | Voided; the amount of a voided register row is 0                       |
+|   19 | Backfill shares row; its pair is in the companion body at `+0x128`     |
 |   20 | Backfill cash row; its pair is in the companion body at `+0x128`       |
 |   25 | Shares transferred out; see [share transfers](#share-transfers)        |
 
