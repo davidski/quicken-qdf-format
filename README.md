@@ -7,18 +7,16 @@ versions may differ.
 ## Who this is for
 
 People writing their own reader for Quicken data, checking what an export
-contains, or preserving long-lived financial records in an open format. It
-describes layouts only. It does not cover how to read the file's contents.
-For a working implementation that writes the data to SQLite, see
-[quicken-exporter](https://github.com/davidski/quicken-exporter).
+contains, or preserving long-lived financial records in an open format.
 
+This reference describes record layouts. It assumes you already have the
+record bytes of the `.QDF` stream pages and attachment streams, and it does
+not cover how to obtain them. For a working implementation that writes the
+data to SQLite, see
+[quicken-exporter](https://github.com/davidski/quicken-exporter).
 [Coverage](docs/coverage.md) summarizes what is known and what is not.
 
-The `.QDF` stream pages and attachment streams are encrypted by Quicken. This
-reference assumes you already have the record bytes. The layouts describe
-those bytes.
-
-Conventions:
+## Conventions
 
 - Integers are little-endian, and record types are written `0x0f7`.
 - Offsets are always hexadecimal, such as `+0x5F`. Sizes, counts and strides
@@ -44,8 +42,9 @@ flowchart LR
 
 ## Pages
 
-Start with [directory](docs/directory.md): every stream and record type, with
-links to the page that covers it. For a byte-by-byte walkthrough, see
+Start with the [directory](docs/directory.md), which lists every stream and
+record type and links to the page that covers it. For a byte-by-byte
+walkthrough, see
 [worked example: index entry to register row](docs/record-index.md#worked-example-index-entry-to-register-row).
 
 ### Structure
