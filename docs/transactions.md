@@ -430,8 +430,10 @@ The rest of the line is unknown. The lines sum to the register amount. The
 same 77-byte line shape appears in [paychecks](paychecks.md) and
 [loans](loans.md).
 
-A transaction can have more than 10 lines. Sequence numbers 1 and higher
-probably continue the list, as they do for `0x0f9` (unverified).
+A transaction can have more than 10 lines. A record with sequence 1 continues
+the list: sequence 0 then holds exactly 10 lines, and sequence 1 holds the next
+lines in the same layout. No file seen needs sequence 2. A split of 11 to 18
+lines was seen. Each record is `8 + 77 × count` bytes long.
 
 Invented example, a 120.00 payment split two ways:
 

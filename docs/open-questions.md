@@ -10,19 +10,17 @@ Unresolved points, grouped by page. Each page links here.
 
 ## [Record index](record-index.md)
 
-- Meaning of `seq` ≥ 1 records.
+- Contents of `0x0cd` records with `seq` ≥ 1, and what the `0x0cd` type is.
 - Whether files with freed leaf pages need the chain walk rather than a scan
   of all kind-8 pages.
-- Kind 1 and kind 3 pages.
+- A file with a non-empty free-page list. None has been seen.
 
 ## [String pool](strings.md)
 
-- The `+0x04` field.
-- Whether `+0x08` is a reference count.
+- Which record types reference strings without being counted by a recount.
 
 ## [Transactions](transactions.md)
 
-- Layout of `0x0b3` records with sequence 1 and higher.
 - Other `0x0f7` flag bits and unknown bytes.
 - Meaning of `0x0f8` `+0xE0` on actions other than `Added`.
 - Names of investment action codes not seen in files.

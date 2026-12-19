@@ -8,7 +8,8 @@ Integers are little-endian.
 
 | Kind | Contents                                                                            |
 | ---: | ----------------------------------------------------------------------------------- |
-|    3 | Sparse `(u32, page)` pairs; probably a page-allocation map (unverified)             |
+|    1 | The free-page list: `u32` page numbers (entry width 4), empty in every file seen    |
+|    3 | The type directory (see [below](#type-directory-kind-3))                            |
 |    4 | Free space in kind-6 pages, or a table (width 8 at `+0x10`, `u16` count at `+0x14`) |
 |    5 | Blob directory: one kind-6 blob pointer per type                                    |
 |    6 | Blobs (for example colour-scheme names); the `0x010` ID allocator                   |
@@ -16,7 +17,10 @@ Integers are little-endian.
 |    8 | Index leaves                                                                        |
 |    9 | Slot pages; hold the records                                                        |
 
-Kind 1 pages are referenced from kind 3. Their role is unknown.
+The kind-1 chain is not listed in the type directory. Its length and head page
+are stored in the page-0 payload at `+0x60` and `+0x64`, and the type
+directory's own pair is at `+0x68` and `+0x6C`. Both files seen hold one empty
+kind-1 page, so the pair is `(1, 1)`.
 
 ## Slots
 
@@ -84,7 +88,13 @@ Entry forms:
   `0x10a`, `0x0e7`, `0x0f9`, `0x100`, `0x101`). `seq` 0 is the current record.
   - The `0x0f9` associated record uses `seq` ≥ 1 to continue an investment lot
     list. See [investment lots](investment-lots.md).
-  - The meaning of these sequences on the other listed types is unknown.
+  - The `0x0b3` and `0x10a` associated records use `seq` ≥ 1 to continue a
+    split list. Sequence 0 holds lines 1 to 10, and each later sequence holds
+    the next lines. The sequence also appears in the record body at `+0x04`.
+  - The `0x128` records use `seq` 1 for the splits that continue in `0x0b3`.
+    Past its 8-byte header, a `0x128` record is all zero.
+  - The meaning of sequences on `0x0cd` (the type itself is unidentified) is
+    unknown.
 
 To find a type's chain, look at kind-8 heads (flags `1`) and check the slot
 tag reached by an entry. Once the tag identifies the type, follow the next
@@ -154,7 +164,7 @@ page)` entries, 507 per page, which locates every chain in the file.
 
 |    Entry | Chain                                 |
 | -------: | ------------------------------------- |
-|        0 | Free pages (empty in every file seen) |
+|        0 | Unused, `(0, 0)` in every file seen   |
 |        1 | Kind-4 chain (blob free space)        |
 |        2 | Kind-5 blob directory                 |
 | `3 + 2t` | Kind-7 free list of record type `t`   |
@@ -162,6 +172,12 @@ page)` entries, 507 per page, which locates every chain in the file.
 
 The chain length is the number of pages in that chain. Pages added to a chain
 later can sit anywhere in the stream, so only this directory finds them.
+
+Entry 0 is not the free-page list. That list is the kind-1 chain described
+above. A page joins it only when an allocation fails part way. Deleting a
+record, a leaf, a split line or a type never frees a page, so the list is empty
+in a normal file. A new page is taken from the list first, and otherwise the
+page count in page 0 grows by one.
 
 ### Growing chains
 
