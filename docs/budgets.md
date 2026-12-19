@@ -1,6 +1,6 @@
 # Budgets
 
-A budget is one `0x144` header and one `0x14b` record per budget year.
+A budget is one `0x144` header plus one `0x14b` record for each budget year.
 Integers are little-endian. Amounts are signed 64-bit cents.
 
 | Type    | Role                                                |
@@ -64,12 +64,15 @@ category rows can both be present, so do not sum every row.
 
 ### Parent budgets
 
-A parent category's rows share its target ID and group ID: the parent row
-(`0x0020`), the "Other" row (`0x0300`), and the remainder row (`0x8000`). The
-Other and remainder rows are separate budget lines, and either can be
-budgeted. Match the
-remainder by both target ID and group ID, because a category can have rows in
-more than one group.
+A parent category's rows share its target ID and group ID:
+
+- The parent row (`0x0020`).
+- The "Other" row (`0x0300`).
+- The remainder row (`0x8000`).
+
+The Other and remainder rows are separate budget lines, and either can be
+budgeted. Match the remainder by both target ID and group ID, because a
+category can have rows in more than one group.
 
 | Parent `0x0010` | Remainder `0x0010` | Parent's budget                                                                                                      |
 | --------------- | ------------------ | -------------------------------------------------------------------------------------------------------------------- |
@@ -121,10 +124,10 @@ the name comes from:
 |            `0x11` | Loan payments  | Fixed Quicken label; no record in the file  |
 |            `0x12` | Savings goals  | Fixed Quicken label; no record in the file  |
 
-The three built-in groups take the first three IDs from 0 to 999 not used by
-a category group, with 0 always treated as used: loan payments first, then
-paychecks, then savings goals. Their IDs therefore move when category groups
-are added or deleted, and can differ between budget years.
+The three built-in groups take the first three IDs from 0 to 999 that no
+category group uses. ID 0 always counts as used. Loan payments take the first
+ID, paychecks the second, and savings goals the third. Their IDs therefore move
+when category groups are added or deleted, and can differ between budget years.
 
 A kind-0 group ID with no `0x146` record is a deleted category group. Its
 name is not stored anywhere in the file.

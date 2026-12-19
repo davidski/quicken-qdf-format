@@ -17,9 +17,9 @@ The Quicken ID is the sign-in email. A numeric Quicken Cloud user ID
 | Type `0x04d`, kind-6 slot, 4,056 bytes | `+0x020` email; `+0x125` `qcsUserId`; 48-bit millisecond timestamps from `+0x13C`            | NUL-padded ASCII; u64 little-endian               |
 | Type `0x062`, kind-6 slot, 126 bytes   | u32 length at `+0x09`, email at `+0x0D`; u32 count at `+0x2C`, then a list of u16 item types | Length-prefixed ASCII                             |
 
-Each kind-6 type has one record per file (unverified). They are not in a
-leaf chain (see [record index](record-index.md)). Older files have the
-`KMS` streams and the first half of `0x05c` only (unverified).
+Each kind-6 type has one record per file (unverified). These records are not
+in a leaf chain (see [record index](record-index.md)). Older files have only
+the `KMS` streams and the first half of `0x05c` (unverified).
 
 ## Online-login rows (`0x0f5`)
 
@@ -31,9 +31,10 @@ One 209-byte row per saved institution login.
 | `+0x04` |     4 | [Financial institution ID (BID)](accounts.md#financial-institution-id-bid) |
 | `+0x08` |    33 | Login name, NUL-padded                                                     |
 | `+0x29` |    33 | Realm name, NUL-padded (unverified width)                                  |
-| `+0x4A` |       | Opaque; not documented                                                     |
+| `+0x4A` |   n/a | Opaque; not documented                                                     |
 
-`.QEL` holds the same pairs as text, `040F` + BID + login.
+`.QEL` holds the same BID and login pairs as text, in the form `040F` + BID +
+login.
 
 ## Telling them apart
 

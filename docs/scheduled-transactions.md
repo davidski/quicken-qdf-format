@@ -76,7 +76,8 @@ end date".
 
 ### Frequency
 
-`u32` code at `+0x6A`, and *n* is the `i16` at `+0x84`.
+The frequency is a `u32` code at `+0x6A`. The interval *n* is the `i16` at
+`+0x84`.
 
 | Code | Frequency                          | Code       | Frequency                        |
 | ---: | ---------------------------------- | ---------- | -------------------------------- |
@@ -90,8 +91,8 @@ end date".
 
 ### Transaction type
 
-`u8` at `+0x10`. Quicken shows it as the schedule's method, in the text below
-(US English).
+`u8` at `+0x10`. Quicken shows it as the schedule's method, using the US
+English names below.
 
 | Value | Method            | Value | Method           |
 | ----: | ----------------- | ----: | ---------------- |
@@ -106,13 +107,12 @@ end date".
 
 Values above 15 read as 0. Only 0, 1 and 13 have been seen in files. The other
 names are unverified. A `Paycheck Deposit` schedule is not linked to a
-paycheck definition (see
-[paychecks](paychecks.md#what-is-and-isnt-stored)).
+paycheck definition (see [paychecks](paychecks.md#what-is-and-isnt-stored)).
 
 ### Amount type
 
-`u16` at `+0x22`. The stored amount (`0x0fc` `+0x24`) and the amount Quicken
-shows differ by amount type:
+`u16` at `+0x22`. The amount Quicken shows can differ from the stored amount
+(`0x0fc` `+0x24`), depending on the amount type:
 
 | Value | Meaning                        | Shown amount                                     |
 | ----: | ------------------------------ | ------------------------------------------------ |
@@ -125,9 +125,10 @@ shows differ by amount type:
 
 Values above 5 read as 0. Transaction type 5 always reads as amount type 0.
 
-**Estimated:** *n* is the smaller of the count at `+0x24` and the capacity at
-`+0x26`. The amount is the sum of the first *n* `i64` values at `+0x28`,
-divided by *n* and truncated toward zero, or 0 when *n* is 0.
+**Estimated:** *n* is the smaller of the count at `0x105` `+0x24` and the
+capacity at `0x105` `+0x26`. The amount is the sum of the first *n* `i64`
+values at `0x105` `+0x28`, divided by *n* and truncated toward zero. It is 0
+when *n* is 0.
 
 **Credit-card balance:** when the [transfer account](#transfer-account) is a
 credit card (`0x080` `+0x04` = 4), the amount is the sum of that account's
@@ -139,7 +140,7 @@ sum to the shown amount.
 
 ### Entry mode
 
-`u8` at `+0x0B`. Lead time (`+0xC3`) is the days-in-advance setting and
+`u8` at `+0x0B`. The lead time (`+0xC3`) is the days-in-advance setting and
 applies to both modes.
 
 | Value | Meaning             |
@@ -153,9 +154,13 @@ Other values read as Remind.
 
 A split schedule has one `0x100` record with the same layout as the register's
 [split lines](transactions.md#split-lines-0x0b3) `0x0b3`: schedule ID, `u16`
-sequence number, `i16` line count at `+0x06`, then 77-byte lines at `+0x08`. Each
-line holds a category or transfer-account handle (`+0x00`), tag handle (`+0x04`),
-memo string ID (`+0x08`) and signed amount in cents (`+0x0C`).
+sequence number, `i16` line count at `+0x06`, then 77-byte lines at `+0x08`.
+Each line holds:
+
+- `+0x00`: category or transfer-account handle.
+- `+0x04`: tag handle.
+- `+0x08`: memo string ID.
+- `+0x0C`: signed amount in cents.
 
 A split schedule has no category of its own: its `0x0fc` `+0x4E` is ignored
 when the line count is above 0.
@@ -167,9 +172,9 @@ when the line count is above 0.
    `0x0fd` `+0x12C`, when it names an existing account. This is the same
    offset as the [companion body](transactions.md#companion-body-0x0f8)
    transfer account (`+0x12C`).
-2. Otherwise, or if that is 0: the low 16 bits of `0x0fc` `+0x4E`, when the
-   `u32` is nonzero, the low word is below `0x1000` and it names an existing
-   account.
+2. Otherwise, or if that value is 0, the transfer account is the low 16 bits
+   of `0x0fc` `+0x4E`. This applies only when the `u32` is nonzero, the low
+   word is below `0x1000` and it names an existing account.
 3. Otherwise there is none.
 
 A transfer schedule's category field therefore holds the transfer account's
@@ -186,8 +191,7 @@ register transaction entered from it (unverified).
 Bit `0x0800` of the `u16` at `0x105` `+0x05` marks a loan payment schedule.
 Its category field (`0x0fc` `+0x4E`) then holds the loan account handle,
 which makes the schedule a transfer to the loan account rather than a
-categorized payment. See
-[loans](loans.md#payment-schedule-link).
+categorized payment. See [loans](loans.md#payment-schedule-link).
 
 ## Schedule link maintenance
 
@@ -208,7 +212,7 @@ register transactions recorded as its payments. There is no fixed item size.
 |      `+0x08` |    64 | Zero                                                                                                                                 |
 | `+0x48 + 8i` |     8 | Payment `i`: `u32` register reference, then the instance's original scheduled date (day u8, month u8, year − 1900 u16; 0 if unknown) |
 
-- **Length:** `0x48 + 8 × max(n, 5)`, unused entries zero. The record is
+- **Length:** `72 + 8 × max(n, 5)` bytes, unused entries zero. The record is
   written whole.
 - **Creation:** a schedule gets a record when its first payment is recorded.
 - **Deletion:** deleting a schedule leaves its record behind, and entries for

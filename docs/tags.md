@@ -12,5 +12,6 @@ Tag entries are 135-byte records of type `0x07f`.
 Type `0x07f` holds only tags. Category groups are type `0x146`
 ([budgets](budgets.md#category-group-0x146)).
 
-The description is stored inline in the record. See [record index](record-index.md)
-for record storage and [directory](directory.md) for the type listing.
+The description is stored inline in the record. For record storage, see
+[record index](record-index.md). For the type listing, see
+[directory](directory.md).

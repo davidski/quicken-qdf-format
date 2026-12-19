@@ -46,7 +46,7 @@ Unresolved points, grouped by page. Each page links here.
 - Unknown `0x0f2` bytes, including where the bond type is stored and a second
   12-byte percentage table at `+0xF4` that also sums to 100.
 - Some `.QPH` prefix and row bytes.
-- Meaning of the `.QPH` row values 0, 10, 40, 50 and 60 at `0x08`.
+- Meaning of the `.QPH` row values 0, 10, 40, 50 and 60 at `+0x08`.
 - Layout of the split ratio in `.QPH` split rows.
 
 ## [Loans](loans.md)
@@ -70,7 +70,7 @@ Unresolved points, grouped by page. Each page links here.
 - Whether layouts and `+0x150` are stable across builds.
 - What other `+0x150` values point to.
 - Whether `0x0f8` and `0x0f7` refs always match.
-- Name field length (at most 67 bytes if it ends at `0x47`, unverified).
+- Name field length (at most 67 bytes if it ends at `+0x47`, unverified).
 
 ## [Saved reports](saved-reports.md)
 
@@ -109,7 +109,7 @@ Unresolved points, grouped by page. Each page links here.
 
 ## [Transaction notes, flags and attachments](transaction-annotations.md)
 
-- Flag colours other than Green.
+- Flag colors other than Green.
 - `0x14e` entry `+0x08`, `0x14d` `+0x52A`, and the `0x14f`/`0x150` variants.
 - Cloud-only attachments (location ≠ 0).
 

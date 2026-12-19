@@ -42,14 +42,14 @@ Item size 2,560 bytes.
 |  `+0x38` |    65 | Payee (lender), Windows-1252, NUL-terminated                                         |
 |  `+0x87` |     2 | Handle of the account the payment comes from                                         |
 |  `+0xA1` |     2 | Split line count                                                                     |
-|  `+0xA3` |   n/a | Split lines, `0x4d` bytes each                                                       |
+|  `+0xA3` |   n/a | Split lines, 77 bytes (`0x4D`) each                                                  |
 | `+0x9F6` |     2 | Number of `0x0cc` rows for this loan                                                 |
 
 Current balance, current rate, next due date and remaining term are not
 stored. Derive them:
 
 - Balance on a date: the sum of the loan account's register amounts dated on
-  or before that date. The original balance (`0x12`) is already in the
+  or before that date. The original balance (`+0x12`) is already in the
   register as the opening row or rows, so do not add it again. Payments post
   only principal to the loan register. Interest is a category line on the
   paying account. Liability accounts without a loan record are summed the
@@ -60,7 +60,7 @@ stored. Derive them:
 
 ### Payment split lines
 
-Line *i* starts at `0xa3 + i × 0x4d`. The layout matches the paycheck line
+Line *i* starts at `0xA3 + i × 0x4D`. The layout matches the paycheck line
 ([paychecks](paychecks.md#definition-0x0c6)):
 
 |  Offset | Width | Meaning                                    |
@@ -71,15 +71,15 @@ Line *i* starts at `0xa3 + i × 0x4d`. The layout matches the paycheck line
 
 | Line | Target                                                  |
 | ---: | ------------------------------------------------------- |
-|    0 | The loan account (principal)                            |
+|    0 | The loan account                                        |
 |    1 | The interest category                                   |
 |    2 | The loan account again (extra principal)                |
 |   3+ | Other amounts, such as escrow; a category or an account |
 
 Treat the lines as the payment template saved with the loan, not as the
-next payment's split. Line 0 appears to hold the full principal-and-interest
-payment, not the principal portion, with line 1 a separate interest figure
-(unverified). The live amount is on the linked schedule.
+next payment's split. In the files examined, line 0's amount is the full
+principal-and-interest payment, not the principal portion, and line 1 holds a
+separate interest figure. The live amount is on the linked schedule.
 
 ## Rate changes (`0x0cc`)
 
@@ -96,8 +96,8 @@ Item size 28 bytes. One row per change.
 - Row IDs are not in date order. Sort a loan's rows by `+0x08`.
 - The earliest row is the initial rate. It is dated on or after the opening
   date.
-- A row can repeat the previous rate: rows also record payment changes, such
-  as an extra-principal or escrow change.
+- A row can repeat the previous rate, because rows also record payment
+  changes such as an extra-principal or escrow change.
 
 ## Payment schedule link
 

@@ -7,8 +7,8 @@ All multibyte integers are little-endian.
 
 ## Joining the records
 
-Match the `u16` handle at `0x0a3 +0x04` to the `u32` handle at
-`0x080 +0x00`. Reading four bytes on both sides includes two unrelated
+Match the `u16` handle at `0x0a3` `+0x04` to the `u32` handle at
+`0x080` `+0x00`. Reading four bytes on both sides includes two unrelated
 bytes from the account record and can silently lose matches.
 
 | Record  | Size | Offset  | Type | Meaning                                 |
@@ -63,13 +63,14 @@ vehicle for an asset and identifies an internal account for investments.
 |       8 | 529 plan (unverified)                    |
 
 Single mutual fund status is an independent flag. An account can have
-subtype 2 and this flag set. Preserve both fields. To match Quicken's IRA
-test, require family 8, subtype 2 and a **clear** single mutual fund flag.
+subtype 2 and this flag set (see [account flags](#account-flags)). Preserve
+both fields. To match Quicken's IRA test, require family 8, subtype 2 and a
+**clear** single mutual fund flag.
 The 401(k) test requires family 8 and subtype 1.
 
 ### IRA designation
 
-Read `0x0a3 +0xB8` separately from the subtype. A generic IRA has no
+Read `0x0a3` `+0xB8` separately from the subtype. A generic IRA has no
 specific designation. Do not default it to traditional or infer a designation
 from the account name.
 
@@ -102,24 +103,26 @@ A set bit means true.
 
 Positions-only (simple) tracking applies to investment accounts. The account
 still stores downloaded transactions, but its holdings come from the positions
-the institution reports, not from those transactions. The bit is clear on every
-non-investment account and on accounts that use full tracking.
+the institution reports, not from those transactions. The flag is clear on
+every non-investment account and on accounts that use full tracking.
 
 ## Register dates and count
 
-`0x0a3 +0x4C` and `+0x50` hold the account's first and last register dates
-(day u8, month u8, year − 1900 u16). `+0x2A` is the number of register rows.
-`+0x22` is an i64 holding the account balance in cents, including every
-register row. Adding or removing a row must update it. For an investment
-account it is the market value: the cash (the sum of every row's
-[cash legs](transactions.md#companion-body-0x0f8)) plus each holding's shares
-times the security's latest price, adjusted for any later split. Example
-(invented): cash 500.00 and 6 shares last priced at 20.00 before a 2-for-1
-split store 56000. A new price, from a transaction or a quote, changes this
-value in every investment account holding the security, not only the one
-with the row.
-Zero there means the count is unknown and is rebuilt from the rows. See
+`0x0a3` `+0x4C` and `+0x50` hold the account's first and last register dates
+(day `u8`, month `u8`, year − 1900 `u16`). `+0x2A` is the number of register
+rows. Zero there means the count is unknown and is rebuilt from the rows. See
 [register dates](transactions.md#register-dates).
+
+`+0x22` is an `i64` holding the account balance in cents, including every
+register row. Adding or removing a row must update it.
+
+For an investment account the balance is the market value: the cash (the sum
+of every row's [cash legs](transactions.md#companion-body-0x0f8)) plus each
+holding's shares times the security's latest price, adjusted for any later
+split. For example (invented), cash 500.00 and 6 shares last priced at 20.00
+before a 2-for-1 split store 56000. A new price, from a transaction or a
+quote, changes this value in every investment account holding the security,
+not only the one with the row.
 
 ## Financial institution ID (BID)
 
@@ -170,7 +173,7 @@ record's ending balance. The other bytes are unknown.
 
 Example (invented): an account first reconciled to a statement dated
 2025-01-31 with opening balance 5,000.00 and ending balance 7,126.55 has
-`0x0a6 +0x5C` = 2025-01-31 and `+0x68` = 712655, and one `0x09c` record with
+`0x0a6` `+0x5C` = 2025-01-31 and `+0x68` = 712655, and one `0x09c` record with
 `+0x10` = 500000 and `+0x18` = 712655.
 
 ## Open questions
