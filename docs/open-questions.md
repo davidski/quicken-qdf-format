@@ -18,7 +18,7 @@ Unresolved points, grouped by page. Each page links here.
 - Contents of `0x0cd` records with `seq` ≥ 1, and what the `0x0cd` type is.
 - Whether files with freed leaf pages need the chain walk rather than a scan
   of all kind-8 pages.
-- A file with a non-empty free-page list. None has been seen.
+- How a non-empty free-page list behaves. No file seen has one.
 
 ## [String pool](strings.md)
 

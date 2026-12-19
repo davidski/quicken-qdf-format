@@ -7,21 +7,21 @@ container with 4,096-byte sectors and 64-byte mini-sectors.
 
 | CFB path    | Type    | Contents                                                                                       |
 | ----------- | ------- | ---------------------------------------------------------------------------------------------- |
-| `.QDF`      | stream  | Paged datastore; all record types in [directory](directory.md)                                 |
-| `.IDX`      | stream  | Register index and register display order; see [below](#register-index-idx)                    |
+| `.QDF`      | stream  | Paged datastore. [Directory](directory.md) lists its record types                              |
+| `.IDX`      | stream  | Register index and register display order. See [below](#register-index-idx)                    |
 | `.QEL`      | stream  | Online-services and downloaded-transaction data                                                |
-| `.QPH`      | stream  | Security price history; see [securities](securities.md#price-history-qph)                      |
+| `.QPH`      | stream  | Security price history. See [securities](securities.md#price-history-qph)                      |
 | `.QTX`      | stream  | Tax Planner data                                                                               |
-| `Attach`    | storage | Attachment files; see [transaction annotations](transaction-annotations.md#attachment-streams) |
+| `Attach`    | storage | Attachment files. See [transaction annotations](transaction-annotations.md#attachment-streams) |
 | `KMS`       | storage | AWS KMS-related key-management section                                                         |
-| `KMS/KRBDP` | stream  | AWS KMS metadata; carries the Quicken Cloud user ID, see [sign-in](sign-in.md)                 |
-| `KMS/KUN`   | stream  | Quicken ID sign-in email; see [sign-in](sign-in.md)                                            |
+| `KMS/KRBDP` | stream  | AWS KMS metadata, including the Quicken Cloud user ID. See [sign-in](sign-in.md)               |
+| `KMS/KUN`   | stream  | Quicken ID sign-in email. See [sign-in](sign-in.md)                                            |
 
 A file may omit streams. `Attach` is empty when there are no attachments.
-The `KMS` streams are described only as far as [sign-in](sign-in.md) needs.
-`.QEL` is described [below](#online-store-qel), apart from its page layout,
-and so is [`.QTX`](#tax-planner-qtx). None of the other streams is a 4,112-byte
-paged datastore: their lengths are not multiples of that page size.
+[Sign-in](sign-in.md) describes the `KMS` streams only as far as it needs
+them. [`.QEL`](#online-store-qel) is described below, apart from its page
+layout, and so is [`.QTX`](#tax-planner-qtx). None of the other streams is a
+4,112-byte paged datastore. Their lengths are not multiples of that page size.
 
 ## Paged datastore (`.QDF`)
 
@@ -33,20 +33,20 @@ The `.QDF` stream is not another CFB container. It is a sequence of 4,112-byte
 | 0      | `0x000..0x260` | `0x260..0x280` | `0x280..0x1010` |          3,472 |
 | Others | none           | `0x000..0x020` | `0x020..0x1010` |          4,080 |
 
-The ranges in this table are byte offsets relative to the start of each page.
-They exclude the end offset. Page headers start at the beginning of the payload. Record
-fields are relative to the start of the record body.
+The ranges in this table are byte offsets from the start of each page, and the
+end offset is excluded. The page header starts at the beginning of the payload.
+Record field offsets are relative to the start of the record body.
 
 ### Page header
 
 Every payload starts with:
 
-|  Offset | Width | Meaning                                         |
-| ------: | ----: | ----------------------------------------------- |
-| `+0x00` |     4 | Physical page index; equals the page's position |
-| `+0x04` |     2 | Page kind                                       |
-| `+0x06` |     2 | Flags                                           |
-| `+0x10` |   n/a | Kind-specific content                           |
+|  Offset | Width | Meaning                                           |
+| ------: | ----: | ------------------------------------------------- |
+| `+0x00` |     4 | Physical page index, equal to the page's position |
+| `+0x04` |     2 | Page kind                                         |
+| `+0x06` |     2 | Flags                                             |
+| `+0x10` |   n/a | Kind-specific content                             |
 
 Page 0's payload also holds the page size (`0x1010`) at `+0x14` and the page
 count at `+0x18`.
@@ -66,7 +66,7 @@ The stream starts with 12 `(u32 offset, u32 size)` pairs:
 | 0–4  | List headers, 32 bytes each                                                                                                         |
 | 5–9  | Entries of lists 0–4, 5 bytes each: `u8` live flag (1), `u32` 1-based row number in the row table (not a register reference)        |
 | 10   | Row header, 32 bytes: `u32` 0, 136, 136, capacity, 8, unused rows at the end of the table, the head of the freed-row chain (0), 481 |
-| 11   | Rows, 136 bytes each; unused capacity is zero-filled                                                                                |
+| 11   | Rows, 136 bytes each. Unused capacity is zero-filled                                                                                |
 
 List entries name rows by their position in the row table, counting from 1.
 Rows are kept in register-reference order, but references have gaps, so a
@@ -74,39 +74,39 @@ row's number and its reference usually differ.
 
 A list header is eight `u32`:
 
-|  Field | Meaning                                                                    |
-| -----: | -------------------------------------------------------------------------- |
-|      0 | Payload bytes per entry, 4                                                 |
-|      1 | Entry size, 5                                                              |
-|      2 | Live entry count                                                           |
-|      3 | Capacity                                                                   |
-|      4 | Maximum capacity, `0x7FFFFFFF`                                             |
-|      5 | Growth step, 8                                                             |
-|      6 | Unused slots at the end of the table                                       |
-|      7 | Head of the chain of freed slots inside the used range; 0 = none           |
+| Field | Meaning                                                           |
+| ----: | ----------------------------------------------------------------- |
+|     0 | Payload bytes per entry, 4                                        |
+|     1 | Entry size, 5                                                     |
+|     2 | Live entry count                                                  |
+|     3 | Capacity                                                          |
+|     4 | Maximum capacity, `0x7FFFFFFF`                                    |
+|     5 | Growth step, 8                                                    |
+|     6 | Unused slots at the end of the table                              |
+|     7 | Head of the chain of freed slots inside the used range (0 = none) |
 
 In a freshly built index the unused slots equal the capacity minus the row
-count, so a 7-row file at capacity 8 holds 1. The row header's sixth `u32` is
-the same count for rows, its seventh is the head of the freed-row chain, and
-its last, 481, is the number of 136-byte rows in 64 KiB. Quicken does not check
-the two counters when it loads a trusted index.
+count. For example, an index of 7 rows at capacity 8 has 1 unused slot. The
+row header's sixth `u32` is the same count for rows, its seventh is the head of
+the freed-row chain, and its last, 481, is the number of 136-byte rows in
+64 KiB. Quicken does not check the unused-slot counts when it loads a trusted
+index.
 
 With capacity *n*, the stream is `288 + 161 × n` bytes.
 The sections are packed in order: each list's header followed by its entries,
 then the row header and the rows. A table with every row slot used is valid.
 
-Capacity can be raised by re-laying the sections at the new size, with every
-list and row kept and the capacity fields updated.
+To raise the capacity, lay out the sections again at the new size, keep every
+list entry and row, and update the capacity fields.
 
 Below capacity 24, the stream is shorter than 4,096 bytes and is stored in the
 compound file's mini stream. From capacity 24, it is a regular stream. Moving
-it there means:
+it there takes three steps:
 
-- writing it to newly allocated sectors, with its directory entry pointing at
-  them,
-- freeing its mini sectors in the miniFAT,
-- reducing the root entry's mini-stream size to the end of the last mini
-  sector still in use.
+- Write it to newly allocated sectors and point its directory entry at them.
+- Free its mini sectors in the miniFAT.
+- Reduce the root entry's mini-stream size to the end of the last mini sector
+  still in use.
 
 Writers rewriting `.IDX` may leave each row's `+0x54` pointer as zero.
 
@@ -124,8 +124,8 @@ Each row has these fields:
 | `+0x08`, `+0x30`          | u16         | Account catalog handle (as `0x0f7 +0x04`)                                      |
 | `+0x0A`, `+0x32`, `+0x40` | u8, u8, u16 | Register date: day, month, year − 1900                                         |
 | `+0x0E`, `+0x36`, `+0x44` | i32         | Register sort key (`0x0f7 +0x0A`)                                              |
-| `+0x28`                   | u32         | Security reference (`0x0f7 +0x85`); 0 for non-investment rows                  |
-| `+0x3C`                   | u32         | Payee [string](strings.md) ID (`0x0f7 +0x63`); changes with the row's payee    |
+| `+0x28`                   | u32         | Security reference (`0x0f7 +0x85`), 0 for non-investment rows                  |
+| `+0x3C`                   | u32         | Payee [string](strings.md) ID (`0x0f7 +0x63`). Changes with the row's payee    |
 | `+0x50`                   | u32         | [Record pointer](record-index.md#record-pointers) to the `0x0f7` register slot |
 | `+0x54`                   | u32         | Record pointer to the companion slot, or 0                                     |
 | `+0x60`                   | u32         | Record pointer to the split-line (`0x0b3`) slot on split rows, or 0            |
@@ -143,9 +143,9 @@ Each list is ordered by these keys:
 | ---- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 0    | Register reference                                                                                                                                                                                                     |
 | 1    | Account, date, sort key, register reference: the register display order                                                                                                                                                |
-| 3    | Security reference (row `+0x28`, unsigned), then account, date, sort key, register reference. Rows with no security (0) come first, in register order                                                                  |
 | 2    | Bytes `+0x10` to `+0x23` of the register record (the cloud sync ID), compared as an unsigned byte string, ascending. Equal keys are not ordered further, so ties depend on insertion history. All-zero keys come first |
-| 4    | Payee string ID, then date; equal keys are not ordered further, so the order of ties varies                                                                                                                            |
+| 3    | Security reference (row `+0x28`, unsigned), then account, date, sort key, register reference. Rows with no security (0) come first, in register order                                                                  |
+| 4    | Payee string ID, then date. Equal keys are not ordered further, so the order of ties varies                                                                                                                            |
 
 ### Cache digest
 
@@ -174,8 +174,7 @@ carry a register date.
 `.QEL` is plaintext and is a paged store of its own, unrelated to the
 datastore. It holds online-services state, such as institution and branding
 lists, bill-payment records, online security details and data-sync tokens.
-Downloaded bank transactions are not kept here. They are stored in the
-datastore.
+Downloaded bank transactions are stored in the datastore, not here.
 
 - **Pages.** 1,024 bytes. The stream length is a multiple of 1,024, never of
   4,112.
@@ -186,7 +185,7 @@ datastore.
   documented.
 - **Version banner.** At `+0x5C`, a 100-byte NUL-terminated ASCII field. A new
   store reads `QEL 1.22  Created on YYYYMMDD HH:MM:SS` (two spaces before
-  `Created`). After Validate and Repair rebuilds the store it reads
+  `Created`). After Validate and Repair rebuilds the store, it reads
   `QEL 1.22 Rebuilt (OK) on YYYYMMDD HH:MM:SS`. `(DL)` in place of `(OK)`
   probably marks a rebuild that lost data (unverified).
 - **Records.** Each record has a 16-bit type, a 32-bit key, a description of at
@@ -198,6 +197,9 @@ datastore.
   itself, then index byte `0x31` and a key string that begins with `0x80`. It
   ends with `ff ff`. Field order after the key and the page-level layout are
   not documented.
+
+Validate and Repair checks and rebuilds the store. A file written by an older
+Quicken kept a separate index for the store. A current file has no such stream.
 
 ### Data-sync tokens (type `0x40F`)
 
@@ -213,9 +215,6 @@ The code is the sync request tag minus 7 for tags 201, 422, 480, 540, 560, 570
 and 615, and the tag itself otherwise. Institution and user scope is used for
 tags 170, 480, 540 and 560, which give codes 170, 473, 533 and 553.
 
-Validate and Repair checks and rebuilds the store. A file written by an older
-Quicken kept a separate index for it, and a current file has no such stream.
-
 ## Tax Planner (`.QTX`)
 
 `.QTX` holds Tax Planner scenarios. It is plaintext and is not a paged
@@ -227,7 +226,7 @@ datastore. It is a flat little-endian dump with no per-record headers:
 | `0x04`  | 3 × *cells* × 4      | Cell arrays for scenarios 0, 1 and 2                 |
 | next    | 6 × *rate struct*    | Tax-rate structs: year A then year B, per scenario   |
 
-The last two hex digits of the stamp step with the layout. The meaning of the
+The last two hex digits of the stamp change with the layout. The meaning of the
 leading digits is not documented.
 
 | Stamp        | Cells per scenario | Rate struct | Stream length |
@@ -236,9 +235,10 @@ leading digits is not documented.
 | `0x20242502` |                291 |   692 bytes |         7,648 |
 | `0x20242501` |                283 |   656 bytes |         7,336 |
 
-Quicken for Windows 27.1 writes `0x20252602`. It reads `0x20242502` too, but
-replaces that layout's rate structs with its defaults. Any other stamp
-probably makes it discard the stream and start from defaults (unverified).
+Quicken for Windows 27.1 writes `0x20252602`. Quicken also reads `0x20242502`
+but replaces that layout's rate structs with its defaults. Any other stamp
+probably makes Quicken discard the stream and start from defaults
+(unverified).
 
 **Cells.** One `u32` per Tax Planner cell, in a fixed table order. Cell names
 have forms such as `F1040_FilingStatus`, `SchedC_…`, `SLTax_SelfNextPay`,
@@ -248,7 +248,7 @@ the 283-cell layout are the estimated-tax payments and their paid flags (cells
 283 to 290). The three scenarios are probably Base, Alt 1 and Alt 2. The
 scaling of other cell values is not documented.
 
-**Rate struct** (656-byte layout. Later layouts add fields):
+**Rate struct.** The table shows the 656-byte layout. Later layouts add fields.
 
 | Offset   | Type               | Content                                                           |
 | -------- | ------------------ | ----------------------------------------------------------------- |
@@ -260,8 +260,8 @@ scaling of other cell values is not documented.
 
 Year A and year B hold two consecutive tax years of federal tables. The filing
 status order is probably single, married filing jointly, married filing
-separately, head of household and qualifying widow(er) (unverified). In a file
-where Tax Planner was never used, every cell is zero except the next-pay dates,
+separately, head of household and qualifying widow(er) (unverified). When
+Tax Planner has never been used, every cell is zero except the next-pay dates,
 and the structs hold the default tables.
 
 ## QPH price history
@@ -274,14 +274,14 @@ Quicken writes log files next to the data file. They are not part of the
 CFB container, and a reader of the data file does not need them. Their names
 come from the data file's base name (`Example` for `Example.QDF`):
 
-| File                    | Contents                                                                 |
-| ----------------------- | ------------------------------------------------------------------------ |
-| `<base>OFXLOG.DAT`      | Log of OFX sessions (One Step Update, Direct Connect)                    |
-| `<base>OFXOLD.DAT`      | The previous OFX log, after rotation                                     |
-| `<base>_SyncLog.dat`    | Log of Quicken cloud sync requests and responses                         |
-| `<base>_SyncLog<n>.dat` | Rotated sync logs, starting at `1`. The sync log rotates at about 50 MiB |
+| File                    | Contents                                                             |
+| ----------------------- | -------------------------------------------------------------------- |
+| `<base>OFXLOG.DAT`      | Log of OFX sessions (One Step Update, Direct Connect)                |
+| `<base>OFXOLD.DAT`      | The previous OFX log, after rotation                                 |
+| `<base>_SyncLog.dat`    | Log of Quicken cloud sync requests and responses                     |
+| `<base>_SyncLog<n>.dat` | Rotated sync logs, starting at `1`. Sync logs rotate at about 50 MiB |
 
-Both logs are encrypted by Quicken and can hold account numbers, balances
+The OFX and sync logs are encrypted by Quicken and can hold account numbers, balances
 and transactions. Quicken recreates them when they are deleted.
 
 ## Open questions
