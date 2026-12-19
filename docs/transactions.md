@@ -269,7 +269,9 @@ liability account always have one.
 - **Counterpart:** an ordinary other-side row in the target account. It has the
   split's date and payee, `+0x24` = minus the line amount, `+0x4E` = the
   split's account and `+0x56` = the split's reference.
-  - Banking targets use `+0x5A` = `0x12` and `+0x5F` = 2.
+  - Banking targets, and liability targets such as a loan payment's principal
+    ([loans](loans.md#payments-in-the-register)), use `+0x5A` = `0x12` and
+    `+0x5F` = 2.
   - Investment targets use action XIn (`0x16`) or XOut (`0x17`). For a line
     that moves cash into an IRA (account subtype 2, see
     [accounts](accounts.md#investments)), the counterpart is a `ContribX`

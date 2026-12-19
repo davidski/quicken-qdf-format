@@ -66,8 +66,8 @@ Unresolved points, grouped by page. Each page links here.
 - Fields `+0x1E` (second length, perhaps a balloon term), `+0x2E`, `+0x7D`,
   `+0x81` (reminder mode), `+0x85`, the 24 bytes from `+0x89`, `+0x9F9`,
   `+0x9FB` and `+0x9FC`.
-- The text that `+0x79` points to, and why some loans store 0 at `+0x2A`
-  although they have a split line 1.
+- The text that `+0x79` points to, and why loans store 0 at `+0x2A`
+  although they have a split line 1 (a newly created loan does too).
 - Whether extra principal is folded into split line 0 and the following
   `0x0cc` payment after it changes.
 - Online, adjustable-rate and asset-linked loans were not observed.
