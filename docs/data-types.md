@@ -26,5 +26,5 @@ Encodings shared by the record pages. A page that deviates says so.
 A handle names a record in a catalog type and is matched against that
 type's `+0x00` field. Widths differ: some records carry an account handle as
 `u16` and the catalog stores it as `u32` (see
-[accounts](accounts.md#joining-the-records)). A string ID is not a handle;
-resolve it through the string pool.
+[accounts](accounts.md#joining-the-records)). A string ID is not a handle.
+Resolve it through the string pool.

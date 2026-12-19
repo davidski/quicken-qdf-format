@@ -27,7 +27,7 @@ record ID is the string ID. Each string fits in one slot.
   transactions add uses too. Validate and Repair does not recompute it.
 
 A tag-`0x8000` slot can also appear on a kind-6 page. No leaf points at it and
-it does not follow this layout; it is not part of the pool.
+it does not follow this layout. It is not part of the pool.
 
 ## Hash
 
@@ -41,16 +41,16 @@ for each full word w:     hash ^= w
 for tail byte i (0..2):   hash[1 + i] ^= tail[i]
 ```
 
-Examples: `Bond` → `42 6f 6e 64`; `CD` → `00 43 44 00`.
+Examples: `Bond` → `42 6f 6e 64`, and `CD` → `00 43 44 00`.
 
 The pool is interned: one record per distinct text. A field that changes to a
-new text points at a new string record; the old record may remain with no
+new text points at a new string record, and the old record may remain with no
 references.
 
 ## Sentinel `0xFFFFFFFF`
 
 Record fields use `0xFFFFFFFF` as a string ID. No pool record has that ID.
-Quicken shows the text of ID 2047 (`0xFFFFFFFF & 0x7FF`) for it; whether that
+Quicken shows the text of ID 2047 (`0xFFFFFFFF & 0x7FF`) for it. Whether that
 is masking or a coincidence is unverified. Treat the ID as "no string".
 
 ## Open questions

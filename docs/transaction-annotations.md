@@ -11,7 +11,7 @@ the transaction ref: the `u32` at `+0` of its `0x0f7` register record.
                                      `-- stored path --> Attach/Txn/<%08X ref>/<name>
 ```
 
-A `0x113` or `0x14e` record's `+0x00` holds the transaction ref; match on
+A `0x113` or `0x14e` record's `+0x00` holds the transaction ref. Match on
 that field. A `0x14d` record's `+0x00` holds the attachment ID and its
 `+0x008` the transaction ref.
 
@@ -32,12 +32,12 @@ Length is `0x55` + note length.
 | `+0x00` | 4       | Transaction ref                                        |
 | `+0x04` | 4       | Has note: 1 when the note is non-empty                 |
 | `+0x08` | 4       | Flagged: nonzero when flagged                          |
-| `+0x0c` | 4       | Flag colour (below); 0 when not flagged                |
+| `+0x0C` | 4       | Flag colour (below); 0 when not flagged                |
 | `+0x10` | 4       | Note length in bytes, at most 2,000                    |
 | `+0x14` | 0x40    | Unknown; zero in all observed records                  |
 | `+0x54` | len + 1 | Note text, NUL-terminated                              |
 
-Read `+0x0c` only when `+0x08` is nonzero: unflagged records also store 0,
+Read `+0x0C` only when `+0x08` is nonzero: unflagged records also store 0,
 which is Red.
 
 ### Flag colour
@@ -79,17 +79,17 @@ Fixed size `0x600`.
 | `+0x000` | 4     | Attachment ID                                                                                  |
 | `+0x004` | 4     | Item type; 1 = transaction (`Txn` folder)                                                      |
 | `+0x008` | 4     | Parent ref (the transaction ref)                                                               |
-| `+0x00c` | 4     | Attach type (below)                                                                            |
+| `+0x00C` | 4     | Attach type (below)                                                                            |
 | `+0x010` | 4     | Description string ID ([string pool](strings.md)); 0 = none                                    |
 | `+0x014` | 0x105 | Stored path, e.g. `...\Attach\Txn\0000001A\receipt03152025_1.pdf`                              |
 | `+0x119` | 0x401 | Cloud location; empty for local files                                                          |
-| `+0x51a` | 4     | File extension string ID, e.g. `pdf`                                                           |
+| `+0x51A` | 4     | File extension string ID, e.g. `pdf`                                                           |
 | `+0x522` | 4     | Flags: bit 0 = encrypted (the attachment stream is encrypted); bits 1–2 = location (0 = local) |
 | `+0x526` | 4     | Attachment date                                                                                |
-| `+0x52a` | 4     | Second date; equal to `+0x526` when observed; role unverified                                  |
-| `+0x53b` | 0x64  | Original file name, e.g. `Receipt.pdf`                                                         |
+| `+0x52A` | 4     | Second date; equal to `+0x526` when observed; role unverified                                  |
+| `+0x53B` | 0x64  | Original file name, e.g. `Receipt.pdf`                                                         |
 
-There is no MIME type field; only the extension string.
+There is no MIME type field, only the extension string.
 
 Attach type, also the stored file-name prefix:
 

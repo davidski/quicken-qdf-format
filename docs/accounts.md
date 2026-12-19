@@ -17,11 +17,11 @@ bytes from the account record and can silently lose matches.
 | `0x080` |  850 | `+0x04` | u8   | Catalog family                          |
 | `0x0a3` |  278 | `+0x00` | u32  | Account record ID for child records     |
 | `0x0a3` |  278 | `+0x04` | u16  | Catalog handle                          |
-| `0x0a3` |  278 | `+0x2a` | u32  | Register row count                      |
+| `0x0a3` |  278 | `+0x2A` | u32  | Register row count                      |
 | `0x0a3` |  278 | `+0x36` | i64  | Credit limit in cents for credit cards  |
 | `0x0a3` |  278 | `+0x66` | u8   | Subtype within the catalog family       |
-| `0x0a3` |  278 | `+0xb8` | u16  | IRA designation for investing subtype 2 |
-| `0x0a7` |  266 | `+0x8a` | u32  | Financial institution ID (BID)          |
+| `0x0a3` |  278 | `+0xB8` | u16  | IRA designation for investing subtype 2 |
+| `0x0a7` |  266 | `+0x8A` | u32  | Financial institution ID (BID)          |
 | `0x0ae` |  191 | `+0x06` | u32  | Financial institution ID (BID)          |
 
 The catalog also contains non-account entries. A catalog row can lack a
@@ -69,7 +69,7 @@ The 401(k) test requires family 8 and subtype 1.
 
 ### IRA designation
 
-Read `0x0a3 +0xb8` separately from the subtype. A generic IRA has no
+Read `0x0a3 +0xB8` separately from the subtype. A generic IRA has no
 specific designation. Do not default it to traditional or infer a designation
 from the account name.
 
@@ -90,9 +90,9 @@ A set bit means true.
 
 | Offset  | Mask   | Meaning                    |
 | ------- | ------ | -------------------------- |
-| `+0x3e` | `0x10` | Hidden in the account list |
-| `+0x3f` | `0x04` | Reconciled at least once   |
-| `+0x3f` | `0x08` | Reconciliation in progress |
+| `+0x3E` | `0x10` | Hidden in the account list |
+| `+0x3F` | `0x04` | Reconciled at least once   |
+| `+0x3F` | `0x08` | Reconciliation in progress |
 | `+0x40` | `0x40` | Hidden in the account bar  |
 | `+0x40` | `0x80` | Separate account           |
 | `+0x42` | `0x10` | Single mutual fund         |
@@ -107,8 +107,8 @@ non-investment account and on accounts that use full tracking.
 
 ## Register dates and count
 
-`0x0a3 +0x4c` and `+0x50` hold the account's first and last register dates
-(day u8, month u8, year − 1900 u16). `+0x2a` is the number of register rows.
+`0x0a3 +0x4C` and `+0x50` hold the account's first and last register dates
+(day u8, month u8, year − 1900 u16). `+0x2A` is the number of register rows.
 `+0x22` is an i64 holding the account balance in cents, including every
 register row. Adding or removing a row must update it. For an investment
 account it is the market value: the cash (the sum of every row's
@@ -127,16 +127,16 @@ The BID is Quicken's financial-institution ID (the "Quicken BID" shown in an
 institution's contact information). Each account stores it in two associated
 record types, both keyed by the `0x0a3` account record key:
 
-- `0x0a7` holds it as a `u32` at `+0x8a`.
+- `0x0a7` holds it as a `u32` at `+0x8A`.
 - `0x0ae` repeats it as a `u32` at `+6`.
 
 Read `0x0a7` first and fall back to `0x0ae`. The two agree where both exist.
 A value of 0 means no institution. A BID can remain after an account stops
-downloading. The file stores no institution names; the BID is only a number.
+downloading. The file stores no institution names. The BID is only a number.
 
-Downloaded transactions record the BID they came from;
-see [transactions](transactions.md#fitids-0x086). Securities keep a per-BID
-security ID; see [securities](securities.md#associated-record-0x0f3).
+Downloaded transactions record the BID they came from
+(see [transactions](transactions.md#fitids-0x086)). Securities keep a per-BID
+security ID (see [securities](securities.md#associated-record-0x0f3)).
 
 ## Reconciliation
 
@@ -150,7 +150,7 @@ still in progress.
 | Offset  | Width | Meaning                                                                                     |
 | ------- | ----: | ------------------------------------------------------------------------------------------- |
 | `+0x00` |     4 | Account record key                                                                          |
-| `+0x5c` |     4 | Statement ending date; 0 = never reconciled                                                 |
+| `+0x5C` |     4 | Statement ending date; 0 = never reconciled                                                 |
 | `+0x60` |     4 | Probably the next statement date to suggest; `+0x64` repeats it                             |
 | `+0x68` |     8 | Statement ending balance, i64 cents. Zero on investment accounts                            |
 
@@ -170,7 +170,7 @@ record's ending balance. The other bytes are unknown.
 
 Example (invented): an account first reconciled to a statement dated
 2025-01-31 with opening balance 5,000.00 and ending balance 7,126.55 has
-`0x0a6 +0x5c` = 2025-01-31 and `+0x68` = 712655, and one `0x09c` record with
+`0x0a6 +0x5C` = 2025-01-31 and `+0x68` = 712655, and one `0x09c` record with
 `+0x10` = 500000 and `+0x18` = 712655.
 
 ## Open questions

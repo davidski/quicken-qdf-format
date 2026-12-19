@@ -69,14 +69,14 @@ Other bytes are unknown.
 
 ### Dates
 
-The next due date stores year − 1900; the end date stores the full year. A
+The next due date stores year − 1900, and the end date stores the full year. A
 year below 1900 is read as an offset from 1900. A date with year 5000, a month
-outside 1–12 or a day outside 1–31 means none; `12/31/5000` is the usual "no
+outside 1–12 or a day outside 1–31 means none. `12/31/5000` is the usual "no
 end date".
 
 ### Frequency
 
-`u32` code at `+0x6A`; *n* is the `i16` at `+0x84`.
+`u32` code at `+0x6A`, and *n* is the `i16` at `+0x84`.
 
 | Code | Frequency                          | Code       | Frequency                        |
 | ---: | ---------------------------------- | ---------- | -------------------------------- |
@@ -104,7 +104,7 @@ end date".
 |     6 | Customer Invoice  |    14 | Dividend Deposit |
 |     7 | Vendor Invoice    |    15 | Interest Deposit |
 
-Values above 15 read as 0. Only 0, 1 and 13 have been seen in files; the other
+Values above 15 read as 0. Only 0, 1 and 13 have been seen in files. The other
 names are unverified. A `Paycheck Deposit` schedule is not linked to a
 paycheck definition (see
 [paychecks](paychecks.md#what-is-and-isnt-stored)).
@@ -127,7 +127,7 @@ Values above 5 read as 0. Transaction type 5 always reads as amount type 0.
 
 **Estimated:** *n* is the smaller of the count at `+0x24` and the capacity at
 `+0x26`. The amount is the sum of the first *n* `i64` values at `+0x28`,
-divided by *n* and truncated toward zero; 0 when *n* is 0.
+divided by *n* and truncated toward zero, or 0 when *n* is 0.
 
 **Credit-card balance:** when the [transfer account](#transfer-account) is a
 credit card (`0x080` `+0x04` = 4), the amount is the sum of that account's
@@ -191,7 +191,7 @@ categorized payment. See
 
 ## Schedule link maintenance
 
-In Quicken for Windows 27.1.69.53, a read operation can clear bit
+In Quicken Classic for Windows 27.1.69.53, a read operation can clear bit
 `0x10` at `0x105` `+0x67` and assign a new group ID to the schedule's
 `0x096` link. The register transaction remains in the file, but the two
 links no longer share a group ID.
