@@ -11,7 +11,7 @@ the full size.
 ### Storage
 
 - Each report is stored whole in one [record slot](record-index.md#slots),
-  with no continuation link, even at about 1.9 KB.
+  with no continuation link, even at about 1.9 KB in files seen.
 - The slot body is the full `+0x14` size, trailing zeros included. The index
   entry length equals `+0x14`.
 - The type's [index leaves](record-index.md#index-leaves-kind-8) use 12-byte
@@ -44,6 +44,10 @@ an account selection never includes them. `+0x04` is the same mark for the
 account and category catalog: categories with a handle at or above it were
 created after the report was saved.
 
+`+0x1C` is the report group the report is listed under. It is 2 on most
+reports, 3 on investing reports and 7 on net worth and balance reports
+(likely).
+
 ### Component
 
 Component *i* starts at `0x78 + i × 0x15A`.
@@ -67,8 +71,9 @@ Component *i* starts at `0x78 + i × 0x15A`.
 |  `+0xB6` | Selected budget ID (budget reports)                  |
 | `+0x112` | Filter block size                                    |
 
-Report type `9` (`0x09`) identifies Investment Transactions and report type
-`11` (`0x0b`) identifies Capital Gains.
+Report type `9` (`0x09`) identifies Investment Transactions, report type
+`11` (`0x0b`) identifies Capital Gains and report type `40` identifies
+Investment Activity (unverified).
 
 Date-range codes:
 
@@ -91,8 +96,8 @@ code 10 is Sort by Account/Date on itemized-category reports.
 invert it: 0 = checked.
 
 The end of the settings block depends on the report type. A `u16` mask word is
-followed by `u32`-stride words, starting at a type-dependent offset. The mask
-and the words are of unknown meaning.
+followed by words at a `u32` stride, starting at a type-dependent offset. The
+meaning of the mask and the words is unknown.
 
 | Report type               | Mask at | Words            |
 | ------------------------- | ------- | ---------------- |
@@ -154,20 +159,18 @@ Every observed populated category group has bit 1 set. A category created after
 the report was saved is in neither kind of list, so it is selected under an
 exclusion list and not selected under an inclusion list.
 
-Status checks are stored in the masks. Bit 4 of `+0x0C` clear with group 4 holding
-`0` means only rows that are not cleared. Bit 4 set with no list means all
-statuses. Bit 7 clear with group 7 holding `0` means only rows with no
-investment action. Bits 13 and 14 clear in `+0x10` mean the Businesses group and
-the unused group 14 were never set. Reports upgraded from before Quicken 13 have
-bit 15 set in both words.
+Status checks are stored in the masks:
+
+- Bit 4 of `+0x0C` clear with group 4 holding `0` means only rows that are not
+  cleared. Bit 4 set with no list means all statuses.
+- Bit 7 clear with group 7 holding `0` means only rows with no investment
+  action.
+- Bits 13 and 14 clear in `+0x10` mean the Businesses group and the unused
+  group 14 were never set.
+- Reports upgraded from before Quicken 13 have bit 15 set in both words.
 
 A report whose filter has a category group selection has group 10 filled. That
 array makes the block longer than a block with only accounts and categories.
-
-Header `+0x1C` is the report group the report is listed under. It is 2 on most
-reports, 3 on investing reports and 7 on net worth and balance reports (likely).
-
-Report type `40` is Investment Activity (unverified).
 
 ## Open questions
 

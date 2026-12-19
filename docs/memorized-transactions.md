@@ -48,18 +48,17 @@ Memorized rows leave these register-row fields at 0:
 
 A transfer is memorized as one row from the side it was entered on.
 
-When a transaction is memorized again, the new row is written under a **new
-key** and the old row is removed. The old row's `0x106`, `0x107`, `0x10f`, any
-`0x10a` records and its `0x096` link are freed, while its `0x156` client ID
-stays.
+When a transaction is memorized again, Quicken writes the new row under a
+**new key** and removes the old row. It frees the old row's `0x106`, `0x107`
+and `0x10f` records, any `0x10a` records and its `0x096` link. The old row's
+`0x156` client ID stays.
 
 Rows added by QIF import are not memorized. A payee can hold several memorized
 rows (by default at most 50). When the limit is reached, the oldest unlocked
 row is replaced.
 
 Removing a memorized row also removes its `0x107` and `0x10f` records and all
-sequences of its `0x10a` records. No example of a removed memorized split was
-available, so this is unverified for splits.
+sequences of its `0x10a` records. This is unverified for splits.
 
 ## Companion body (`0x107`)
 
@@ -103,7 +102,7 @@ Flag word A:
 | 25–26 | `0x06000000` | Always set; meaning unknown                                                         |
 | 27    | `0x08000000` | Never auto-categorize; the same on every row of one payee                           |
 
-A row the user memorizes explicitly is locked and on the calendar. Rows
+A row the user memorizes explicitly is locked and shown on the calendar. Rows
 memorized automatically from register entry are not locked.
 
 ## Split lines (`0x10a`)
