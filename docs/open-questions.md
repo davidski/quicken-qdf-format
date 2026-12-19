@@ -113,12 +113,15 @@ Unresolved points, grouped by page. Each page links here.
 ## [Transaction notes, flags and attachments](transaction-annotations.md)
 
 - Flag colors other than Green.
-- `0x14e` entry `+0x08`, `0x14d` `+0x52A`, and the `0x14f`/`0x150` variants.
+- The `0x14f`/`0x150` variants.
 - Cloud-only attachments (location ≠ 0).
 
 ## [Sign-in records](sign-in.md)
 
-- Meaning of the other 64-bit IDs in `0x05c` (`+0x26A`) and `0x04d` (`+0x12D`).
-- Whether the `0x062` item-type list is the set of types synced to the cloud.
+- Bit 8 of the `0x05c` flags, `+0x165`, and the first 128 bytes of `0x039`.
+- The role of `0x187` `+0x04` through `+0x13`, and of its other fields after
+  `+0x20`.
+- Which `0x04d` token slots belong to which synced resource.
+- Whether the `0x062` list is exactly the accounts with cloud sync enabled.
 - The `0x0f5` bytes from `+0x4A`.
 - Behavior after signing out of the Quicken ID or changing its email.

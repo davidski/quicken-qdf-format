@@ -64,11 +64,11 @@ One record per transaction with attachments, in 128-byte (`0x80`) slots. Types
 
 Entry:
 
-| Offset  | Size | Field                                    |
-| ------- | ---- | ---------------------------------------- |
-| `+0x00` | 4    | Attachment ID (the `0x14d` record ID)    |
-| `+0x04` | 4    | Attachment date                          |
-| `+0x08` | 4    | Unknown; observed 1                      |
+| Offset  | Size | Field                                                                                           |
+| ------- | ---- | ----------------------------------------------------------------------------------------------- |
+| `+0x00` | 4    | Attachment ID (the `0x14d` record ID)                                                           |
+| `+0x04` | 4    | Date added (the `0x14d` `+0x52A` date)                                                          |
+| `+0x08` | 4    | Flags, a copy of the `0x14d` `+0x522` flags: bit 0 = encrypted, bits 1–2 = location; observed 1 |
 
 ## Attachment metadata (`0x14d`)
 
@@ -85,8 +85,8 @@ Fixed size 1,536 bytes (`0x600`).
 | `+0x119` | 1,025 | Cloud location; empty for local files                                                          |
 | `+0x51A` | 4     | File extension string ID, e.g. `pdf`                                                           |
 | `+0x522` | 4     | Flags: bit 0 = encrypted (the attachment stream is encrypted); bits 1–2 = location (0 = local) |
-| `+0x526` | 4     | Attachment date                                                                                |
-| `+0x52A` | 4     | Second date; equal to `+0x526` when observed; role unverified                                  |
+| `+0x526` | 4     | Attachment date (the date used in the stored file name)                                        |
+| `+0x52A` | 4     | Date added: the day the record was created. Copied to the `0x14e` entry at `+0x04`             |
 | `+0x53B` | 100   | Original file name, e.g. `Receipt.pdf`                                                         |
 
 There is no MIME type field, only the extension string.
