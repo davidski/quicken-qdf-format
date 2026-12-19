@@ -74,6 +74,30 @@ reference, in place of the mix (unverified). No security of the option type
 has been seen, and the securities seen with an underlying security hold it at
 `+0x109`.
 
+### Asset-class names (`0x16c`)
+
+Item size 73 bytes. The names of the asset classes are stored in records of
+type `0x16c`. `+0x04` is a `u32` asset-class code from the table above, and
+`+0x08` is the NUL-padded name. A file seen has 18 records:
+
+|  Code | Name                 |
+| ----: | -------------------- |
+|     0 | Unclassified         |
+|     1 | Domestic Bonds       |
+|     2 | Large Cap Stocks     |
+|     3 | Small Cap Stocks     |
+|     4 | Global Bonds         |
+|     5 | International Stocks |
+|     7 | Other                |
+|    10 | Cash                 |
+|    12 | Crypto               |
+|    13 | Alternative          |
+| 14–21 | Custom1 to Custom8   |
+
+The Custom names are probably the ones the user can change. Codes 6, 8, 9 and
+11 have no record in files seen with 18 records. A file does not have the type
+until asset classes are first used or edited.
+
 ## Investment-type table
 
 A security's type is stored indirectly. `0x0f2` `+0xB3` = n selects entry n

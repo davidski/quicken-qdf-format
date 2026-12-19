@@ -104,7 +104,9 @@ A paycheck instance is a split transaction. Its category is the gross-pay
 category and its amount is the net deposit. The split lines, stored in `0x0b3`
 (see [transactions](transactions.md#split-lines-0x0b3)), carry the detail:
 each line has a category or transfer account, a memo, and an amount. The lines
-sum to the register amount.
+sum to the register amount. A line that transfers to an Investing account has a
+counterpart row there, described under
+[splits with a transfer line](transactions.md#splits-with-a-transfer-line).
 
 Example (invented) with a net deposit of 3,317.50:
 

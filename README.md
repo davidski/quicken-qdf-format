@@ -61,22 +61,23 @@ walkthrough, see
 
 ### Records
 
-| Page                                                       | Covers                                                      |
-| ---------------------------------------------------------- | ----------------------------------------------------------- |
-| [Transactions](docs/transactions.md)                       | Register rows, cleared status, transfers and split lines    |
-| [Accounts](docs/accounts.md)                               | Account families, IRA types, flags and credit limits        |
-| [Categories](docs/categories.md)                           | Category descriptions, group references and tax codes       |
-| [Tags](docs/tags.md)                                       | Tag record names, descriptions and hidden status            |
-| [Securities](docs/securities.md)                           | Security names and tickers, `.QPH` price history            |
-| [Investment lots](docs/investment-lots.md)                 | Specific-ID lot assignments and security lot method         |
-| [Scheduled transactions](docs/scheduled-transactions.md)   | Schedules (`0x0fc`, `0x105`, `0x100`)                       |
-| [Memorized transactions](docs/memorized-transactions.md)   | Memorized rows (`0x106`), flags (`0x10f`), splits (`0x10a`) |
-| [Transaction annotations](docs/transaction-annotations.md) | Notes, flags and attachments (`0x113`, `0x14e`, `0x14d`)    |
-| [Budgets](docs/budgets.md)                                 | Budget header, years and groups (`0x144`, `0x14b`, `0x146`) |
-| [Loans](docs/loans.md)                                     | Loan details and rate changes (`0x0cb`, `0x0cc`)            |
-| [Paychecks](docs/paychecks.md)                             | Paycheck definitions (`0x0c6`) and register links           |
-| [Saved reports](docs/saved-reports.md)                     | Report definitions (`0x120`)                                |
-| [Sign-in records](docs/sign-in.md)                         | Quicken ID storage and saved institution logins (`0x0f5`)   |
+| Page                                                       | Covers                                                         |
+| ---------------------------------------------------------- | -------------------------------------------------------------- |
+| [Transactions](docs/transactions.md)                       | Register rows, cleared status, transfers and split lines       |
+| [Accounts](docs/accounts.md)                               | Account families, IRA types, flags and credit limits           |
+| [Categories](docs/categories.md)                           | Category descriptions, group references and tax codes          |
+| [Tags](docs/tags.md)                                       | Tag record names, descriptions and hidden status               |
+| [Securities](docs/securities.md)                           | Security names and tickers, `.QPH` price history               |
+| [Investment lots](docs/investment-lots.md)                 | Specific-ID lot assignments and security lot method            |
+| [Scheduled transactions](docs/scheduled-transactions.md)   | Schedules (`0x0fc`, `0x105`, `0x100`)                          |
+| [Memorized transactions](docs/memorized-transactions.md)   | Memorized rows (`0x106`), flags (`0x10f`), splits (`0x10a`)    |
+| [Transaction annotations](docs/transaction-annotations.md) | Notes, flags and attachments (`0x113`, `0x14e`, `0x14d`)       |
+| [Budgets](docs/budgets.md)                                 | Budget header, years and groups (`0x144`, `0x14b`, `0x146`)    |
+| [Loans](docs/loans.md)                                     | Loan details and rate changes (`0x0cb`, `0x0cc`)               |
+| [Paychecks](docs/paychecks.md)                             | Paycheck definitions (`0x0c6`) and register links              |
+| [Cache and view state](docs/state-records.md)              | Tax Planner cache, window and column layout, filters (`0x116`) |
+| [Saved reports](docs/saved-reports.md)                     | Report definitions (`0x120`)                                   |
+| [Sign-in records](docs/sign-in.md)                         | Quicken ID storage and saved institution logins (`0x0f5`)      |
 
 ## Behavior and data integrity
 

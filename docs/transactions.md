@@ -107,7 +107,9 @@ it holds:
 
 The number at `+0x30` is stored as is, with no offset. `+0x0A` is a separate
 `i32`, the register sort key. Its value is the check number plus 1000 for a
-numeric check, and otherwise 333 for deposits and 666 for payments. It can be
+numeric check, and otherwise 333 for deposits and 666 for payments. A split
+row follows its total: 333 when the total is positive and 666 when it is
+negative. It can be
 stale: a row can keep 666 after a number is entered at `+0x30`. Read the check
 number from `+0x2C`, not from `+0x0A`. On investment rows `+0x0A` has a fixed
 value (see [register order](#register-order)).
@@ -268,7 +270,11 @@ liability account always have one.
   split's date and payee, `+0x24` = minus the line amount, `+0x4E` = the
   split's account and `+0x56` = the split's reference.
   - Banking targets use `+0x5A` = `0x12` and `+0x5F` = 2.
-  - Investment targets use action XIn (`0x16`) or XOut (`0x17`).
+  - Investment targets use action XIn (`0x16`) or XOut (`0x17`). For a line
+    that moves cash into an IRA (account subtype 2, see
+    [accounts](accounts.md#investments)), the counterpart is a `ContribX`
+    (`0x2C`) that carries the [tax year](#contribution-tax-year-contribx).
+    Its `0x0f8` `+0x12C` holds the handle of the split's account.
 - **Several lines to one account:** the target account's family seems to
   decide.
   - Lines to the same liability account (loan payments) share one counterpart
@@ -534,12 +540,25 @@ On an `Added` row, `+0xE0` is the date the shares were acquired. It can be
 earlier or later than the row's own date. A lot's acquired date is `+0xE0`
 when it is nonzero and the row date otherwise. On other actions the field has
 other uses and is not an acquired date, and some rows hold values that are not
-valid dates. Read it only on `Added` rows.
+valid dates. Read it as an acquired date only on `Added` rows. On `ContribX`
+rows it is the [tax year](#contribution-tax-year-contribx).
 
 On other actions the field is zero on banking rows and on many trades. When it
 is set on a trade, it is the row date or the later date the row was written
 (a Unix time in the ID at `+0x04` of this companion body). On the source row of a share transfer it is the
 oldest acquired date among the lots moved.
+
+### Contribution tax year (ContribX)
+
+On a `ContribX` row, `+0xE0` holds the tax year of the contribution as a
+date: 31 December of that year. Read the year of the date. Example (invented):
+a contribution dated 2026-01-15 for tax year 2025 stores 2025-12-31.
+
+Some `ContribX` rows hold the row date or zero instead. No tax year is stored
+on those rows. A reader that needs a year can fall back to the row's own year,
+which is a convention and not a stored fact. A writer that adds a `ContribX`
+with a tax year stores 31 December of that year, and otherwise leaves `+0xE0`
+at 0.
 
 The rest of the record is unknown.
 
