@@ -4,9 +4,11 @@ Unresolved points, grouped by page. Each page links here.
 
 ## [Container](container.md)
 
-- Internal layouts of `.QEL` and `.QTX`.
-- `.IDX`: the order of list 2, the list-header counters, and the row bytes
-  not in the row table.
+- Internal layout of `.QTX`, and the page and record layouts of `.QEL`.
+- What the register record's bytes `+0x10` to `+0x23` hold beyond the cloud
+  sync ID, and what the `0x099` records that repeat it are.
+- How Quicken treats a list that has a dead slot inside its used range.
+  No file seen has one.
 
 ## [Record index](record-index.md)
 
@@ -28,8 +30,8 @@ Unresolved points, grouped by page. Each page links here.
 - What the target shares in `0x0f8` `+0x118` mean, and bits 7 and 24 of the
   `0x0f7` flags (both common).
 - Names of investment action codes not seen in files.
-- Why investment rows hold 0, 10000 or −1 in the `0x0f7` sort key `+0x0A`.
-- Check-number codes −2, −3 and −10, and the text shown for −11.
+- Who writes check-number codes −2 and −10, and whether −11 shows `OXfr`.
+- Whether placeholder entries (flag bit 18) relate to lot assignments.
 
 ## [Accounts](accounts.md)
 
@@ -47,11 +49,12 @@ Unresolved points, grouped by page. Each page links here.
 
 ## [Securities](securities.md)
 
-- Unknown `0x0f2` bytes, including where the bond type is stored and a second
-  12-byte percentage table at `+0xF4` that also sums to 100.
-- Some `.QPH` prefix and row bytes.
-- Meaning of the `.QPH` row values 0, 10, 40, 50 and 60 at `+0x08`.
-- Layout of the split ratio in `.QPH` split rows.
+- Unknown `0x0f2` bytes: `+0x104`, `+0x116`, `+0x12D`, `+0x146` to `+0x165` and
+  those from `+0x186`. Whether the older asset mix at `+0xF4` is ever
+  rewritten, and what it holds on an option.
+- Coupon rate, yield and back load: no file seen has a nonzero value.
+- Where the `.QPH` price types 0, 30, 40 and 50 at `+0x08` come from, and which
+  of two rows for the same date Quicken itself keeps.
 
 ## [Loans](loans.md)
 

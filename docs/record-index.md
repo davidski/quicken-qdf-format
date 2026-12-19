@@ -174,7 +174,11 @@ The chain length is the number of pages in that chain. Pages added to a chain
 later can sit anywhere in the stream, so only this directory finds them.
 
 Entry 0 is not the free-page list. That list is the kind-1 chain described
-above. A page joins it only when an allocation fails part way. Deleting a
+above. A page joins it only when an allocation fails part way.
+A reader can walk each type's chain from the type directory or scan every
+kind-8 page. Both give the same set in every file seen, because a delete leaves
+an empty leaf in its chain. If the free-page list is ever not empty, use the
+chain walk, since a freed page keeps its old kind and contents. Deleting a
 record, a leaf, a split line or a type never frees a page, so the list is empty
 in a normal file. A new page is taken from the list first, and otherwise the
 page count in page 0 grows by one.
