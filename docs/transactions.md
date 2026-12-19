@@ -355,6 +355,33 @@ row similarly equals the row's own account.
 The other side usually points back, but not always. Do not assume the link is
 symmetric.
 
+`+0x56` alone does not make a row a transfer. On a row that is not an
+investment row and whose `+0x4E` is a category, `+0x56` can hold a leftover
+reference to an unrelated row: in another account, in the same account, or a
+row that no longer exists. Such a row is not a transfer. A large file can have
+many of these rows. None of their targets points back, and none is
+a split row.
+
+To read a transfer link, take row B named by row A's `+0x56`. Reject B if it
+does not exist or is in A's own account. Otherwise A and B are linked when any
+of these holds:
+
+- `+0x4E` of A is an account handle (below `0x1000`) and B is in that account.
+  This covers every banking, card and other non-investment transfer seen.
+- B's `+0x56` is A's reference. This covers investment rows, whose `+0x4E` can
+  be 0 or a category (`SoldX` holds `_RlzdGain`).
+- B is a split row (flags bit 0). A is then a
+  [split counterpart](#splits-with-a-transfer-line), which points at the split
+  while the split's own `+0x56` is `0xFFFFFFFF`. The split's transfer line for
+  A usually holds A's reference at `+0x18`, but it can hold 0. Its account is
+  normally A's account. One row seen points at a split whose matching line
+  names another account.
+
+The transfer account is B's account. On an investment row the
+[companion](#companion-body-0x0f8) `+0x12C` names it too, but it is 0 on some
+`SoldX` rows. An `XIn` can name a transfer account at `+0x12C` and still have
+`+0x56` = 0, with no other row.
+
 ### Investment amounts
 
 On many rows `+0x24` and `+0x93` hold the same amount. `+0x24` is the
@@ -379,6 +406,31 @@ Which field holds an amount depends on the [action](#investment-actions):
 - **Transaction amount:** the same choice, except that codes `0x29` and `0x2A`
   use `+0x24`. If the chosen value is 0, use `+0x24`, negated for `Bought`,
   `BoughtX` and `Added` when `+0x24` is positive.
+
+The investment amount is the amount of the investment transaction, signed as
+an investment (negative for `Bought`). Use it for an investment transaction's
+amount. The transaction amount is a second value Quicken computes for the
+same row. The two agree on every row seen except when `+0x93` is 0. Some
+`Sold`, `SoldX` and `Added` rows store 0 at `+0x93`, mostly older ones. Their
+investment amount is then 0, and their transaction amount falls back to
+`+0x24` as above. On `Sold` and `SoldX` that is minus the cost basis. For the
+proceeds of such a row, use its companion's `+0x136` plus `+0x13E`. Codes
+`0x29` and `0x2A` were not seen.
+
+Neither amount, nor `+0x24`, is always the row's effect on cash. That is the
+sum of the companion's [cash legs](#companion-body-0x0f8).
+
+**Transfer amount.** The amount one side of a [transfer](#transfers) moves is
+`+0x24` on a row that is not an investment row, and minus `+0x9B` on an
+investment row. The two sides are equal and opposite in every two-way linked
+pair seen. On `XIn`, `XOut`, `ContribX`, `WithdrwX` and `BoughtX`,
+minus `+0x9B` equals `+0x24`. On `SoldX` and `IntIncX` it usually does not,
+because `+0x24` holds minus the basis or 0.
+
+For example (invented), a `SoldX` that sells shares with a basis of 400.00 for
+1,000.00 and sends the cash to checking stores `+0x24` = −40000, `+0x93` and
+`+0x9B` = 100000. The checking row stores `+0x24` = 100000, which is minus
+the transfer amount of the investment side (−100000).
 
 ### Share transfers
 
@@ -436,7 +488,9 @@ below set. In the table, `a` is the amount in cents. The share and price fields
 follow [shares](#shares-share64) and the [companion body](#companion-body-0x0f8).
 The table names the categories at `+0x4E` by their internal names: `_DivInc`
 (dividend), `_IntInc` (interest), `_ST CapGnDst` and `_LT CapGnDst` (short and
-long-term capital gain distributions), `_RlzdGain` (realized gain).
+long-term capital gain distributions), `_RlzdGain` (realized gain). These are
+hidden records in the category catalog (see
+[internal categories](categories.md#internal-categories)).
 
 | Action                                       | `0x0f7`                                                                   | `0x0f8` cash legs               |
 | -------------------------------------------- | ------------------------------------------------------------------------- | ------------------------------- |

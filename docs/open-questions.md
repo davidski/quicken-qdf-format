@@ -25,6 +25,8 @@ Unresolved points, grouped by page. Each page links here.
 ## [String pool](strings.md)
 
 - Which record types reference strings without being counted by a recount.
+- Which `0x111` renaming-rule field is the matched text and which the new
+  name, what `+0x04` and `+0x2E` select, and what the two dates mean.
 
 ## [Transactions](transactions.md)
 
@@ -45,6 +47,8 @@ Unresolved points, grouped by page. Each page links here.
   `0x0f7` flags (both common).
 - Names of investment action codes not seen in files.
 - Who writes check-number codes −2 and −10.
+- What Quicken shows as the amount of a `Sold` or `SoldX` row whose `+0x93`
+  is 0.
 - Whether placeholder entries (flag bit 18) relate to lot assignments.
 
 ## [Accounts](accounts.md)
@@ -53,21 +57,28 @@ Unresolved points, grouped by page. Each page links here.
   category pairs on accounts other than credit cards.
 - Whether `0x09c` `+0x08` on an online account is the statement ending date, as
   expected.
+- Whether Account Details shows a stored credit limit of 0 as 0 or as blank.
 
 ## [Categories](categories.md)
 
 - Meaning of the second and third characters of the code in tax-line labels.
-- Which category type value (0 or 1) is income, and the high nibble of
-  `0x080 +0x2A9`.
+- Whether `0x080 +0x2A9` bit `0x20` is the Tax-related setting, and what bit
+  `0x40` means.
+- What category type 2 at `+0x04` is. No file seen has one.
+- The other bits of `+0x2AB`, and whether bits `0x01` and `0x02` mean anything
+  apart.
 
 ## [Securities](securities.md)
 
-- Unknown `0x0f2` bytes: `+0x104`, `+0x116`, `+0x12D` and `+0x146` to `+0x165`.
+- Unknown `0x0f2` bytes: `+0x104`, `+0x116`, `+0x126` to `+0x12D` and
+  `+0x146` to `+0x165`.
   Whether the older asset mix at `+0xF4` is ever
   rewritten, and what it holds on an option.
 - Coupon rate, yield and back load: no file seen has a nonzero value.
 - Where the `.QPH` price types 0, 30, 40 and 50 at `+0x08` come from, and which
   of two rows for the same date Quicken itself keeps.
+- Whether a `.QPH` quote dated after the current day counts as the
+  [latest price](securities.md#latest-price).
 
 ## [Loans](loans.md)
 
@@ -89,7 +100,9 @@ Unresolved points, grouped by page. Each page links here.
 
 ## [Paychecks](paychecks.md)
 
-- The role of line types 4 and 5, and whether types above 6 exist.
+- The names of line types 3, 4 and 5, and whether types above 6 exist.
+- Whether a definition line's tag (`+0x04`) is copied like its memo. No file
+  seen has a tagged line.
 - Whether layouts and `+0x150` are stable across builds.
 - The `u16` at `+0x45` of the definition.
 
@@ -104,8 +117,8 @@ Unresolved points, grouped by page. Each page links here.
 
 - The contents of the `0x0fe` body and the `0x101` line extensions. All are zero
   in files seen, apart from the `0x101` line count.
-- The meaning of `0x105` `+0x20` values 1 and 2, the `+0xF4` status byte, the
-  online bill flag bits, and the unnamed bytes of the frequency block.
+- What sets `0x105` `+0x20` to 1 (it behaves as 0), the `+0xF4` status byte,
+  the online bill flag bits, and the unnamed bytes of the frequency block.
 - Which `0x105` `+0x66` bits other than 6 to 10, 12, 13 and 14 are used.
 - How a loan payment schedule's amount is computed when it matches the loan's
   next payment. No file seen has a matching case.
@@ -121,6 +134,8 @@ Unresolved points, grouped by page. Each page links here.
 
 - `0x10f` flag word A bits 25–26 (always set) and the meaning of the other
   transaction-type values.
+- Whether a transaction filled in from a row with mark as cleared (bit 6) is
+  entered as cleared or reconciled.
 - `0x107 +0x12C` on banking rows of older files.
 - `0x107 +0x28`, `+0xC0` and `+0xC8`.
 - `0x156` object classes 0, 8 and 9, and the flag at `+0x20`.
@@ -128,6 +143,7 @@ Unresolved points, grouped by page. Each page links here.
 ## [Transaction notes, flags and attachments](transaction-annotations.md)
 
 - Flag colors other than Green.
+- Several attachments on one transaction, and image attachments.
 - The `0x14f`/`0x150` variants.
 - Cloud-only attachments (location ≠ 0).
 

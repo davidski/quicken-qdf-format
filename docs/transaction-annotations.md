@@ -22,6 +22,19 @@ Integers are little-endian. Text is Windows-1252, NUL-terminated. A date is
 Follow-up alerts set in the notes-and-flags dialog are stored outside the
 `.QDF` file.
 
+## Status
+
+- **Note and flag:** confirmed on a file in which one transaction has a
+  37-byte note and a Green flag. Its `0x113` record is 122 bytes (`0x55` + 37),
+  with the fields as in the table below and `+0x14` to `+0x53` zero.
+- **Empty records:** a `0x113` record can exist with no note and no flag. It is
+  85 bytes, all zero apart from the transaction ref. A file can hold
+  many such records and no other `0x113` record.
+- **Attachments:** the `0x14e`, `0x14d` and stream layouts are confirmed on a
+  file with one PDF attached to one transaction.
+- **Unverified:** flag colors other than Green, several attachments on one
+  transaction, image attachments, and the `0x14f` and `0x150` variants.
+
 ## Note and flag (`0x113`)
 
 One variable-length record per transaction whose note or flag was ever saved.

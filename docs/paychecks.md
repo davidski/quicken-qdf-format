@@ -32,6 +32,8 @@ Line *i* starts at `0x61 + i × 0x4D`:
 |  Offset | Width | Meaning                                  |
 | ------: | ----: | ---------------------------------------- |
 | `+0x00` |     4 | Target: category or account handle       |
+| `+0x04` |     4 | Tag handle, 0 in files seen (unverified) |
+| `+0x08` |     4 | Memo string ID, 0 = none                 |
 | `+0x0C` |     8 | Amount                                   |
 | `+0x14` |     2 | Flags. Line type is `(flags >> 6) & 0xf` |
 
@@ -44,6 +46,11 @@ Line *i* starts at `0x61 + i × 0x4D`:
 |         4 | Another deduction, negative amount (unverified)                                                                                          | account or category |
 |         5 | Not part of the net deposit, like type 0 (unverified, not seen)                                                                          | unknown             |
 |         6 | Employer-paid contribution: a transfer to the plan account (negative) and an offsetting income line (positive). Flag bit `0x10` marks it | account or category |
+
+The line has the shape of a register split line
+([transactions](transactions.md#split-lines-0x0b3)). Each paycheck entered from
+the definition copies the line's memo to its split line: in files seen those
+split lines hold the same memo string IDs as the definition.
 
 The same type field appears on the split lines of paycheck register rows
 (`0x0b3`). A paycheck deposit's amount is the sum of the line amounts whose
