@@ -9,12 +9,12 @@ Strings are type-`0x000` records in slots tagged `0x8000`. An ordinary leaf
 chain with 12-byte entries indexes them (see [record index](record-index.md)).
 The leaf record ID is the string ID. Each string fits in one slot.
 
-|  Offset | Width | Meaning                                               |
-| ------: | ----: | ----------------------------------------------------- |
-| `+0x00` |     4 | String ID; equals the leaf record ID                  |
-| `+0x04` |     4 | Text hash; see [below](#hash)                         |
-| `+0x08` |     2 | Usage count, never zero; not a strict reference count |
-| `+0x0A` |   n/a | Text, NUL-terminated                                  |
+|  Offset | Width | Meaning                                                                                             |
+| ------: | ----: | --------------------------------------------------------------------------------------------------- |
+| `+0x00` |     4 | String ID; equals the leaf record ID                                                                |
+| `+0x04` |     4 | Text hash; see [below](#hash)                                                                       |
+| `+0x08` |     2 | Usage count, never zero; not a strict reference count. An unreferenced string can keep a count of 1 |
+| `+0x0A` |   n/a | Text, NUL-terminated                                                                                |
 
 - **Encoding:** Windows-1252. The five unassigned bytes map to the same code
   point.

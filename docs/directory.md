@@ -22,7 +22,8 @@ page that covers it.
 Type numbers are hexadecimal. Item size is the fixed record width in bytes.
 Variable-length types give the base or minimum size. Parent is the type whose
 record IDs index this type (see [record index](record-index.md#type-table)).
-A blank parent means the type indexes itself. Types not listed were not seen.
+A blank parent means the type indexes itself. Types not listed have no records. The
+[type table](record-index.md#type-table) names some of them as associated types.
 
 Status is one of:
 

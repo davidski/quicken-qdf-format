@@ -183,8 +183,9 @@ keyed by the register reference. The `0x0b3` index uses 14-byte entries (key
 and sequence).
 
 The `0x128` record is optional. Splits added by QIF import have none (`.IDX`
-`+0x68` is 0), and their lines have line ID 0 and 0 at `+0x25`. Both forms are
-valid.
+`+0x68` is 0). Their lines have line ID 0 (`+0x31`) and 0 at `+0x25`, where
+lines the user typed take line IDs from the `0x038` next key and have
+`0x00050002` at `+0x25`. Both forms are valid.
 
 A transfer is two rows, one per account, each with flags `0x12` and `+0x5F` =
 2. Each row's `+0x4E` is the other account's handle and its `+0x56` the other

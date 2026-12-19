@@ -53,7 +53,7 @@ Component *i* starts at `0x78 + i × 0x15A`.
 |  `+0x00` | Report name, NUL-terminated                          |
 |  `+0x42` | Header setting / organization code                   |
 |  `+0x46` | Report type (numeric)                                |
-|  `+0x4A` | Option word                                          |
+|  `+0x4E` | Option word                                          |
 |  `+0x52` | Date-range code (below)                              |
 |  `+0x56` | Interval / heading-column code                       |
 |  `+0x5A` | Custom start month/day word                          |

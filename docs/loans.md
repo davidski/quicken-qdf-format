@@ -71,15 +71,15 @@ Line *i* starts at `0xA3 + i × 0x4D`. The layout matches the paycheck line
 
 | Line | Target                                                  |
 | ---: | ------------------------------------------------------- |
-|    0 | The loan account (principal)                            |
+|    0 | The loan account                                        |
 |    1 | The interest category                                   |
 |    2 | The loan account again (extra principal)                |
 |   3+ | Other amounts, such as escrow; a category or an account |
 
 Treat the lines as the payment template saved with the loan, not as the
-next payment's split. Line 0 appears to hold the full principal-and-interest
-payment, not the principal portion, and line 1 appears to be a separate
-interest figure (unverified). The live amount is on the linked schedule.
+next payment's split. In the files examined, line 0's amount is the full
+principal-and-interest payment, not the principal portion, and line 1 holds a
+separate interest figure. The live amount is on the linked schedule.
 
 ## Rate changes (`0x0cc`)
 
