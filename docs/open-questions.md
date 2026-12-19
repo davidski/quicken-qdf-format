@@ -38,6 +38,8 @@ Unresolved points, grouped by page. Each page links here.
 ## [Categories](categories.md)
 
 - Meaning of the three-character code in tax-line labels.
+- Which category type value (0 or 1) is income, and the high nibble of
+  `0x080 +0x2A9`.
 
 ## [Securities](securities.md)
 
@@ -49,9 +51,11 @@ Unresolved points, grouped by page. Each page links here.
 
 ## [Loans](loans.md)
 
-- Meaning of the calculation method at `+0x28` and of `+0x2A`.
-- Fields between `+0x79` and `+0x86` and after `+0x9F8`, which may hold the
-  compounding period, payment-period type or a balloon setting.
+- Fields `+0x1E` (second length, perhaps a balloon term), `+0x2E`, `+0x7D`,
+  `+0x81` (reminder mode), `+0x85`, the 24 bytes from `+0x89`, `+0x9F9`,
+  `+0x9FB` and `+0x9FC`.
+- The text that `+0x79` points to, and why some loans store 0 at `+0x2A`
+  although they have a split line 1.
 - Whether extra principal is folded into split line 0 and the following
   `0x0cc` payment after it changes.
 - Online, adjustable-rate and asset-linked loans were not observed.
@@ -101,9 +105,8 @@ Unresolved points, grouped by page. Each page links here.
 - `0x10f` flag word A bits 25–26 (always set) and the meaning of the other
   transaction-type values.
 - `0x107 +0x12C` on banking rows of older files.
-- `0x106 +0x10` to `+0x23`, and `0x107 +0x28`, `+0xC0` and `+0xC8`.
+- `0x107 +0x28`, `+0xC0` and `+0xC8`.
 - `0x156` object classes 0, 8 and 9, and the flag at `+0x20`.
-- Whether removing a `0x106` row also removes its `0x10a` records.
 
 ## [Transaction notes, flags and attachments](transaction-annotations.md)
 
