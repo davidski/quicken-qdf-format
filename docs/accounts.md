@@ -247,9 +247,19 @@ unless the table says otherwise.
 A credit card's records are the same, with the balance owed negative. The
 account record's credit limit (`+0x36`) starts at 0.
 
+A brokerage account differs in three ways. Its opening row has payee "Opening
+Cash Balance" and flags `0x02`, and carries the amount in every copy (`0x0f7`
+`+0x24`, `+0x93`, `+0xA3` and `0x0f8` `+0x13E`). It gets no `0x09c`
+statement record. Its name string starts with 7 uses, not 3.
+
+A new IRA is the same as a brokerage, with subtype 2 at `+0x66`, the IRA
+designation at `+0xB8` (1 Traditional, 2 Roth), and 9 name uses.
+
 Clicking OK in Account Details sets `0x0a3` `+0x41` to 1, clears `+0x67`,
 writes the current date to `+0xCE` and `+0xD2`, and creates an `0x0a8` record
-for the account, zero apart from its key.
+for the account, zero apart from its key. A brokerage gets no `0x0a8`. Account
+Details there also clears `0x0a3` `+0x108`. On an IRA, viewing Account Details
+creates the `0x0a8`.
 
 ## Open questions
 
