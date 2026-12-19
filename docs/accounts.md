@@ -35,7 +35,7 @@ charges are negative and refunds and payments positive. Its balance (`0x0a3`
 `+0x22`) is the signed sum, so an amount owed is negative.
 
 For category descriptions, group references and tax codes in the same catalog,
-see [Categories](categories.md).
+see [categories](categories.md).
 
 ## Account families and subtypes
 
