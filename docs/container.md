@@ -19,8 +19,8 @@ container with 4,096-byte sectors and 64-byte mini-sectors.
 
 A file may omit streams. `Attach` is empty when there are no attachments.
 The `KMS` streams are described only as far as [sign-in](sign-in.md) needs.
-The internal layout of `.QTX` is not documented. `.QEL` is described
-[below](#online-store-qel), apart from its page layout. None of the other streams is a 4,112-byte
+`.QEL` is described [below](#online-store-qel), apart from its page layout,
+and so is [`.QTX`](#tax-planner-qtx). None of the other streams is a 4,112-byte
 paged datastore: their lengths are not multiples of that page size.
 
 ## Paged datastore (`.QDF`)
@@ -215,6 +215,54 @@ tags 170, 480, 540 and 560, which give codes 170, 473, 533 and 553.
 
 Validate and Repair checks and rebuilds the store. A file written by an older
 Quicken kept a separate index for it, and a current file has no such stream.
+
+## Tax Planner (`.QTX`)
+
+`.QTX` holds Tax Planner scenarios. It is plaintext and is not a paged
+datastore. It is a flat little-endian dump with no per-record headers:
+
+| Offset  | Size                 | Content                                              |
+| ------- | -------------------- | ---------------------------------------------------- |
+| `0x00`  | 4                    | Version stamp                                        |
+| `0x04`  | 3 × *cells* × 4      | Cell arrays for scenarios 0, 1 and 2                 |
+| next    | 6 × *rate struct*    | Tax-rate structs: year A then year B, per scenario   |
+
+The last two hex digits of the stamp step with the layout. The meaning of the
+leading digits is not documented.
+
+| Stamp        | Cells per scenario | Rate struct | Stream length |
+| ------------ | -----------------: | ----------: | ------------: |
+| `0x20252602` |                291 |   760 bytes |         8,056 |
+| `0x20242502` |                291 |   692 bytes |         7,648 |
+| `0x20242501` |                283 |   656 bytes |         7,336 |
+
+Quicken for Windows 27.1 writes `0x20252602`. It reads `0x20242502` too, but
+replaces that layout's rate structs with its defaults. Any other stamp
+probably makes it discard the stream and start from defaults (unverified).
+
+**Cells.** One `u32` per Tax Planner cell, in a fixed table order. Cell names
+have forms such as `F1040_FilingStatus`, `SchedC_…`, `SLTax_SelfNextPay`,
+`W4Allow_SelfNextPay` and `TaxPmt_EstTaxApril`. A date cell uses the usual
+4-byte date: day `u8`, month `u8`, year − 1900 `u16`. The 8 cells added after
+the 283-cell layout are the estimated-tax payments and their paid flags (cells
+283 to 290). The three scenarios are probably Base, Alt 1 and Alt 2. The
+scaling of other cell values is not documented.
+
+**Rate struct** (656-byte layout. Later layouts add fields):
+
+| Offset   | Type               | Content                                                           |
+| -------- | ------------------ | ----------------------------------------------------------------- |
+| `+0x000` | `u32`              | Bracket count (7)                                                 |
+| `+0x004` | `u32[7]`           | Marginal rates as percent × 100                                   |
+| `+0x024` | 5 × `u32[7]`       | Bracket limits in cents (six limits, then 0), per filing status   |
+| `+0x138` | `u32`, `u32[2]`    | Count, then the two alternative minimum tax rates (percent × 100) |
+| `+0x174` | `f64[…]`, `u32[…]` | Rate factors (4-byte aligned), then dollar limits in cents        |
+
+Year A and year B hold two consecutive tax years of federal tables. The filing
+status order is probably single, married filing jointly, married filing
+separately, head of household and qualifying widow(er) (unverified). In a file
+where Tax Planner was never used, every cell is zero except the next-pay dates,
+and the structs hold the default tables.
 
 ## QPH price history
 

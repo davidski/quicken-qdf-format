@@ -22,7 +22,8 @@ How much of the file this reference describes. Per-type status is in the
 | [Annotations](transaction-annotations.md)                  | Partial  |
 | [`.IDX`](container.md#register-index-idx)                  | Good     |
 | [`.QEL`](container.md#online-store-qel)                    | Partial  |
-| `.QTX`, `KMS`                                              | None     |
+| [`.QTX`](container.md#tax-planner-qtx)                     | Partial  |
+| `KMS`                                                      | None     |
 
 - **Good:** enough to read the area reliably.
 - **Partial:** the common fields are known. Some fields or variants are not.

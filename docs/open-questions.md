@@ -4,7 +4,8 @@ Unresolved points, grouped by page. Each page links here.
 
 ## [Container](container.md)
 
-- Internal layout of `.QTX`.
+- `.QTX`: the stamp's leading digits, cell value scaling, the remaining
+  rate-struct fields, and a file with user-entered scenarios.
 - `.QEL` page layout, field order after the key, the header counters, and the
   names of the sync request tags.
 - What the register record's bytes `+0x10` to `+0x23` hold beyond the cloud
