@@ -126,7 +126,8 @@ register row. Adding or removing a row must update it.
 
 For an investment account, the balance is the market value. It is the cash
 (the sum of every row's [cash legs](transactions.md#companion-body-0x0f8))
-plus each holding's shares times the security's latest price. For example
+plus each holding's shares times the security's
+[latest price](securities.md#latest-price). For example
 (invented), cash 500.00 and 6 shares last priced at 20.00 store 62000. A new price, from a transaction or a
 quote, changes this value in every investment account holding the security,
 not only the one with the row.

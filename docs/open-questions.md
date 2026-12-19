@@ -62,12 +62,15 @@ Unresolved points, grouped by page. Each page links here.
 
 ## [Securities](securities.md)
 
-- Unknown `0x0f2` bytes: `+0x104`, `+0x116`, `+0x12D` and `+0x146` to `+0x165`.
+- Unknown `0x0f2` bytes: `+0x104`, `+0x116`, `+0x126` to `+0x12D` and
+  `+0x146` to `+0x165`.
   Whether the older asset mix at `+0xF4` is ever
   rewritten, and what it holds on an option.
 - Coupon rate, yield and back load: no file seen has a nonzero value.
 - Where the `.QPH` price types 0, 30, 40 and 50 at `+0x08` come from, and which
   of two rows for the same date Quicken itself keeps.
+- Whether a `.QPH` quote dated after the current day counts as the
+  [latest price](securities.md#latest-price).
 
 ## [Loans](loans.md)
 

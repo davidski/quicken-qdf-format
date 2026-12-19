@@ -25,7 +25,7 @@ Item size 390 bytes.
 |  `+0xB4` |     1 | Bit 4: Hide. Bit 5: uses average cost (see [investment lots](investment-lots.md#average-cost)). Bit 7: Download Quotes. Separately, bit 2 of the `u8` at `+0xB7` means the security needs full price history |
 |  `+0xC0` |     2 | Asset-class code. `0xFFFF` = mixture (see [asset-class mix](#asset-class-mix)). Labels depend on the country profile                                                                                         |
 |  `+0xD0` |     4 | Bond maturity date, 0 = none                                                                                                                                                                                 |
-|  `+0xD4` |     4 | [String](strings.md) ID of fallback identifier text for the CUSIP. See [associated record](#associated-record-0x0f3)                                                                                         |
+|  `+0xD4` |     4 | [String](strings.md) ID of the security's identifier, shown in Quicken as its CUSIP ID. 0 = none. See [security identifier](#security-identifier)                                                            |
 |  `+0xF4` |    12 | Older asset-class mix: one `u8` percentage per class 0–11 (the same codes as `+0x16E`). Present only on older securities. See [asset-class mix](#asset-class-mix)                                            |
 | `+0x100` |     4 | Date of the last price update (day, month, year − 1900, 0)                                                                                                                                                   |
 | `+0x109` |     2 | Underlying security reference for employee stock options and ESPP securities, 0 = none (see [investment lots](investment-lots.md#underlying-security-and-espp-splits))                                       |
@@ -38,11 +38,39 @@ Item size 390 bytes.
 | `+0x13E` |     8 | Coupon rate, IEEE double (zero in every file seen, unverified)                                                                                                                                               |
 | `+0x16E` |    22 | Asset-class mix: one `u8` percentage per asset-class code 0–21                                                                                                                                               |
 
-Other bytes are unknown, including `+0x104`, `+0x116`, `+0x12D` and the bytes
-from `+0x146` to `+0x165`. The bytes from `+0x166` to `+0x16D` and at `+0x184`
-and `+0x185` are zero in every file seen. A security need not have a ticker. No face value is stored. Bond
-fields are set only on bond-like securities, and `+0x10E`, `+0x112` and
-`+0x11A` are 0 or −1 elsewhere.
+Other bytes are unknown, including `+0x104`, `+0x116`, the 8 bytes from
+`+0x126` to `+0x12D` and the bytes from `+0x146` to `+0x165`. The bytes from `+0x166` to `+0x16D` and at `+0x184`
+and `+0x185` are zero in every file seen. A security need not have a ticker. No face value is stored.
+
+### Bond fields
+
+The bond fields are bond type `+0x10E`, coupon frequency `+0x112`, rating
+`+0x11A`, yield `+0x11E`, call date `+0x13A` and coupon rate `+0x13E`. They
+belong to two [type codes](#investment-type-table) only: 2 (Bond) and 9 (US
+savings bond). Quicken reads them for those two codes and for no other. A CD
+(code 3) uses only the maturity date at `+0xD0`.
+
+On every other type the bond bytes are zero. There, 0 is not Corporate,
+monthly or unrated: treat the fields as absent.
+
+On codes 2 and 9, read the values as stored. A bond created in Quicken with
+no coupon frequency or rating holds −1 in `+0x112` and `+0x11A`, −1 in
+`+0x116`, and `0x8000000000000000` in the 8 bytes at `+0x126`. A bond can also hold zero in
+every byte from `+0x10E` to `+0x13D`, even with a maturity date set. Quicken
+then reads 0 as Corporate, monthly and unrated, as the tables above say.
+
+### Security identifier
+
+The text at `+0xD4` is the identifier Quicken shows as the security's CUSIP
+ID. Quicken does not require a CUSIP there. In a real file with 124
+securities, 72 held a 9-character CUSIP with a valid check digit, one held 9
+characters that fail the check digit, 18 held other text (4 to 8 characters,
+or a 31-character download ID) and 33 had none. Check the length and the
+CUSIP check digit before treating the text as a CUSIP.
+
+`+0xD4` is the current value. The [associated record](#associated-record-0x0f3)
+keeps the value each financial institution was first sent, and `+0xD4` is the
+fallback for an institution with no entry there.
 
 ### Asset-class mix
 
@@ -215,7 +243,7 @@ Rows form a chain per series. Rows need not be contiguous or in stream order.
 |  Offset | Width | Meaning                                                                                                                      |
 | ------: | ----: | ---------------------------------------------------------------------------------------------------------------------------- |
 | `+0x00` |     4 | Offset of the next row, 0 ends the chain                                                                                     |
-| `+0x04` |     3 | Date: day, month, year − 1900                                                                                                |
+| `+0x04` |     4 | [Date](data-types.md): day `u8`, month `u8`, year − 1900 `u16`                                                               |
 | `+0x08` |     4 | Price type: 10 on prices from transactions, 60 on downloaded quotes. 0, 30, 40 and 50 also occur and their origin is unknown |
 | `+0x0C` |     4 | Row kind: `0` quote, `1` split, `999` end of list                                                                            |
 | `+0x10` |     2 | Presence mask: `1` close, `2` high, `4` low, `8` volume                                                                      |
@@ -240,7 +268,11 @@ The source code at `+0x32` depends on the price type at `+0x08`:
 Any other type gives 3. Split rows leave `+0x32` undefined.
 
 A field whose mask bit is clear is 0. Volume is the volume at `+0x2A` times
-the multiplier at `+0x2E`.
+the multiplier at `+0x2E`. A quote row with mask 0 holds no value.
+
+Real files use all of these. One file seen had 113 kind-1 and 32 kind-2
+series, quote masks 0, 1, 6, 7, 9, 10 and 15, and price types 0, 10, 30, 40,
+50 and 60.
 
 A split row is not a quote. It holds the ratio as two [share64](transactions.md#shares-share64) values, new
 shares at `+0x10` and old shares at `+0x18`. Its bytes from `+0x20` on are
@@ -273,6 +305,22 @@ picking one is unverified. A workable precedence, in order:
 5. Any other mask.
 
 On ties, keep the first row in chain order.
+
+### Latest price
+
+An investment account's [market value](accounts.md#register-dates-and-count)
+uses each security's latest price:
+
+1. Take the quote rows that have a close, from both series of the security.
+2. Pick the latest date. On that date, a row of the kind-1 series wins over
+   one of the kind-2 series, and the precedence above picks among rows of one
+   series.
+3. Divide its close by the ratio (new over old) of every split row dated after
+   it.
+
+For example (invented), a last close of 20.00 followed by a 2-for-1 split
+gives a latest price of 10.00. Whether a quote dated after the current day
+counts is unverified.
 
 ### Prices written by transactions
 
