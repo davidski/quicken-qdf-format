@@ -1,7 +1,7 @@
 # Transaction notes, flags and attachments
 
 A register transaction's note, flag and attachments are records that share
-the transaction ref: the `u32` at `+0` of its `0x0f7` register record.
+the transaction ref: the `u32` at `+0x00` of its `0x0f7` register record.
 
 ```text
 0x0f7 register record (ID = txn ref)

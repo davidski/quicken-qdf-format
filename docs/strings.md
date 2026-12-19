@@ -9,12 +9,12 @@ Strings are type-`0x000` records: slots tagged `0x8000`, indexed by an
 ordinary leaf chain with 12-byte entries (see [record index](record-index.md)). The leaf
 record ID is the string ID. Each string fits in one slot.
 
-| Offset | Width | Meaning                                                                           |
-| -----: | ----: | --------------------------------------------------------------------------------- |
-|   `+0` |     4 | String ID; equals the leaf record ID                                              |
-|   `+4` |     4 | Text hash; see [below](#hash)                                                     |
-|   `+8` |     2 | Usage count, never zero; not a strict reference count                             |
-|  `+10` |   n/a | Text, NUL-terminated                                                              |
+|  Offset | Width | Meaning                                               |
+| ------: | ----: | ----------------------------------------------------- |
+| `+0x00` |     4 | String ID; equals the leaf record ID                  |
+| `+0x04` |     4 | Text hash; see [below](#hash)                         |
+| `+0x08` |     2 | Usage count, never zero; not a strict reference count |
+| `+0x0A` |   n/a | Text, NUL-terminated                                  |
 
 - **Encoding:** Windows-1252. The five unassigned bytes map to the same code
   point.
@@ -31,7 +31,7 @@ it does not follow this layout. It is not part of the pool.
 
 ## Hash
 
-`+4` is the XOR of the text's full 4-byte words, with the remaining 1–3 bytes
+`+0x04` is the XOR of the text's full 4-byte words, with the remaining 1–3 bytes
 XORed into bytes 1–3 (not 0–2). No seed is involved, so it depends on the
 text only.
 

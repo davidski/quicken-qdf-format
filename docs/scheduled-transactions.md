@@ -153,9 +153,9 @@ Other values read as Remind.
 
 A split schedule has one `0x100` record with the same layout as the register's
 [split lines](transactions.md#split-lines-0x0b3) `0x0b3`: schedule ID, `u16`
-sequence number, `i16` line count at `+6`, then 77-byte lines at `+8`. Each
-line holds a category or transfer-account handle (`+0`), tag handle (`+4`),
-memo string ID (`+8`) and signed amount in cents (`+12`).
+sequence number, `i16` line count at `+0x06`, then 77-byte lines at `+0x08`. Each
+line holds a category or transfer-account handle (`+0x00`), tag handle (`+0x04`),
+memo string ID (`+0x08`) and signed amount in cents (`+0x0C`).
 
 A split schedule has no category of its own: its `0x0fc` `+0x4E` is ignored
 when the line count is above 0.
@@ -166,7 +166,7 @@ when the line count is above 0.
    and `0x0fc` `+0x91` is nonzero, the transfer account is the `u16` at
    `0x0fd` `+0x12C`, when it names an existing account. This is the same
    offset as the [companion body](transactions.md#companion-body-0x0f8)
-   transfer account (`+300`).
+   transfer account (`+0x12C`).
 2. Otherwise, or if that is 0: the low 16 bits of `0x0fc` `+0x4E`, when the
    `u32` is nonzero, the low word is below `0x1000` and it names an existing
    account.

@@ -49,11 +49,11 @@ unused entry means no type.
 
 The table starts at header `+0x36` and holds 32 entries of 6 bytes:
 
-| Offset | Width | Meaning                                                          |
-| -----: | ----: | ---------------------------------------------------------------- |
-|   `+0` |     4 | Type name, [string-pool](strings.md) reference; 0 = unused entry |
-|   `+4` |     1 | Flags; bit 0 set on every used entry; otherwise unknown          |
-|   `+5` |     1 | Type code                                                        |
+|  Offset | Width | Meaning                                                          |
+| ------: | ----: | ---------------------------------------------------------------- |
+| `+0x00` |     4 | Type name, [string-pool](strings.md) reference; 0 = unused entry |
+| `+0x04` |     1 | Flags; bit 0 set on every used entry; otherwise unknown          |
+| `+0x05` |     1 | Type code                                                        |
 
 Type codes: 1 Other, 2 Bond, 3 CD, 4 Employee stock option, 5 Market index,
 6 Mutual fund, 7 Stock, 8 ESPP, 9 US savings bond, 10 Option, 11 Crypto,
@@ -114,7 +114,7 @@ underlying security in the same account (ESPP = type code 8, see
 [investment-type table](#investment-type-table) and
 [investment lots](investment-lots.md#underlying-security-and-espp-splits)). Each investment row stores its own
 transaction price in the [companion body](transactions.md#companion-body-0x0f8)
-at `+184`. Quotes come from `.QPH`.
+at `+0xB8`. Quotes come from `.QPH`.
 
 ## Price history (`.QPH`)
 

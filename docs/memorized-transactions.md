@@ -100,7 +100,7 @@ Same layout as the register [split lines](transactions.md#split-lines-0x0b3),
 keyed by `(memorized reference, sequence)`, with up to 10 lines per record.
 Sequence 1 and up hold lines 11 and beyond. A record exists only when the
 transaction has **two or more** lines. A one-line split sets bit 0 of
-`0x106 +0x5F` and `0x10f +0x3E` = 1, with no `0x10a`. The line ID at `+49`
+`0x106 +0x5F` and `0x10f +0x3E` = 1, with no `0x10a`. The line ID at `+0x31`
 is 0 on rows written by current versions.
 
 ## Links

@@ -9,25 +9,25 @@ and are calculated as needed.
 
 Type `0x0f9` is a 248-byte associated record of the acquisition transaction in `0x0f7`.
 Its key is the acquisition register reference and a sequence number. A
-`0x0f7` acquisition record has lot assignments when the `u32` at `+95` has bit
+`0x0f7` acquisition record has lot assignments when the `u32` at `+0x5F` has bit
 `0x10000` set.
 
-| Offset | Width         | Meaning                                            |
-| ------ | ------------- | -------------------------------------------------- |
-| `+0`   | `u32`         | Acquisition register reference (`0x0f7` reference) |
-| `+4`   | `u16`         | Sequence number; `0` is the first record           |
-| `+6`   | `u16`         | Number of entries, from 0 to 10                    |
-| `+8`   | 10 × 24 bytes | Lot-close entries                                  |
+| Offset  | Width         | Meaning                                            |
+| ------- | ------------- | -------------------------------------------------- |
+| `+0x00` | `u32`         | Acquisition register reference (`0x0f7` reference) |
+| `+0x04` | `u16`         | Sequence number; `0` is the first record           |
+| `+0x06` | `u16`         | Number of entries, from 0 to 10                    |
+| `+0x08` | 10 × 24 bytes | Lot-close entries                                  |
 
 Sequence numbers `1` and higher continue the acquisition's list when it has
 more than 10 closes. Each entry has this layout:
 
 | Entry offset | Width   | Meaning                                                         |
 | ------------ | ------- | --------------------------------------------------------------- |
-| `+0`         | 4 bytes | Closing date: day `u8`, month `u8`, year `u16` relative to 1900 |
-| `+4`         | `u32`   | Closing register reference (`Sold`, `SoldX`, or `Removed`)      |
-| `+8`         | `u64`   | Shares closed, in the acquisition lot's terms                   |
-| `+16`        | `u64`   | The same shares in the closing transaction's terms              |
+| `+0x00`      | 4 bytes | Closing date: day `u8`, month `u8`, year `u16` relative to 1900 |
+| `+0x04`      | `u32`   | Closing register reference (`Sold`, `SoldX`, or `Removed`)      |
+| `+0x08`      | `u64`   | Shares closed, in the acquisition lot's terms                   |
+| `+0x10`      | `u64`   | The same shares in the closing transaction's terms              |
 
 An `Added` row's acquired date is not its register date (see
 [companion body](transactions.md#companion-body-0x0f8)). A
@@ -38,7 +38,7 @@ The share values use the [share64](data-types.md#share64) encoding. Lot
 entries were only seen with positive values. The two share fields
 differ when a stock split occurs between acquisition and close. Example
 (invented): 10 shares bought before a 2-for-1 split and then all sold store 10
-at `+8` and 20 at `+16`.
+at `+0x08` and 20 at `+0x10`.
 
 A `RtrnCap` row lowers the cost basis of the open lots it applies to, shared in
 proportion to their shares, with any rounding remainder on the last lot. A later
