@@ -34,11 +34,19 @@ or face value is stored.
 ### Asset-class mix
 
 When `+0xC0` is `0xFFFF`, the security is a mixture: byte `+0x16E + code` is
-the percentage held in that asset class. Observed codes include 1 = Domestic
-Bonds, 2 = Large Cap Stocks and 10 = Cash. Example (invented): 30% Domestic
-Bonds, 60% Large Cap Stocks and 10% Cash store 30 at `+0x16F`, 60 at `+0x170`
-and 10 at `+0x178`. Securities with a single class often carry a mix too,
-summing to 100. Use it only when `+0xC0` is `0xFFFF`.
+the percentage held in that asset class. Observed codes include:
+
+| Code | Asset class      |
+| ---: | ---------------- |
+|    1 | Domestic Bonds   |
+|    2 | Large Cap Stocks |
+|   10 | Cash             |
+
+For example (invented), a fund that is 30% Domestic Bonds, 60% Large Cap
+Stocks and 10% Cash stores 30 at `+0x16F`, 60 at `+0x170` and 10 at `+0x178`.
+
+Securities with a single class often carry a mix too, summing to 100. Use the
+mix only when `+0xC0` is `0xFFFF`.
 
 ## Investment-type table
 
