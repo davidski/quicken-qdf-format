@@ -24,29 +24,31 @@ Layouts observed with build 27.1.69.53.
 
 Item size 211 bytes.
 
-|  Offset | Width | Meaning                                                                                                                                                |
-| ------: | ----: | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `+0x00` |     4 | Register reference                                                                                                                                     |
-| `+0x04` |     2 | Account handle (`0x080` `+0x00`)                                                                                                                       |
-| `+0x06` |     1 | Day                                                                                                                                                    |
-| `+0x07` |     1 | Month                                                                                                                                                  |
-| `+0x08` |     2 | Year − 1900                                                                                                                                            |
-| `+0x0A` |     4 | Register sort key; see [check numbers](#check-numbers) and [register order](#register-order)                                                           |
-| `+0x24` |     8 | Amount, signed cents; on investment rows the carried cost basis; see [investment amounts](#investment-amounts)                                         |
-| `+0x2C` |    13 | Check number, text or number; see [check numbers](#check-numbers)                                                                                      |
-| `+0x4E` |     4 | Category handle, or account handle for a transfer                                                                                                      |
-| `+0x52` |     4 | Tag handle (`0x07f` `+0x00`)                                                                                                                           |
-| `+0x56` |     4 | Register reference of the other side of a transfer; see [transfers](#transfers)                                                                        |
-| `+0x5F` |     4 | Flags; see [flags](#flags)                                                                                                                             |
-| `+0x63` |     4 | Payee string ID: the payee as displayed, after renaming                                                                                                |
-| `+0x67` |     4 | Memo string ID; 0 = none; see [memo](#memo)                                                                                                            |
-| `+0x85` |     4 | Security reference (`0x0f2` `+0x00`); investment rows only                                                                                             |
-| `+0x89` |     8 | Shares, signed share64; investment rows only                                                                                                           |
-| `+0x91` |     2 | Investment action code (below); 0 on rows that are not investment rows                                                                                 |
-| `+0x93` |     8 | Investment amount, signed cents; see [investment amounts](#investment-amounts)                                                                         |
-| `+0x9B` |     8 | Minus the value brought in from another account: cash, or the basis on `Added` and `Removed`; see [fields by action](#investment-row-fields-by-action) |
-| `+0xA3` |     8 | Change in the investment account's cash, cents                                                                                                         |
-| `+0xAB` |     8 | Commission or fee, cents; 0 on rows that are not trades                                                                                                |
+|  Offset | Width | Meaning                                                                                                                                                         |
+| ------: | ----: | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `+0x00` |     4 | Register reference                                                                                                                                              |
+| `+0x04` |     2 | Account handle (`0x080` `+0x00`)                                                                                                                                |
+| `+0x06` |     1 | Day                                                                                                                                                             |
+| `+0x07` |     1 | Month                                                                                                                                                           |
+| `+0x08` |     2 | Year − 1900                                                                                                                                                     |
+| `+0x0A` |     4 | Register sort key; see [check numbers](#check-numbers) and [register order](#register-order)                                                                    |
+| `+0x10` |    20 | Cloud sync ID: u16 3, u16 type (4), 8 zero bytes, then a u64 ID at `+0x1C`; all zero on most rows. It is a different identifier from the client GUID in `0x156` |
+| `+0x24` |     8 | Amount, signed cents; on investment rows the carried cost basis; see [investment amounts](#investment-amounts)                                                  |
+| `+0x2C` |    13 | Check number, text or number; see [check numbers](#check-numbers)                                                                                               |
+| `+0x3D` |     3 | Cleared date: day, month, year − 1900, one byte each; 0 when unset. Not the statement date                                                                      |
+| `+0x4E` |     4 | Category handle, or account handle for a transfer                                                                                                               |
+| `+0x52` |     4 | Tag handle (`0x07f` `+0x00`)                                                                                                                                    |
+| `+0x56` |     4 | Register reference of the other side of a transfer; see [transfers](#transfers)                                                                                 |
+| `+0x5F` |     4 | Flags; see [flags](#flags)                                                                                                                                      |
+| `+0x63` |     4 | Payee string ID: the payee as displayed, after renaming                                                                                                         |
+| `+0x67` |     4 | Memo string ID; 0 = none; see [memo](#memo)                                                                                                                     |
+| `+0x85` |     4 | Security reference (`0x0f2` `+0x00`); investment rows only                                                                                                      |
+| `+0x89` |     8 | Shares, signed share64; investment rows only                                                                                                                    |
+| `+0x91` |     2 | Investment action code (below); 0 on rows that are not investment rows                                                                                          |
+| `+0x93` |     8 | Investment amount, signed cents; see [investment amounts](#investment-amounts)                                                                                  |
+| `+0x9B` |     8 | Minus the value brought in from another account: cash, or the basis on `Added` and `Removed`; see [fields by action](#investment-row-fields-by-action)          |
+| `+0xA3` |     8 | Change in the investment account's cash, cents                                                                                                                  |
+| `+0xAB` |     8 | Commission or fee, cents; 0 on rows that are not trades                                                                                                         |
 
 Other bytes are unknown.
 
@@ -58,13 +60,17 @@ transfer. Otherwise it is a category. Resolve both through
 
 `+0x5F` is a `u32` bit field.
 
-| Bits | Meaning                                                                |
-| ---: | ---------------------------------------------------------------------- |
-|  2–3 | Cleared status: `0` uncleared, `1` cleared, `2` reconciled             |
-|   15 | Paycheck deposit ([paychecks](paychecks.md#register-link-0x0f8-0x150)) |
-|   16 | Has lot assignments in `0x0f9` ([investment lots](investment-lots.md)) |
-|   20 | Backfill cash row; its pair is in the companion body at `+0x128`       |
-|   25 | Shares transferred out; see [share transfers](#share-transfers)        |
+| Bits | Meaning                                                                    |
+| ---: | -------------------------------------------------------------------------- |
+|    0 | Has split lines: a `0x0b3` record exists for the row                       |
+|  2–3 | Cleared status: `0` uncleared, `1` cleared, `2` reconciled                 |
+|   15 | Paycheck deposit ([paychecks](paychecks.md#register-link-0x0f8-0x150))     |
+|   16 | Has lot assignments in `0x0f9` ([investment lots](investment-lots.md))     |
+|   17 | Voided; the amount of a voided register row is 0                           |
+|   18 | Placeholder entry; the target shares are in the companion body at `+0x118` |
+|   19 | Backfill shares row; its pair is in the companion body at `+0x128`         |
+|   20 | Backfill cash row; its pair is in the companion body at `+0x128`           |
+|   25 | Shares transferred out; see [share transfers](#share-transfers)            |
 
 Other bits are unknown.
 
@@ -81,24 +87,26 @@ it holds:
 - **Zero: number.** `+0x30` is an `i32`. Positive is the check number,
   0 means none, and negative values are codes:
 
-  | Code | Shown as             |
-  | ---: | -------------------- |
-  |   −1 | `Print`              |
-  |   −4 | `FIXED`              |
-  |   −5 | `Send`               |
-  |   −6 | `DEP`                |
-  |   −7 | `TXFR`               |
-  |   −8 | `ATM`                |
-  |   −9 | `EFT`                |
-  |  −11 | Online transfer      |
+  | Code | Shown as                                               |
+  | ---: | ------------------------------------------------------ |
+  |   −1 | `Print`                                                |
+  |   −3 | `Sent` in the payment list, blank in the main register |
+  |   −4 | `FIXED`                                                |
+  |   −5 | `Send`                                                 |
+  |   −6 | `DEP`                                                  |
+  |   −7 | `TXFR`                                                 |
+  |   −8 | `ATM`                                                  |
+  |   −9 | `EFT`                                                  |
+  |  −11 | `OXfr` (online transfer; unverified)                   |
 
-  Other negative values were not observed.
+  −2 and −10 show nothing, and no writer for them is known. Only −6 and −8
+  were seen in files.
 
 The number is stored as is, with no offset. `+0x0A` is a separate `i32`, the
 register sort key: the check number plus 1000 for a numeric check, otherwise
 333 for deposits and 666 for payments. It can be stale: a row can keep 666
 after a number is entered at `+0x30`. Read the check number from `+0x2C`, not
-from `+0x0A`. On investment rows `+0x0A` is usually 0 (see
+from `+0x0A`. On investment rows `+0x0A` is a fixed value (see
 [register order](#register-order)).
 
 Example (invented): check 1205 has `0` at `+0x2C`, 1205 at `+0x30` and 2205 at
@@ -116,9 +124,12 @@ memos are separate, in each [split line](#split-lines-0x0b3) at `+0x08`.
 Rows of an investment account are ordered by date, then by `+0x0A` read as a
 signed 32-bit integer, then by register reference. The order covers every row
 of the account, including rows with action 0. A row's position in this order
-is its 1-based register key. On investment rows `+0x0A` is usually 0, so the
-register reference breaks most ties. 10000 and −1 also occur. See
-[check numbers](#check-numbers) for `+0x0A` on other rows.
+is its 1-based register key. On investment rows `+0x0A` is 0, except −1 on
+stock-split rows (action 21) and 10000 on placeholder entries: `Added` and
+`Removed` rows with bit 18 of the flags at `+0x5F` set. Those are older entries
+that stand in for holdings of unknown cost. Because `+0x0A` is usually 0, the
+register reference breaks most ties. See [check numbers](#check-numbers) for
+`+0x0A` on other rows.
 
 ### Register dates
 
@@ -233,7 +244,9 @@ deleted once.
 
 A split line whose `+0x00` handle is below `0x1000` is an account handle: a
 transfer line. Its `+0x18` holds the register reference of the counterpart row
-in that account, or 0 when there is none (zero-amount lines have none).
+in that account, or 0 when there is none. Zero-amount lines to an investing
+account may or may not have a counterpart. Zero-amount lines to a liability
+account always have one.
 
 - **Split row:** `+0x56` stays `0xFFFFFFFF`. With a nonzero transfer line,
   `+0x5A` gains bit `0x10` and `+0x5F` bit `0x2`.
@@ -242,8 +255,14 @@ in that account, or 0 when there is none (zero-amount lines have none).
   split's account and `+0x56` = the split's reference.
   - Banking targets use flags `0x12` and `+0x5F` = 2.
   - Investment targets use action XIn (`0x16`) or XOut (`0x17`).
-- **Several lines to one banking account:** they share one counterpart whose
-  amount is minus their sum.
+- **Several lines to one account:** the target account's family seems to decide.
+  - Lines to the same liability account (loan payments) share one counterpart
+    whose amount is minus their sum.
+  - Lines to the same investing account get one counterpart each, XIn or XOut.
+    One split of two opposite-signed lines shared one counterpart carrying the
+    net amount.
+  - Banking targets share one counterpart in a synthetic test file. No stored
+    file seen has two lines to one banking account.
 
 ### Category changes
 
@@ -430,8 +449,10 @@ The rest of the line is unknown. The lines sum to the register amount. The
 same 77-byte line shape appears in [paychecks](paychecks.md) and
 [loans](loans.md).
 
-A transaction can have more than 10 lines. Sequence numbers 1 and higher
-probably continue the list, as they do for `0x0f9` (unverified).
+A transaction can have more than 10 lines. A record with sequence 1 continues
+the list: sequence 0 then holds exactly 10 lines, and sequence 1 holds the next
+lines in the same layout. No file seen needs sequence 2. A split of 11 to 18
+lines was seen. Each record is `8 + 77 × count` bytes long.
 
 Invented example, a 120.00 payment split two ways:
 
@@ -445,11 +466,13 @@ Invented example, a 120.00 payment split two ways:
 Item size 360 bytes, one per `0x0f7` record. `+0x00` is the register reference.
 `+0x150` is a link field described in [paychecks](paychecks.md#register-link-0x0f8-0x150).
 
-| Offset   | Width | Field                                                                           |
-| -------- | ----: | ------------------------------------------------------------------------------- |
-| `+0xB8`  |     8 | Price per share, [share64](data-types.md#share64); 0 = no price                 |
-| `+0x128` |     4 | Register reference of the paired backfill row; 0 = none                         |
-| `+0x12C` |     2 | Account handle (`0x080` `+0x00`) of the transfer account; 0 and `0xFFFF` = none |
+| Offset   | Width | Field                                                                                  |
+| -------- | ----: | -------------------------------------------------------------------------------------- |
+| `+0x48`  |     4 | Key of the reconciliation statement (`0x09c`) the row was marked in; 0 = none          |
+| `+0xB8`  |     8 | Price per share, [share64](data-types.md#share64); 0 = no price                        |
+| `+0x118` |     8 | Target shares, [share64](data-types.md#share64); valid when `0x0f7` flag bit 18 is set |
+| `+0x128` |     4 | Register reference of the paired backfill row; 0 = none                                |
+| `+0x12C` |     2 | Account handle (`0x080` `+0x00`) of the transfer account; 0 and `0xFFFF` = none        |
 
 `+0xB8` is written when the row is saved. A price that Quicken computed from
 amount and shares is stored already rounded to 8 decimal places. Cash-only
@@ -492,6 +515,11 @@ earlier or later than the row's own date. A lot's acquired date is `+0xE0`
 when it is nonzero and the row date otherwise. On other actions the field has
 other uses and is not an acquired date, and some rows hold values that are not
 valid dates. Read it only on `Added` rows.
+
+On other actions the field is zero on banking rows and on many trades. When it
+is set on a trade, it is the row date or the later date the row was written
+(a Unix time at `+0x04`). On the source row of a share transfer it is the
+oldest acquired date among the lots moved.
 
 The rest of the record is unknown.
 

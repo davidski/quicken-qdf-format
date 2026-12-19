@@ -110,39 +110,64 @@ subcategories (`+0x9A`) 5 = Hide all.
 
 ### Filter block
 
-Size is 153 bytes plus twice the sum of the 16 group capacities. Some blocks
-carry an extra trailer of unknown content.
+Size is 153 bytes (`0x99`) plus twice the sum of the 16 group capacities. The
+last byte is a zero pad.
 
-|           Offset | Meaning                            |
-| ---------------: | ---------------------------------- |
-| `+0x0C`, `+0x10` | Filter flag words (below)          |
-|          `+0x18` | 16 group capacities                |
-|          `+0x38` | 16 group used-slot counts (below)  |
-|          `+0x98` | Group entity arrays, `u16` entries |
+|  Offset | Meaning                                                                    |
+| ------: | -------------------------------------------------------------------------- |
+| `+0x0C` | Exclude mask: bit *g* set = group *g* lists excluded entries               |
+| `+0x10` | Set mask: bit *g* set = group *g* has been set                             |
+| `+0x24` | 16 group capacities, `i16`, always a multiple of 64                        |
+| `+0x44` | 16 group used-slot counts, `i16`: highest used slot plus one               |
+| `+0x98` | Group entity arrays in group order, `u16` entries, 2 × capacity bytes each |
 
-Empty entity slots hold `0` or `0xffff`.
+A group with no entries has capacity 0. Within a group's used slots, `0xffff`
+marks a removed entry and 0 is a real value (cleared status 0 = not cleared,
+investment action 0 = none). Slots beyond the used count hold 0. The used count
+is the highest filled slot plus one, not the number of selected entities,
+since removed entries can sit below it.
 
-The `u16` word at `+0x38 + 2 × group` is the highest filled slot of that group
-plus one. It is not the number of selected entities, since empty slots can sit
-below it.
+Group numbers:
 
-| Group | Contents                           |
-| ----: | ---------------------------------- |
-|     6 | Account handles                    |
-|     7 | Category handles (`0x080` catalog) |
-|     9 | Tags (unverified)                  |
+| Group | Contents                           | Group | Contents            |
+| ----: | ---------------------------------- | ----: | ------------------- |
+|     0 | Account handles                    |     8 | Security types      |
+|     1 | Category handles (`0x080` catalog) |     9 | Security groups     |
+|     2 | Securities                         |    10 | Category groups     |
+|     3 | Tags                               |    11 | Security assets     |
+|     4 | Cleared status                     |    12 | Payees              |
+|     5 | Deposit or payment                 |    13 | Businesses          |
+|     6 | Tag sub-classes                    |    14 | Unused              |
+|     7 | Investment actions                 |    15 | Unused              |
 
-Other groups are unknown.
+Groups 0, 1 and 3 are seen in files. Group 4 holds status values and group 7
+holds investment action codes. Group 10 holds category group IDs. The
+remaining groups are not seen.
 
-Bit 0 of `+0x0C` sets the account group's direction:
+The mask bit works the same way for every group: bit 0 for accounts, bit 1 for
+categories, bit 3 for tags, and so on.
 
-- Clear: the group lists the selected accounts.
-- Set: the group lists the unselected accounts, and every other account is
-  selected.
+- Clear: the group lists the selected entries.
+- Set: the group lists the excluded entries, and every other entry is selected.
 
-Bit 1 is set on every observed populated category group, which
-then lists the unselected categories. A clear bit 1 has not been observed. The
-remaining bits of `+0x0C` and `+0x10` carry the status filter.
+Every observed populated category group has bit 1 set. A category created after
+the report was saved is in neither kind of list, so it is selected under an
+exclusion list and not selected under an inclusion list.
+
+Status checks are stored in the masks. Bit 4 of `+0x0C` clear with group 4 holding
+`0` means only rows that are not cleared. Bit 4 set with no list means all
+statuses. Bit 7 clear with group 7 holding `0` means only rows with no
+investment action. Bits 13 and 14 clear in `+0x10` mean the Businesses group and
+the unused group 14 were never set. Reports upgraded from before Quicken 13 have
+bit 15 set in both words.
+
+A report whose filter has a category group selection has group 10 filled. That
+array makes the block longer than a block with only accounts and categories.
+
+Header `+0x1C` is the report group the report is listed under. It is 2 on most
+reports, 3 on investing reports and 7 on net worth and balance reports (likely).
+
+Report type `40` is Investment Activity (unverified).
 
 ## Open questions
 

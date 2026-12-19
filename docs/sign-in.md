@@ -9,13 +9,35 @@ records are classified by where they sit, not by value.
 The Quicken ID is the sign-in email. A numeric Quicken Cloud user ID
 (`qcsUserId`, a decimal number that fits 64 bits) is stored with it.
 
-| Where                                  | Field                                                                                        | Encoding                                          |
-| -------------------------------------- | -------------------------------------------------------------------------------------------- | ------------------------------------------------- |
-| `KMS/KUN` stream                       | Whole stream                                                                                 | Email, ASCII, no terminator or length             |
-| `KMS/KRBDP` stream                     | `qcsUserId`                                                                                  | Decimal ASCII inside the stream's header metadata |
-| Type `0x05c`, kind-6 slot, 1,024 bytes | `+0x000` email; `+0x105` `qcsUserId`; `+0x169` second email copy                             | NUL-padded ASCII                                  |
-| Type `0x04d`, kind-6 slot, 4,056 bytes | `+0x020` email; `+0x125` `qcsUserId`; 48-bit millisecond timestamps from `+0x13C`            | NUL-padded ASCII; u64 little-endian               |
-| Type `0x062`, kind-6 slot, 126 bytes   | u32 length at `+0x09`, email at `+0x0D`; u32 count at `+0x2C`, then a list of u16 item types | Length-prefixed ASCII                             |
+| Where                                  | Field                                                                                                                                                                    | Encoding                                          |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------- |
+| `KMS/KUN` stream                       | Whole stream                                                                                                                                                             | Email, ASCII, no terminator or length             |
+| `KMS/KRBDP` stream                     | `qcsUserId`                                                                                                                                                              | Decimal ASCII inside the stream's header metadata |
+| Type `0x05c`, kind-6 slot, 1,024 bytes | `+0x000` email; `+0x101` sign-in flags; `+0x105` `qcsUserId`; `+0x169` second email copy; `+0x26A` u64 last active dataset ID                                            | NUL-padded ASCII; u64 little-endian               |
+| Type `0x04d`, kind-6 slot, 4,096 bytes | `+0x020` email; `+0x125` `qcsUserId`; `+0x12D` u64 cloud dataset ID; sync times from `+0x018` and `+0x13C`                                                               | NUL-padded ASCII; u64 little-endian               |
+| Type `0x062`, kind-6 slot, 126 bytes   | u32 length at `+0x09`, email at `+0x0D`; u32 count at `+0x2C`, then a list of u16 account IDs (`0x0a3` `+0x04` handles) of accounts with cloud sync enabled (unverified) | Length-prefixed ASCII                             |
+| Type `0x039`, kind-6 slot, 204 bytes   | `+0x84` u64 cloud login ID; `+0x8C` 36-character GUID string of that login                                                                                               | ASCII GUID; u64 little-endian                     |
+
+### Type `0x04d` fields
+
+|              Offset | Width | Meaning                                                             |
+| ------------------: | ----: | ------------------------------------------------------------------- |
+|            `+0x000` |     4 | Flags                                                               |
+|            `+0x014` |     4 | Earliest date, as a [date](data-types.md)                           |
+|            `+0x018` |     8 | Last sync time, Unix seconds                                        |
+|            `+0x125` |     8 | `qcsUserId`                                                         |
+|            `+0x12D` |     8 | Cloud dataset ID                                                    |
+|            `+0x13A` |     2 | Last read configuration version                                     |
+|            `+0x13C` |     8 | Sync completed time, Unix milliseconds                              |
+| `+0x402 + 0x40 × i` |    16 | Token and count for sync resource *i* (token: server time, Unix ms) |
+
+### Cloud IDs
+
+The cloud dataset ID, the cloud login ID in `0x039`, the last active dataset
+ID and the institution login IDs in `0x187` are 64-bit values from one family.
+Bits 8–23 take a small set of shared values, so they look like a server field
+and not a per-object field. The last active dataset ID in `0x05c` can differ
+from the current dataset ID in `0x04d`.
 
 Each kind-6 type has one record per file (unverified). These records are not
 in a leaf chain (see [record index](record-index.md)). Older files have only
@@ -35,6 +57,20 @@ One 209-byte row per saved institution login.
 
 `.QEL` holds the same BID and login pairs as text, in the form `040F` + BID +
 login.
+
+## Institution login items (`0x187`)
+
+One item per saved cloud institution login, 2,040 bytes. Many are superseded:
+a BID can have many items.
+
+|  Offset | Width | Meaning                                                                                           |
+| ------: | ----: | ------------------------------------------------------------------------------------------------- |
+| `+0x04` |    16 | Changes between saves; role unknown                                                               |
+| `+0x14` |    20 | Cloud sync ID: u16 3, u16 `0x10` (institution login), 8 zero bytes, u64 cloud login ID at `+0x20` |
+| `+0x34` |     4 | [BID](accounts.md#financial-institution-id-bid)                                                   |
+
+The cloud login ID is assigned by the server. It does not increase with the
+item key.
 
 ## Telling them apart
 

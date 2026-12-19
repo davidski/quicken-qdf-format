@@ -50,16 +50,21 @@ Item *i* starts at `0x100 + i × 0x100`:
 
 Flags:
 
-| Bit      | Meaning                                                                                     |
-| -------- | ------------------------------------------------------------------------------------------- |
-| `0x0001` | Group row                                                                                   |
-| `0x0010` | Line is in the budget                                                                       |
-| `0x0020` | Parent row of a category                                                                    |
-| `0x0800` | Rollover enabled (unverified)                                                               |
-| `0x1000` | Income side: income categories, transfers in (kind `0x01`), paychecks, and their group rows |
-| `0x8000` | Parent's own remainder row ("Everything Else")                                              |
+| Bit      | Meaning                                                                                                                        |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `0x0001` | Group row                                                                                                                      |
+| `0x0002` | Income-direction marker on an account target: set on every kind `0x01` (transfer in) item, clear on kind `0x02` (transfer out) |
+| `0x0010` | Line is in the budget                                                                                                          |
+| `0x0020` | Parent row of a category                                                                                                       |
+| `0x0100` | Parent family: set on the parent, "Other" and remainder rows (likely)                                                          |
+| `0x0200` | Summary row: group rows and the parent's "Other" row (likely)                                                                  |
+| `0x0400` | Recognised but never seen                                                                                                      |
+| `0x0800` | Rollover enabled (unverified)                                                                                                  |
+| `0x1000` | Income side: income categories, transfers in (kind `0x01`), paychecks, and their group rows                                    |
+| `0x2000` | Seen only with `0x0800`, in one budget from 2020 on; meaning unknown                                                           |
+| `0x8000` | Parent's own remainder row ("Everything Else")                                                                                 |
 
-Other bits (for example `0x0002`, `0x0200`) are unknown. Parent and child
+Bit `0x0008` is unknown. It is set on a few parent rows. Parent and child
 category rows can both be present, so do not sum every row.
 
 ### Parent budgets
@@ -166,8 +171,13 @@ item lists after the user viewed budgets and closed the file without editing
 the budgets. The unmatched items were gone. Some of their monthly amount
 patterns had no exact match in the new lists.
 
-The exact trigger is unknown. The new lists alone cannot establish whether
-Quicken preserved the amounts under other targets.
+In two copies of one file taken three days apart, most year records in both
+budgets were rewritten to one shared item list. Every year in the later copy
+holds the same list. Items missing from the current list are dropped, and the
+new list's items are added. Retained items keep their flags and nearly all
+keep their amounts. Which action triggers the rewrite is unknown. The new lists
+alone cannot establish whether Quicken preserved the amounts under other
+targets.
 
 ## Example
 
@@ -183,7 +193,12 @@ Invented budget `Household`, ID 7, year 2025:
 With category groups 1 and 2 in use, the built-in groups get IDs 3 (loan
 payments), 4 (paychecks) and 5 (savings goals).
 
-The sign convention for expense amounts is unverified.
+Amounts carry the cash-flow sign. Outflows (expense categories, transfers out,
+loan payments) are negative. Inflows (income categories, transfers in, paycheck
+lines) are positive. This holds whatever the `0x1000` flag says: an expense
+category listed on the income side, such as a payroll deduction, is still
+negative. Quicken's budget views and reports print the magnitude. A few expense
+rows hold positive amounts (budgeted refunds).
 
 ## Open questions
 

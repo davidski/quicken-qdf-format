@@ -19,9 +19,9 @@ container with 4,096-byte sectors and 64-byte mini-sectors.
 
 A file may omit streams. `Attach` is empty when there are no attachments.
 The `KMS` streams are described only as far as [sign-in](sign-in.md) needs.
-The internal layouts of `.QEL` and `.QTX` are not documented. None of the
-other streams is a paged datastore: their lengths are not multiples of the page
-size.
+The internal layout of `.QTX` is not documented, and `.QEL` is described
+only [in outline](#online-store-qel). None of the other streams is a 4,112-byte
+paged datastore: their lengths are not multiples of that page size.
 
 ## Paged datastore (`.QDF`)
 
@@ -61,19 +61,37 @@ stream, not from the order of slots in `.QDF`.
 
 The stream starts with 12 `(u32 offset, u32 size)` pairs:
 
-| Pair | Section                                                                                                                      |
-| ---- | ---------------------------------------------------------------------------------------------------------------------------- |
-| 0–4  | List headers, 32 bytes each                                                                                                  |
-| 5–9  | Entries of lists 0–4, 5 bytes each: `u8` live flag (1), `u32` 1-based row number in the row table (not a register reference) |
-| 10   | Row header, 32 bytes; its fourth `u32` is the row capacity                                                                   |
-| 11   | Rows, 136 bytes each; unused capacity is zero-filled                                                                         |
+| Pair | Section                                                                                                                             |
+| ---- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| 0–4  | List headers, 32 bytes each                                                                                                         |
+| 5–9  | Entries of lists 0–4, 5 bytes each: `u8` live flag (1), `u32` 1-based row number in the row table (not a register reference)        |
+| 10   | Row header, 32 bytes: `u32` 0, 136, 136, capacity, 8, unused rows at the end of the table, the head of the freed-row chain (0), 481 |
+| 11   | Rows, 136 bytes each; unused capacity is zero-filled                                                                                |
 
 List entries name rows by their position in the row table, counting from 1.
 Rows are kept in register-reference order, but references have gaps, so a
 row's number and its reference usually differ.
 
-A list header is eight `u32`. The third is the live entry count and the
-fourth is the capacity. With capacity *n*, the stream is `288 + 161 × n` bytes.
+A list header is eight `u32`:
+
+|  Field | Meaning                                                                    |
+| -----: | -------------------------------------------------------------------------- |
+|      0 | Payload bytes per entry, 4                                                 |
+|      1 | Entry size, 5                                                              |
+|      2 | Live entry count                                                           |
+|      3 | Capacity                                                                   |
+|      4 | Maximum capacity, `0x7FFFFFFF`                                             |
+|      5 | Growth step, 8                                                             |
+|      6 | Unused slots at the end of the table                                       |
+|      7 | Head of the chain of freed slots inside the used range; 0 = none           |
+
+In a freshly built index the unused slots equal the capacity minus the row
+count, so a 7-row file at capacity 8 holds 1. The row header's sixth `u32` is
+the same count for rows, its seventh is the head of the freed-row chain, and
+its last, 481, is the number of 136-byte rows in 64 KiB. Quicken does not check
+the two counters when it loads a trusted index.
+
+With capacity *n*, the stream is `288 + 161 × n` bytes.
 The sections are packed in order: each list's header followed by its entries,
 then the row header and the rows. A table with every row slot used is valid.
 
@@ -92,6 +110,12 @@ it there means:
 
 Writers rewriting `.IDX` may leave each row's `+0x54` pointer as zero.
 
+A row is the five key blobs of the `0x0f7` register record followed by 14
+cached record pointers. Every field before `+0x50` is a copy of register-record
+bytes: key 0 at `+0x00` (4 bytes), key 1 at `+0x04` (16 bytes, the record's
+first 16 bytes), key 2 at `+0x14` (20 bytes, the record's `+0x10` to `+0x23`),
+key 3 at `+0x28` (20 bytes) and key 4 at `+0x3C` (20 bytes).
+
 Each row has these fields:
 
 | Row offset                | Type        | Field                                                                          |
@@ -107,15 +131,21 @@ Each row has these fields:
 | `+0x60`                   | u32         | Record pointer to the split-line (`0x0b3`) slot on split rows, or 0            |
 | `+0x68`                   | u32         | Record pointer to the `0x128` slot on split rows, or 0                         |
 
+The 14 record pointers run from `+0x50` to `+0x87`, one per type of the
+register family: `0x0f7`, `0x0f8`, `0x0b1`, `0x0b2`, `0x0b3`, `0x0b4`, `0x128`,
+`0x0b5`, `0x0b6`, `0x0f9`, `0x113`, `0x123`, `0x127`, `0x14e`. A nonzero pointer
+resolves to a slot tagged with its type whose body begins with the row's own
+reference. Most are 0 in a rewritten index.
+
 Each list is ordered by these keys:
 
-| List | Order                                                                                                                                                 |
-| ---- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 0    | Register reference                                                                                                                                    |
-| 1    | Account, date, sort key, register reference: the register display order                                                                               |
-| 3    | Security reference (row `+0x28`, unsigned), then account, date, sort key, register reference. Rows with no security (0) come first, in register order |
-| 2    | Unknown; any order is accepted                                                                                                                        |
-| 4    | Payee string ID, then date; equal keys are not ordered further, so the order of ties varies                                                           |
+| List | Order                                                                                                                                                                                                                  |
+| ---- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 0    | Register reference                                                                                                                                                                                                     |
+| 1    | Account, date, sort key, register reference: the register display order                                                                                                                                                |
+| 3    | Security reference (row `+0x28`, unsigned), then account, date, sort key, register reference. Rows with no security (0) come first, in register order                                                                  |
+| 2    | Bytes `+0x10` to `+0x23` of the register record (the cloud sync ID), compared as an unsigned byte string, ascending. Equal keys are not ordered further, so ties depend on insertion history. All-zero keys come first |
+| 4    | Payee string ID, then date; equal keys are not ordered further, so the order of ties varies                                                                                                                            |
 
 ### Cache digest
 
@@ -138,6 +168,31 @@ When the cache is used, the date copies and lists 1 and 3 must agree with the
 `0x0f7` rows, and each `+0x50` pointer must resolve to its row's slot. See
 [register dates](transactions.md#register-dates) for the other fields that
 carry a register date.
+
+## Online store (`.QEL`)
+
+`.QEL` is plaintext and is a paged store of its own, unrelated to the
+datastore.
+
+- **Pages.** 1,024 bytes. The stream length is a multiple of 1,024, never of
+  4,112.
+- **Page 0.** The first 64 bytes are 16 `u32` words. Eight of them (words 1, 4,
+  5, 6, 8, 10, 12 and 14) each hold one ASCII character, and in that order they
+  spell `VALIDAT1`. Word 15 is `0xFFFFFFFF`. Words 0, 3, 7, 9, 11 and 13 vary
+  with the file's size and are probably counts or page pointers (unverified).
+- **Version banner.** At `+0x60`, NUL-terminated ASCII, for example `1.22
+  Rebuilt (OK) on 20250101 12:00:00`. The date is that of the last Validate and
+  Repair. A store that was never rebuilt probably reads `Created on` and a date
+  instead of the status text (unverified).
+- **Data pages.** They begin with link words (such as `01000000 ffffffff`),
+  which suggests linked or tree pages. Records carry tag bytes such as `fa 31
+  xx`. The saved institution login pairs (`040F` + BID + login) live here, see
+  [sign-in](sign-in.md).
+- **Records.** A record is keyed by a type (a 16-bit value) and a 32-bit key.
+
+The page and record layouts are not documented. Validate and Repair checks and
+rebuilds the store. A file written by an older Quicken kept a separate index for
+it, and a current file has no such stream.
 
 ## QPH price history
 

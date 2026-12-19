@@ -44,7 +44,7 @@ vehicle for an asset and identifies an internal account for investments.
 
 | Family | Meaning     | Selected subtypes                               |
 | -----: | ----------- | ----------------------------------------------- |
-|      3 | Banking     | 1 savings (unverified)                          |
+|      3 | Banking     | 1 savings, any other value checking             |
 |      4 | Credit card |                                                 |
 |      5 | Cash        |                                                 |
 |      6 | Asset       | 3 house, 5 vehicle                              |
@@ -53,14 +53,17 @@ vehicle for an asset and identifies an internal account for investments.
 
 ### Investments
 
-| Subtype | Meaning                                  |
-| ------: | ---------------------------------------- |
-|       0 | Brokerage                                |
-|       1 | 401(k)                                   |
-|       2 | IRA family                               |
-|       3 | Dividend reinvestment plan (unverified)  |
-|       5 | Internal tax impact account              |
-|       8 | 529 plan (unverified)                    |
+| Subtype | Meaning                                                   |
+| ------: | --------------------------------------------------------- |
+|       0 | Brokerage (also shown for 4 to 7 and for values above 12) |
+|       1 | 401(k), Roth 401(k) or 403(b)                             |
+|       2 | IRA family                                                |
+|       3 | Dividend reinvestment plan (DRIP)                         |
+|       5 | Internal tax impact account (shown as Brokerage)          |
+|       8 | 529 plan                                                  |
+|    9–12 | Other investments                                         |
+
+DRIP, 529 and subtypes 9 to 12 are not in any sample file.
 
 Single mutual fund status is an independent flag. An account can have
 subtype 2 and this flag set (see [account flags](#account-flags)). Preserve
@@ -79,10 +82,12 @@ from the account name.
 |     0 | IRA, unspecified           |
 |     1 | Traditional IRA            |
 |     2 | Roth IRA                   |
-|     3 | Coverdell ESA (unverified) |
-|     4 | Keogh (unverified)         |
-|     5 | SEP IRA (unverified)       |
-|     6 | SIMPLE IRA (unverified)    |
+|     3 | Coverdell ESA              |
+|     4 | Keogh                      |
+|     5 | SEP IRA                    |
+|     6 | SIMPLE IRA                 |
+
+Other values have no name. Designations 3 to 6 are not in any sample file.
 
 ## Account flags
 
@@ -150,26 +155,60 @@ by its `0x0a3` record key.
 account record key. It holds the most recent statement, including one that is
 still in progress.
 
-| Offset  | Width | Meaning                                                                                     |
-| ------- | ----: | ------------------------------------------------------------------------------------------- |
-| `+0x00` |     4 | Account record key                                                                          |
-| `+0x5C` |     4 | Statement ending date; 0 = never reconciled                                                 |
-| `+0x60` |     4 | Probably the next statement date to suggest; `+0x64` repeats it                             |
-| `+0x68` |     8 | Statement ending balance, i64 cents. Zero on investment accounts                            |
+| Offset  | Width | Meaning                                                                                                        |
+| ------- | ----: | -------------------------------------------------------------------------------------------------------------- |
+| `+0x00` |     4 | Account record key                                                                                             |
+| `+0x04` |     4 | String ID of a text box on the Bank Statement Information page; 0 in files seen                                |
+| `+0x08` |     4 | String ID, as above; 0 in files seen                                                                           |
+| `+0x0C` |     4 | String ID, as above; 0 in files seen                                                                           |
+| `+0x10` | 6 × 4 | Six more string IDs of that page; 0 in files seen                                                              |
+| `+0x28` |     8 | Service-charge amount, i64 cents; 0 in files seen, reset to 0 on Finish                                        |
+| `+0x30` |     2 | Credit card: statement date in the old packed form (day + 32 × month + 512 × (year − 1900)). Other accounts: 0 |
+| `+0x34` |     2 | Service-charge category handle (credit card: a second old-form date, meaning unknown)                          |
+| `+0x38` |     8 | Interest-earned amount, i64 cents (credit card: finance charge); 0 in files seen                               |
+| `+0x40` |     2 | High word of the interest category pair; 0 on banking accounts                                                 |
+| `+0x44` |     2 | Interest-earned category handle (credit cards use an expense category, others an income one)                   |
+| `+0x48` |     4 | Balance-adjustment category or account handle                                                                  |
+| `+0x50` |     4 | Second category pair read with it; the low half holds a handle                                                 |
+| `+0x58` |     2 | Choice of adjustment option, 0 to 3                                                                            |
+| `+0x5A` |     2 | Account handle chosen for the adjustment                                                                       |
+| `+0x5C` |     4 | Statement ending date; 0 = never reconciled                                                                    |
+| `+0x60` |     4 | Service-charge date, kept for the next reconcile                                                               |
+| `+0x64` |     4 | Interest-earned date, kept for the next reconcile                                                              |
+| `+0x68` |     8 | Statement ending balance, i64 cents. Zero on investment accounts                                               |
+| `+0x70` |     8 | Investment accounts only; 0 in files seen                                                                      |
+| `+0x78` |     8 | Investment accounts only; 0 in files seen                                                                      |
+
+After Finish, `+0x60` and `+0x64` each move forward one calendar month and the
+two amounts reset to 0. Until then they hold the day of the reconcile. With
+nothing entered, both default to the statement ending date. Credit cards leave
+both at 0. The category and option fields at `+0x30` to `+0x5A` are likely
+readings. Bytes from `+0x80` are zero.
 
 **Statement history (`0x09c`).** One 100-byte record per completed
 reconciliation. An unfinished reconciliation adds none.
 
-| Offset  | Width | Meaning                                                                      |
-| ------- | ----: | ---------------------------------------------------------------------------- |
-| `+0x00` |     4 | Record key                                                                   |
-| `+0x04` |     4 | Account record key; may name an account that no longer exists                |
-| `+0x08` |     4 | Date of the latest row marked in that reconciliation, not the statement date |
-| `+0x10` |     8 | Statement opening balance, i64 cents                                         |
-| `+0x18` |     8 | Statement ending balance, i64 cents                                          |
+| Offset  | Width | Meaning                                                                           |
+| ------- | ----: | --------------------------------------------------------------------------------- |
+| `+0x00` |     4 | Record key                                                                        |
+| `+0x04` |     4 | Account record key; may name an account that no longer exists                     |
+| `+0x08` |     4 | Statement date as Quicken lists it (below)                                        |
+| `+0x0C` |     4 | Statement period start date; often `0xFFFF0C02` or `0x00000102`, which mean unset |
+| `+0x10` |     8 | Statement opening balance, i64 cents                                              |
+| `+0x18` |     8 | Statement ending balance, i64 cents                                               |
+
+`+0x08` is the statement ending date on online accounts. On every other account
+it is the date of the latest row marked in that reconciliation. The ending dates
+of past statements of those other accounts are not stored. Only the current
+statement's ending date is kept, in `0x0a6` `+0x5C`.
+
+`+0x20` is a flag word, 0 in every sample. All other bytes are zero.
+
+The companion `0x0f8` of a reconciled row holds the key of its statement at
+`+0x48`. 0 means none.
 
 For one account, each record's opening balance normally equals the previous
-record's ending balance. The other bytes are unknown.
+record's ending balance.
 
 Example (invented): an account first reconciled to a statement dated
 2025-01-31 with opening balance 5,000.00 and ending balance 7,126.55 has

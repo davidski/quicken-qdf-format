@@ -4,118 +4,125 @@ Unresolved points, grouped by page. Each page links here.
 
 ## [Container](container.md)
 
-- Internal layouts of `.QEL` and `.QTX`.
-- `.IDX`: the order of list 2, the list-header counters, and the row bytes
-  not in the row table.
+- Internal layout of `.QTX`, and the page and record layouts of `.QEL`.
+- What the register record's bytes `+0x10` to `+0x23` hold beyond the cloud
+  sync ID, and what the `0x099` records that repeat it are.
+- How Quicken treats a list that has a dead slot inside its used range.
+  No file seen has one.
 
 ## [Record index](record-index.md)
 
-- Meaning of `seq` ≥ 1 records.
+- Contents of `0x0cd` records with `seq` ≥ 1, and what the `0x0cd` type is.
 - Whether files with freed leaf pages need the chain walk rather than a scan
   of all kind-8 pages.
-- Kind 1 and kind 3 pages.
+- A file with a non-empty free-page list. None has been seen.
 
 ## [String pool](strings.md)
 
-- The `+0x04` field.
-- Whether `+0x08` is a reference count.
+- Which record types reference strings without being counted by a recount.
 
 ## [Transactions](transactions.md)
 
-- Layout of `0x0b3` records with sequence 1 and higher.
 - Other `0x0f7` flag bits and unknown bytes.
-- Meaning of `0x0f8` `+0xE0` on actions other than `Added`.
+- Meaning of `0x0f8` `+0xE0` on actions other than `Added`, including
+  reinvested dividends dated earlier than the row and contributions dated
+  months later.
+- What the target shares in `0x0f8` `+0x118` mean, and bits 7 and 24 of the
+  `0x0f7` flags (both common).
 - Names of investment action codes not seen in files.
-- Why investment rows hold 0, 10000 or −1 in the `0x0f7` sort key `+0x0A`.
-- Check-number codes −2, −3 and −10, and the text shown for −11.
+- Who writes check-number codes −2 and −10, and whether −11 shows `OXfr`.
+- Whether placeholder entries (flag bit 18) relate to lot assignments.
 
 ## [Accounts](accounts.md)
 
-- Investment subtypes and IRA designations marked unverified.
-- Where a past statement's ending date is stored. `0x09c` keeps only the date
-  of the latest marked row.
-- `0x0a6 +0x60` (probable next statement date) and the other `0x0a6` and
-  `0x09c` bytes.
+- The meaning of `0x09c` `+0x20`, and of the high words of the `0x0a6`
+  category pairs on accounts other than credit cards.
+- Whether `0x09c` `+0x08` on an online account is the statement ending date, as
+  expected.
 
 ## [Categories](categories.md)
 
-- Meaning of the three-character code in tax-line labels.
+- Meaning of the second and third characters of the code in tax-line labels.
+- Which category type value (0 or 1) is income, and the high nibble of
+  `0x080 +0x2A9`.
 
 ## [Securities](securities.md)
 
-- Unknown `0x0f2` bytes, including where the bond type is stored and a second
-  12-byte percentage table at `+0xF4` that also sums to 100.
-- Some `.QPH` prefix and row bytes.
-- Meaning of the `.QPH` row values 0, 10, 40, 50 and 60 at `+0x08`.
-- Layout of the split ratio in `.QPH` split rows.
+- Unknown `0x0f2` bytes: `+0x104`, `+0x116`, `+0x12D`, `+0x146` to `+0x165` and
+  those from `+0x186`. Whether the older asset mix at `+0xF4` is ever
+  rewritten, and what it holds on an option.
+- Coupon rate, yield and back load: no file seen has a nonzero value.
+- Where the `.QPH` price types 0, 30, 40 and 50 at `+0x08` come from, and which
+  of two rows for the same date Quicken itself keeps.
 
 ## [Loans](loans.md)
 
-- Meaning of the calculation method at `+0x28` and of `+0x2A`.
-- Fields between `+0x79` and `+0x86` and after `+0x9F8`, which may hold the
-  compounding period, payment-period type or a balloon setting.
+- Fields `+0x1E` (second length, perhaps a balloon term), `+0x2E`, `+0x7D`,
+  `+0x81` (reminder mode), `+0x85`, the 24 bytes from `+0x89`, `+0x9F9`,
+  `+0x9FB` and `+0x9FC`.
+- The text that `+0x79` points to, and why some loans store 0 at `+0x2A`
+  although they have a split line 1.
 - Whether extra principal is folded into split line 0 and the following
   `0x0cc` payment after it changes.
 - Online, adjustable-rate and asset-linked loans were not observed.
 
 ## [Budgets](budgets.md)
 
-- Target flag bits other than those documented, for example `0x0002` and `0x0200`.
-- What triggers historical budget maintenance.
-- The sign convention for expense amounts.
+- Target flag bits `0x0008` and `0x2000`, and whether `0x0100` and `0x0400` have
+  effects of their own.
+- What triggers historical budget maintenance, which rewrites every year's item
+  list to a single current list.
 
 ## [Paychecks](paychecks.md)
 
-- Line types 3, 4 and other values.
+- The role of line types 4 and 5, and whether types above 6 exist.
 - Whether layouts and `+0x150` are stable across builds.
-- What other `+0x150` values point to.
-- Whether `0x0f8` and `0x0f7` refs always match.
-- Name field length (at most 67 bytes if it ends at `+0x47`, unverified).
+- The `u16` at `+0x45` of the definition.
 
 ## [Saved reports](saved-reports.md)
 
-- Most component words and the filter trailer.
-- Report type number to name mapping.
-- Width of each group capacity entry.
-- A category group with filter-word bit 1 clear, and how categories created after
-  saving are marked.
+- Most component words, and header words `+0x08`, `+0x0C` and `+0x20` to `+0x2C`.
+- Report type number to name mapping beyond the types seen.
+- Whether a saved report treats categories created after saving as new when
+  viewed as saved. The filter itself does not mark them.
 
 ## [Scheduled and memorized transactions](scheduled-transactions.md)
 
-- The unmapped bytes of `0x0fc` and `0x105`.
-- Roles of the associated and companion types, including `0x0fe` and `0x101`.
-- Whether `0x100` records with sequence number 1 or higher continue a split
-  schedule beyond 10 lines.
-- Amount type 4 and how its amount is computed, and the meaning of amount type 3.
-- `0x105` `+0x0E` nonzero: whether the amount is then held outside the record.
-- `0x105` `+0x66` bit 7: per-occurrence amount overrides.
-- Whether a loan payment schedule's shown amount comes from the loan rather
-  than the stored amount.
-- The method name for transaction type 5.
-- Whether `0x0fc` flag bit 0 (`+0x5F`) marks a split schedule that has no
-  split lines.
-- Schedule groups and their link to memorized transactions.
-- What decides whether several transfer lines of one split to the same
-  account share one counterpart row or get one each.
+- The contents of the `0x0fe` body and the `0x101` line extensions. All are zero
+  in files seen, apart from the `0x101` line count.
+- The meaning of `0x105` `+0x20` values 1 and 2, the `+0xF4` status byte, the
+  online bill flag bits, and the unnamed bytes of the frequency block.
+- Which `0x105` `+0x66` bits other than 6 to 10, 12, 13 and 14 are used.
+- How a loan payment schedule's amount is computed when it matches the loan's
+  next payment. No file seen has a matching case.
+- How an amount type 5 schedule differs from type 0, if at all.
+- The text shown for a live schedule of transaction type 5.
+- The exact condition for investing transfer lines of one split to share a
+  counterpart row.
+- Whether the `0x100` sequence 1 and higher records, `0x121`, and group
+  schedules match the documented layout. No file seen has a group schedule or a
+  split schedule over ten lines.
 
 ## [Memorized transactions](memorized-transactions.md)
 
 - `0x10f` flag word A bits 25–26 (always set) and the meaning of the other
   transaction-type values.
 - `0x107 +0x12C` on banking rows of older files.
-- `0x106 +0x10` to `+0x23`, and `0x107 +0x28`, `+0xC0` and `+0xC8`.
+- `0x107 +0x28`, `+0xC0` and `+0xC8`.
 - `0x156` object classes 0, 8 and 9, and the flag at `+0x20`.
-- Whether removing a `0x106` row also removes its `0x10a` records.
 
 ## [Transaction notes, flags and attachments](transaction-annotations.md)
 
 - Flag colors other than Green.
-- `0x14e` entry `+0x08`, `0x14d` `+0x52A`, and the `0x14f`/`0x150` variants.
+- The `0x14f`/`0x150` variants.
 - Cloud-only attachments (location ≠ 0).
 
 ## [Sign-in records](sign-in.md)
 
-- Meaning of the other 64-bit IDs in `0x05c` (`+0x26A`) and `0x04d` (`+0x12D`).
-- Whether the `0x062` item-type list is the set of types synced to the cloud.
+- Bit 8 of the `0x05c` flags, `+0x165`, and the first 128 bytes of `0x039`.
+- The role of `0x187` `+0x04` through `+0x13`, and of its other fields after
+  `+0x20`.
+- Which `0x04d` token slots belong to which synced resource.
+- Whether the `0x062` list is exactly the accounts with cloud sync enabled.
 - The `0x0f5` bytes from `+0x4A`.
 - Behavior after signing out of the Quicken ID or changing its email.

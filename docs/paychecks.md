@@ -18,7 +18,8 @@ Item size 2,561 bytes.
 |  Offset | Width | Meaning                                                      |
 | ------: | ----: | ------------------------------------------------------------ |
 | `+0x00` |     4 | Record ID                                                    |
-| `+0x04` |   n/a | Name, Windows-1252, NUL-terminated                           |
+| `+0x04` |    65 | Name, Windows-1252, NUL-terminated (at most 64 characters)   |
+| `+0x45` |     2 | Unknown word (8 in the one record seen)                      |
 | `+0x47` |     8 | Gross amount; used when the line count is 0                  |
 | `+0x53` |     4 | Paycheck ID; budgets and register rows use this, not `+0x00` |
 | `+0x5B` |     2 | Line count                                                   |
@@ -34,12 +35,20 @@ Line *i* starts at `0x61 + i × 0x4D`:
 | `+0x0C` |     8 | Amount                                   |
 | `+0x14` |     2 | Flags; line type is `(flags >> 6) & 0xf` |
 
-| Line type | Meaning                                                      | Target   |
-| --------: | ------------------------------------------------------------ | -------- |
-|         1 | Gross pay; gross is the sum of type-1 lines                  | category |
-|         2 | Retirement-account contribution                              | account  |
-|         6 | Retirement-account contribution (employer match, unverified) | account  |
-|      3, 4 | Unknown                                                      | unknown  |
+| Line type | Meaning                                                                                                                                  | Target              |
+| --------: | ---------------------------------------------------------------------------------------------------------------------------------------- | ------------------- |
+|         0 | Not a paycheck line (an ordinary split line)                                                                                             | any                 |
+|         1 | Gross pay; gross is the sum of type-1 lines                                                                                              | category            |
+|         2 | Employee deduction or contribution; negative amount. Flag bit `0x08` marks a 401(k) contribution                                         | account or category |
+|         3 | Tax or other deduction; negative amount (unverified)                                                                                     | category            |
+|         4 | Another deduction; negative amount (unverified)                                                                                          | account or category |
+|         5 | Not part of the net deposit, like type 0 (unverified, not seen)                                                                          | unknown             |
+|         6 | Employer-paid contribution: a transfer to the plan account (negative) and an offsetting income line (positive). Flag bit `0x10` marks it | account or category |
+
+The same type field appears on the split lines of paycheck register rows
+(`0x0b3`). A paycheck deposit's amount is the sum of the line amounts whose
+type is neither 0 nor 5. Lines sort by type, then target. Types 7 to 15 are not
+seen.
 
 Targets of other types resolve through the `0x080` catalog as categories,
 except where noted. Layout observed with build 27.1.69.53. Other builds are
@@ -48,7 +57,8 @@ unverified.
 ## Register link (`0x0f8` `+0x150`)
 
 `0x0f8` is the 360-byte companion of `0x0f7`. Records pair by record ID:
-`0x0f8` `+0x00` holds the same transaction ref as `0x0f7` `+0x00`.
+`0x0f8` `+0x00` holds the same transaction ref as `0x0f7` `+0x00`. Every
+pair seen matches. A register row with account handle 0 can have no companion.
 
 | Type    |   Offset | Width | Meaning                                                               |
 | ------- | -------: | ----: | --------------------------------------------------------------------- |
@@ -63,7 +73,15 @@ A register row is a paycheck deposit when bit 15 of its `0x0f7` flags
   namespace. Read it as a paycheck link only when bit 15 is set.
 - A row with bit 15 set whose `+0x150` names no `0x0c6` record belongs to a
   paycheck whose definition was deleted.
-- A row with bit 15 set can also have `+0x150` = 0.
+- A row with bit 15 set can also have `+0x150` = 0. This includes a single
+  instance in an otherwise regular series.
+- Bit-15 rows whose `+0x150` names no `0x0c6` record form contiguous series
+  of pay dates, one series per former definition. The series chain in time and
+  none has the current paycheck's payee.
+- Other rows with a nonzero `+0x150` hold scheduled-transaction IDs. Some name
+  a current schedule, and many name schedules that no longer exist.
+- Instances of one paycheck fall on the 15th or the month end, or up to 5 days
+  earlier when that day is a weekend or holiday.
 - A `+0x150` value that happens to equal a `0x0c6` record ID (`+0x00`) is not
   a paycheck link.
 

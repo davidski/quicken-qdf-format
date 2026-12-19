@@ -13,7 +13,7 @@ The leaf record ID is the string ID. Each string fits in one slot.
 | ------: | ----: | --------------------------------------------------------------------------------------------------- |
 | `+0x00` |     4 | String ID; equals the leaf record ID                                                                |
 | `+0x04` |     4 | Text hash; see [below](#hash)                                                                       |
-| `+0x08` |     2 | Usage count, never zero; not a strict reference count. An unreferenced string can keep a count of 1 |
+| `+0x08` |     2 | Usage count, never zero; see [below](#usage-count). An unreferenced string can keep a count of 1    |
 | `+0x0A` |   n/a | Text, NUL-terminated                                                                                |
 
 - **Encoding:** Windows-1252. The five unassigned bytes map to the same code
@@ -24,9 +24,7 @@ The leaf record ID is the string ID. Each string fits in one slot.
   references.
 - **Category marker:** a leading `=` is part of the stored text.
 - **Control characters:** text may contain CR, LF or tab.
-- **Usage count:** each register row adds one to its payee and memo strings,
-  so a transfer pair adds two. Deleting a row removes one. Memorized
-  transactions add uses too. Validate and Repair does not recompute it.
+- **Usage count:** see [below](#usage-count).
 
 A tag-`0x8000` slot can also appear on a kind-6 page. No leaf points at it and
 it does not follow this layout. It is not part of the pool.
@@ -45,11 +43,37 @@ for tail byte i (0..2):   hash[1 + i] ^= tail[i]
 
 Examples: `Bond` → `42 6f 6e 64`, and `CD` → `00 43 44 00`.
 
+## Usage count
+
+Each register row adds one to its payee and memo strings, so a transfer pair
+adds two. Deleting a row removes one. Memorized transactions add uses too.
+
+The count is an interning count, not an exact reference count:
+
+- Adding text that already exists raises the count of the existing string and
+  reuses its ID. New text starts at 1.
+- Removing a use lowers the count but never writes 0. The count stops at 1,
+  so an unreferenced string keeps 1.
+- Re-adding identical text raises the count with no new reference.
+- Validate and Repair recounts references in the register rows, split lines,
+  accounts, securities, and scheduled and memorized transactions. It only
+  raises a count. It never lowers one.
+- Some record types reference strings but are not recounted. Counts are
+  therefore often higher than the recount, and never lower.
+
+A reader should treat the count as at least the number of known references.
+
 ## Sentinel `0xFFFFFFFF`
 
 Record fields can hold `0xFFFFFFFF` as a string ID, but no pool record has that
-ID. Quicken shows the text of ID 2047 (`0xFFFFFFFF & 0x7FF`) for it. Whether that
-is masking or a coincidence is unverified. Treat the ID as "no string".
+ID. It reads as the text `N/A`. This is a fixed text and not a lookup into the
+pool. The same text is also stored under pool ID 2047, which is a coincidence.
+Treat the ID as "no string".
+
+Two other IDs are special. ID 0 reads as empty text. Any ID with no pool
+record reads as empty text. A valid file has no pool record keyed 0 or
+`0xFFFFFFFF`. Text over 512 characters cannot be stored, and a field that
+tried to hold it carries `0xFFFFFFFF`.
 
 ## Open questions
 

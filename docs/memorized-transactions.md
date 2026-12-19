@@ -25,6 +25,7 @@ these differences:
 | `+0x00` |     4 | Memorized reference (the key)                                                                    |
 | `+0x04` |     2 | Account handle; **0 = not tied to an account**                                                   |
 | `+0x06` |     4 | Date last used: the date of the transaction when it was last memorized (day, month, year − 1900) |
+| `+0x10` |    20 | Cloud sync ID, as on register rows; all zero in files seen                                       |
 | `+0x24` |     8 | Amount, signed cents                                                                             |
 | `+0x2C` |    13 | Check-number text, as on register rows                                                           |
 | `+0x4E` |     4 | Category handle, or the account handle for a transfer; on a split, the first line's category     |
@@ -56,6 +57,10 @@ Rows added by QIF import are not memorized. A payee can hold several memorized
 rows (by default at most 50). When the limit is reached, the oldest unlocked
 row is replaced.
 
+Removing a memorized row also removes its `0x107` and `0x10f` records and all
+sequences of its `0x10a` records. No example of a removed memorized split was
+available, so this is unverified for splits.
+
 ## Companion body (`0x107`)
 
 The memorized counterpart of the register
@@ -83,20 +88,20 @@ Other bytes are zero in every file seen.
 
 Flag word A:
 
-| Bits  | Mask         | Meaning                                                    |
-| ----- | ------------ | ---------------------------------------------------------- |
-| 0–3   | `0x0000000F` | Scheduled-transaction group (0 = none)                     |
-| 4–5   | `0x00000030` | Transaction type: 2 = payment, 3 = deposit                 |
-| 6     | `0x00000040` | Mark as cleared off; set exactly when `0x106 +0x5F` is 0   |
-| 13    | `0x00002000` | Has a category                                             |
-| 14    | `0x00004000` | Electronic payment (with transaction type 1)               |
-| 15    | `0x00008000` | Split amounts are percentages                              |
-| 16–19 | `0x000F0000` | Last scheduled group                                       |
-| 20    | `0x00100000` | Amortize                                                   |
-| 23    | `0x00800000` | Locked: QuickFill does not overwrite or replace the row    |
-| 24    | `0x01000000` | Show on calendar                                           |
-| 25–26 | `0x06000000` | Always set; meaning unknown                                |
-| 27    | `0x08000000` | Never auto-categorize; the same on every row of one payee  |
+| Bits  | Mask         | Meaning                                                                             |
+| ----- | ------------ | ----------------------------------------------------------------------------------- |
+| 0–3   | `0x0000000F` | [Scheduled-transaction group](scheduled-transactions.md#schedule-groups) (0 = none) |
+| 4–5   | `0x00000030` | Transaction type: 2 = payment, 3 = deposit                                          |
+| 6     | `0x00000040` | Mark as cleared off; set exactly when `0x106 +0x5F` is 0                            |
+| 13    | `0x00002000` | Has a category                                                                      |
+| 14    | `0x00004000` | Electronic payment (with transaction type 1)                                        |
+| 15    | `0x00008000` | Split amounts are percentages                                                       |
+| 16–19 | `0x000F0000` | Last scheduled group                                                                |
+| 20    | `0x00100000` | Amortize                                                                            |
+| 23    | `0x00800000` | Locked: QuickFill does not overwrite or replace the row                             |
+| 24    | `0x01000000` | Show on calendar                                                                    |
+| 25–26 | `0x06000000` | Always set; meaning unknown                                                         |
+| 27    | `0x08000000` | Never auto-categorize; the same on every row of one payee                           |
 
 A row the user memorizes explicitly is locked and on the calendar. Rows
 memorized automatically from register entry are not locked.
@@ -142,6 +147,9 @@ Object classes:
 |    11 | Memorized split line   |
 
 Re-memorizing moves the class-5 entry to the new key.
+
+The cloud sync ID at `0x106 +0x10` is a different identifier from the class-5
+GUID. The `0x10f` record has no sync ID of its own.
 
 ## Open questions
 
