@@ -51,8 +51,8 @@ Unresolved points, grouped by page. Each page links here.
 
 ## [Securities](securities.md)
 
-- Unknown `0x0f2` bytes: `+0x104`, `+0x116`, `+0x12D`, `+0x146` to `+0x165` and
-  those from `+0x186`. Whether the older asset mix at `+0xF4` is ever
+- Unknown `0x0f2` bytes: `+0x104`, `+0x116`, `+0x12D` and `+0x146` to `+0x165`.
+  Whether the older asset mix at `+0xF4` is ever
   rewritten, and what it holds on an option.
 - Coupon rate, yield and back load: no file seen has a nonzero value.
 - Where the `.QPH` price types 0, 30, 40 and 50 at `+0x08` come from, and which
