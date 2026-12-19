@@ -27,23 +27,36 @@ handle (see [budgets](budgets.md#target-kind)).
 
 Item size 2,560 bytes.
 
-|   Offset | Width | Meaning                                                                              |
-| -------: | ----: | ------------------------------------------------------------------------------------ |
-|  `+0x00` |     4 | Loan ID; `0x0cc` rows join on it                                                     |
-|  `+0x04` |     2 | Loan account handle                                                                  |
-|  `+0x12` |     8 | Original balance                                                                     |
-|  `+0x1A` |     4 | Original length in hundredths of a year; `1500` is 15 years (unverified)             |
-|  `+0x22` |     2 | Payments per year                                                                    |
-|  `+0x24` |     4 | Opening date                                                                         |
-|  `+0x28` |     2 | Calculation method; values 0 and 2 seen, meaning unknown (unverified)                |
-|  `+0x2A` |     2 | Category handle, or 0; can equal split line 1's category; meaning unknown            |
-|  `+0x32` |     2 | Payment object: 0 = scheduled transaction (`0x0fc`), 1 = memorized (`0x106`)         |
-|  `+0x34` |     4 | Payment date at the last loan save; probably the next payment date then (unverified) |
-|  `+0x38` |    65 | Payee (lender), Windows-1252, NUL-terminated                                         |
-|  `+0x87` |     2 | Handle of the account the payment comes from                                         |
-|  `+0xA1` |     2 | Split line count                                                                     |
-|  `+0xA3` |   n/a | Split lines, 77 bytes (`0x4D`) each                                                  |
-| `+0x9F6` |     2 | Number of `0x0cc` rows for this loan                                                 |
+|   Offset | Width | Meaning                                                                                        |
+| -------: | ----: | ---------------------------------------------------------------------------------------------- |
+|  `+0x00` |     4 | Loan ID; `0x0cc` rows join on it                                                               |
+|  `+0x04` |     2 | Loan account handle                                                                            |
+|  `+0x12` |     8 | Original balance                                                                               |
+|  `+0x1A` |     4 | Original length in hundredths of the unit at `+0x9F8`; `1500` is 15 years                      |
+|  `+0x1E` |     4 | Second length in the unit at `+0x9FA`; always 0 in files seen                                  |
+|  `+0x22` |     2 | Payments per year                                                                              |
+|  `+0x24` |     4 | Opening date                                                                                   |
+|  `+0x28` |     2 | Compounding period: 0 monthly, 1 semi-annually, 2 daily                                        |
+|  `+0x2A` |     4 | Interest category handle: the category of split line 1 when saved with 2 or more lines, else 0 |
+|  `+0x2E` |     4 | Unknown; always 0 in files seen                                                                |
+|  `+0x32` |     2 | Payment object: 0 = scheduled transaction (`0x0fc`), 1 = memorized (`0x106`)                   |
+|  `+0x34` |     4 | Payment date at the last loan save; probably the next payment date then (unverified)           |
+|  `+0x38` |    65 | Payee (lender), Windows-1252, NUL-terminated                                                   |
+|  `+0x79` |     4 | String ID of a short text (up to 64 characters); `0xFFFF` = none                               |
+|  `+0x7D` |     4 | Unknown; always 0 in files seen                                                                |
+|  `+0x81` |     2 | Payment-reminder mode (an enumeration); 1 in files seen                                        |
+|  `+0x83` |     2 | Days in advance for the payment reminder                                                       |
+|  `+0x85` |     2 | Flag, 0 or 1; unknown meaning                                                                  |
+|  `+0x87` |     2 | Handle of the account the payment comes from                                                   |
+|  `+0x89` |    24 | Unknown; all zero in files seen                                                                |
+|  `+0xA1` |     2 | Split line count                                                                               |
+|  `+0xA3` |   n/a | Split lines, 77 bytes (`0x4D`) each                                                            |
+| `+0x9F6` |     2 | Number of `0x0cc` rows for this loan                                                           |
+| `+0x9F8` |     1 | Length unit for `+0x1A`: 1 years, 2 months, 3 weeks, 0 payment periods                         |
+| `+0x9F9` |     1 | Unused; 0                                                                                      |
+| `+0x9FA` |     1 | Unit of the second length at `+0x1E`, same coding                                              |
+| `+0x9FB` |     1 | Flag, 0 or 1; unknown meaning                                                                  |
+| `+0x9FC` |     4 | Flag bits; bit 0 is often set and bit 1 is clear; unknown meaning                              |
 
 Current balance, current rate, next due date and remaining term are not
 stored. Derive them:
