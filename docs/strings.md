@@ -107,8 +107,8 @@ Two record types look like payee lists but are not:
 
 - **`0x125`** has one row per payee of a register row with a nonzero amount
   (see [register dates](transactions.md#register-dates)). It leaves out payees
-  used only by zero-amount rows, schedules or memorized transactions. In a
-  large file seen, 4,336 `0x125` rows cover 5,233 register payees.
+  used only by zero-amount rows, schedules or memorized transactions. A large
+  file therefore has fewer `0x125` rows than register payees.
 - **`0x111`** holds payee renaming rules, 98 bytes each, keyed by their own
   record IDs. Each rule has a class-4 row in the
   [client ID map](memorized-transactions.md#client-id-map-0x156). The layout

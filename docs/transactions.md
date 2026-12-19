@@ -358,8 +358,8 @@ symmetric.
 `+0x56` alone does not make a row a transfer. On a row that is not an
 investment row and whose `+0x4E` is a category, `+0x56` can hold a leftover
 reference to an unrelated row: in another account, in the same account, or a
-row that no longer exists. Such a row is not a transfer. A large file seen has
-more than 1,500 of these rows. None of their targets points back, and none is
+row that no longer exists. Such a row is not a transfer. A large file can have
+many of these rows. None of their targets points back, and none is
 a split row.
 
 To read a transfer link, take row B named by row A's `+0x56`. Reject B if it
@@ -423,7 +423,7 @@ sum of the companion's [cash legs](#companion-body-0x0f8).
 **Transfer amount.** The amount one side of a [transfer](#transfers) moves is
 `+0x24` on a row that is not an investment row, and minus `+0x9B` on an
 investment row. The two sides are equal and opposite in every two-way linked
-pair seen, several thousand in all. On `XIn`, `XOut`, `ContribX`, `WithdrwX` and `BoughtX`,
+pair seen. On `XIn`, `XOut`, `ContribX`, `WithdrwX` and `BoughtX`,
 minus `+0x9B` equals `+0x24`. On `SoldX` and `IntIncX` it usually does not,
 because `+0x24` holds minus the basis or 0.
 

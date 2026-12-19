@@ -62,10 +62,10 @@ then reads 0 as Corporate, monthly and unrated, as the tables above say.
 ### Security identifier
 
 The text at `+0xD4` is the identifier Quicken shows as the security's CUSIP
-ID. Quicken does not require a CUSIP there. In a real file with 124
-securities, 72 held a 9-character CUSIP with a valid check digit, one held 9
-characters that fail the check digit, 18 held other text (4 to 8 characters,
-or a 31-character download ID) and 33 had none. Check the length and the
+ID. Quicken does not require a CUSIP there. In files seen, most
+securities hold a 9-character CUSIP with a valid check digit. Others hold 9
+characters that fail the check digit, other text (4 to 8 characters, or a
+31-character download ID) or nothing. Check the length and the
 CUSIP check digit before treating the text as a CUSIP.
 
 `+0xD4` is the current value. The [associated record](#associated-record-0x0f3)
@@ -270,8 +270,8 @@ Any other type gives 3. Split rows leave `+0x32` undefined.
 A field whose mask bit is clear is 0. Volume is the volume at `+0x2A` times
 the multiplier at `+0x2E`. A quote row with mask 0 holds no value.
 
-Real files use all of these. One file seen had 113 kind-1 and 32 kind-2
-series, quote masks 0, 1, 6, 7, 9, 10 and 15, and price types 0, 10, 30, 40,
+Real files use all of these: both series kinds, quote masks 0, 1, 6, 7, 9,
+10 and 15, and price types 0, 10, 30, 40,
 50 and 60.
 
 A split row is not a quote. It holds the ratio as two [share64](transactions.md#shares-share64) values, new

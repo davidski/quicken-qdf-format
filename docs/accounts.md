@@ -272,16 +272,16 @@ updates, a loan's balance adjustments and adjustments made when reconciling.
 Quicken dates them after the Opening Balance row and gives them `+0x0A` 333 or
 666 outside investment accounts.
 
-Files with a long history do not always follow these rules. In one such file:
+Files with a long history do not always follow these rules. In such files:
 
-- 50 of 132 accounts had no row whose category is the account, and so no
-  Opening Balance row.
-- 14 of 72 Opening Balance rows were not the account's first row, because
-  older rows were entered later.
-- 17 Opening Balance rows outside investment accounts had `+0x0A` 333 or 666,
-  and some had every amount copy set.
-- 2 accounts had two Opening Balance rows, and 12 had rows whose category is the
-  account but none that was an Opening Balance row.
+- Many accounts have no row whose category is the account, and so no Opening
+  Balance row.
+- An Opening Balance row need not be the account's first row, because older
+  rows can be entered later.
+- Opening Balance rows outside investment accounts can have `+0x0A` 333 or
+  666, and some have every amount copy set.
+- An account can have two Opening Balance rows, or rows whose category is the
+  account but none that is an Opening Balance row.
 
 No field marks the Opening Balance row in every case. Taking the earliest row
 (by date, `+0x0A` and register reference) whose category is the account finds

@@ -28,8 +28,8 @@ Follow-up alerts set in the notes-and-flags dialog are stored outside the
   37-byte note and a Green flag. Its `0x113` record is 122 bytes (`0x55` + 37),
   with the fields as in the table below and `+0x14` to `+0x53` zero.
 - **Empty records:** a `0x113` record can exist with no note and no flag. It is
-  85 bytes, all zero apart from the transaction ref. A large file seen has
-  17,491 such records and no other `0x113` record.
+  85 bytes, all zero apart from the transaction ref. A file can hold
+  many such records and no other `0x113` record.
 - **Attachments:** the `0x14e`, `0x14d` and stream layouts are confirmed on a
   file with one PDF attached to one transaction.
 - **Unverified:** flag colors other than Green, several attachments on one
