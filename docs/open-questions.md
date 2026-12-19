@@ -22,7 +22,11 @@ Unresolved points, grouped by page. Each page links here.
 ## [Transactions](transactions.md)
 
 - Other `0x0f7` flag bits and unknown bytes.
-- Meaning of `0x0f8` `+0xE0` on actions other than `Added`.
+- Meaning of `0x0f8` `+0xE0` on actions other than `Added`, including
+  reinvested dividends dated earlier than the row and contributions dated
+  months later.
+- What the target shares in `0x0f8` `+0x118` mean, and bits 7 and 24 of the
+  `0x0f7` flags (both common).
 - Names of investment action codes not seen in files.
 - Why investment rows hold 0, 10000 or −1 in the `0x0f7` sort key `+0x0A`.
 - Check-number codes −2, −3 and −10, and the text shown for −11.
@@ -70,8 +74,6 @@ Unresolved points, grouped by page. Each page links here.
 
 - Line types 3, 4 and other values.
 - Whether layouts and `+0x150` are stable across builds.
-- What other `+0x150` values point to.
-- Whether `0x0f8` and `0x0f7` refs always match.
 - Name field length (at most 67 bytes if it ends at `+0x47`, unverified).
 
 ## [Saved reports](saved-reports.md)
