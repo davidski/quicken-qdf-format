@@ -25,6 +25,7 @@ these differences:
 | `+0x00` |     4 | Memorized reference (the key)                                                                    |
 | `+0x04` |     2 | Account handle; **0 = not tied to an account**                                                   |
 | `+0x06` |     4 | Date last used: the date of the transaction when it was last memorized (day, month, year − 1900) |
+| `+0x10` |    20 | Cloud sync ID, as on register rows; all zero in files seen                                       |
 | `+0x24` |     8 | Amount, signed cents                                                                             |
 | `+0x2C` |    13 | Check-number text, as on register rows                                                           |
 | `+0x4E` |     4 | Category handle, or the account handle for a transfer; on a split, the first line's category     |
@@ -55,6 +56,10 @@ stays.
 Rows added by QIF import are not memorized. A payee can hold several memorized
 rows (by default at most 50). When the limit is reached, the oldest unlocked
 row is replaced.
+
+Removing a memorized row also removes its `0x107` and `0x10f` records and all
+sequences of its `0x10a` records. No example of a removed memorized split was
+available, so this is unverified for splits.
 
 ## Companion body (`0x107`)
 
@@ -142,6 +147,9 @@ Object classes:
 |    11 | Memorized split line   |
 
 Re-memorizing moves the class-5 entry to the new key.
+
+The cloud sync ID at `0x106 +0x10` is a different identifier from the class-5
+GUID. The `0x10f` record has no sync ID of its own.
 
 ## Open questions
 
