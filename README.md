@@ -18,8 +18,8 @@ reference assumes you already have the record bytes. The layouts describe
 those bytes.
 
 Conventions: integers are little-endian, and record types are written `0x0f7`.
-Offsets from the start of a record are written `+0x5F`. A few fields are
-given in decimal, without `0x`, such as `+336`. Shared encodings (dates,
+Offsets are always hexadecimal, such as `+0x5F`. Sizes, counts and strides are
+decimal. Shared encodings (dates,
 amounts, shares, text, handles) are in [data types](docs/data-types.md). Fields not confirmed in
 real files are marked **unverified**. All examples are invented.
 

@@ -6,29 +6,29 @@ Integers are little-endian.
 
 ## Page kinds
 
-| Kind | Contents                                                                        |
-| ---: | ------------------------------------------------------------------------------- |
-|    3 | Sparse `(u32, page)` pairs; probably a page-allocation map (unverified)         |
-|    4 | Free space in kind-6 pages, or a table (width 8 at `+16`, `u16` count at `+20`) |
-|    5 | Blob directory: one kind-6 blob pointer per type                                |
-|    6 | Blobs (for example colour-scheme names); the `0x010` ID allocator               |
-|    7 | Free-slot lists                                                                 |
-|    8 | Index leaves                                                                    |
-|    9 | Slot pages; hold the records                                                    |
+| Kind | Contents                                                                            |
+| ---: | ----------------------------------------------------------------------------------- |
+|    3 | Sparse `(u32, page)` pairs; probably a page-allocation map (unverified)             |
+|    4 | Free space in kind-6 pages, or a table (width 8 at `+0x10`, `u16` count at `+0x14`) |
+|    5 | Blob directory: one kind-6 blob pointer per type                                    |
+|    6 | Blobs (for example colour-scheme names); the `0x010` ID allocator                   |
+|    7 | Free-slot lists                                                                     |
+|    8 | Index leaves                                                                        |
+|    9 | Slot pages; hold the records                                                        |
 
 Kind 1 pages are referenced from kind 3. Their role is unknown.
 
 ## Slots
 
-On slot pages (flags 0, kind not 7 or 8) the area from payload `+16` is a
+On slot pages (flags 0, kind not 7 or 8) the area from payload `+0x10` is a
 chain of slots:
 
-| Offset | Width | Meaning                               |
-| -----: | ----: | ------------------------------------- |
-|   `+0` |     2 | Tag                                   |
-|   `+2` |     2 | Body length                           |
-|   `+4` |     4 | Link to a continuation slot; 0 = none |
-|   `+8` |   n/a | Body, padded to 8-byte alignment      |
+|  Offset | Width | Meaning                               |
+| ------: | ----: | ------------------------------------- |
+| `+0x00` |     2 | Tag                                   |
+| `+0x02` |     2 | Body length                           |
+| `+0x04` |     4 | Link to a continuation slot; 0 = none |
+| `+0x08` |   n/a | Body, padded to 8-byte alignment      |
 
 - A zero tag ends the chain.
 - Tag `0xFFFF` marks a free slot.
@@ -54,16 +54,16 @@ offset in the payload, minus 16.
 
 Each record type has one chain of leaves. There is no interior level.
 
-| Offset | Width | Meaning                                |
-| -----: | ----: | -------------------------------------- |
-|   `+0` |     4 | Physical page index                    |
-|   `+4` |     2 | Page kind, `8`                         |
-|   `+6` |     2 | Flags: `1` on the chain head, else `0` |
-|   `+8` |     4 | Next leaf in the chain; `0` ends it    |
-|  `+12` |     4 | Zero                                   |
-|  `+16` |     4 | Entry width: 12, 14 or 8               |
-|  `+20` |     2 | Entry count                            |
-|  `+22` |   n/a | Entries, packed at the entry width     |
+|  Offset | Width | Meaning                                |
+| ------: | ----: | -------------------------------------- |
+| `+0x00` |     4 | Physical page index                    |
+| `+0x04` |     2 | Page kind, `8`                         |
+| `+0x06` |     2 | Flags: `1` on the chain head, else `0` |
+| `+0x08` |     4 | Next leaf in the chain; `0` ends it    |
+| `+0x0C` |     4 | Zero                                   |
+| `+0x10` |     4 | Entry width: 12, 14 or 8               |
+| `+0x14` |     2 | Entry count                            |
+| `+0x16` |   n/a | Entries, packed at the entry width     |
 
 Entry forms:
 
@@ -133,14 +133,14 @@ All bytes and IDs in this example are invented. Offsets are hexadecimal.
 
 ## Allocation pages (kinds 3, 4, 5, 7)
 
-These share the leaf header (flags at `+6`, next at `+8`, width 8 at `+16`,
-`u16` count at `+20`, and a full page holds 507 entries). They map space, not
+These share the leaf header (flags at `+0x06`, next at `+0x08`, width 8 at `+0x10`,
+`u16` count at `+0x14`, and a full page holds 507 entries). They map space, not
 record IDs.
 
 - **Kind 7:** `(pointer, bytes)` entries pointing at free (`0xFFFF`) slots.
   A free slot's length field holds the whole free run, header included.
 - **Kind 4:** free space in kind-6 pages.
-- **Kind 5:** blob directory. The entry for type t is at `+22 + 8*t`: a `u32`
+- **Kind 5:** blob directory. The entry for type t is at `+0x16 + 8*t`: a `u32`
   slot pointer and a `u32` total length. A zero pointer means none. The slot
   it points to is tagged with type t. This is how per-file blobs such as the
   [file header](#file-header-0x001) are found. Some types with a blob also have
@@ -166,7 +166,7 @@ later can sit anywhere in the stream, so only this directory finds them.
 ### Growing chains
 
 - Leaf pages hold at most `4,058 / entry width` entries: 338 of 12 bytes, or
-  289 of 14 bytes. Leaves are linked through `+8`, and keys ascend along the
+  289 of 14 bytes. Leaves are linked through `+0x08`, and keys ascend along the
   chain. Empty leaves can stay in a chain.
 - A key above every existing key goes at the end of the last non-empty leaf.
   When that leaf is full, a new leaf page is appended to the chain.
@@ -183,7 +183,7 @@ later can sit anywhere in the stream, so only this directory finds them.
 ### Next keys
 
 The kind-6 blob of type `0x0d`, found through the kind-5 directory, holds a
-`u32` next key for each record type at blob `+2 + 4*t`: one more than the
+`u32` next key for each record type at blob `+0x02 + 4*t`: one more than the
 highest key in use. A new record of type t takes that key and the value is
 incremented.
 
@@ -205,10 +205,10 @@ A freed slot of exactly the record's size can be reused instead. Its
 ### Adding a page
 
 When no free run is large enough, a page can be appended to the end of the
-`.QDF` stream. It is an ordinary kind-9 slot page (its index at `+0`, kind 9,
-flags 0) whose first slot at `+16` holds the record, followed by one `0xFFFF`
+`.QDF` stream. It is an ordinary kind-9 slot page (its index at `+0x00`, kind 9,
+flags 0) whose first slot at `+0x10` holds the record, followed by one `0xFFFF`
 free slot covering the rest of the payload. That free slot is appended to the
-type's kind-7 list, and the page count in page 0 (`+24`) is raised by one. No
+type's kind-7 list, and the page count in page 0 (`+0x18`) is raised by one. No
 other allocation structure changes. In the compound file, the `.QDF` stream
 grows by one 4,112-byte page, extending its sector chain in the FAT.
 
@@ -249,11 +249,11 @@ last-issued ID plus 1 (unverified).
 
 One record on a kind-6 page, not in any leaf chain.
 
-| Offset | Width | Meaning                |
-| -----: | ----: | ---------------------- |
-|   `+0` |     6 | Last-issued ID, 48-bit |
-|   `+8` |     4 | Unknown                |
-|  `+12` |     4 | Zero                   |
+|  Offset | Width | Meaning                |
+| ------: | ----: | ---------------------- |
+| `+0x00` |     6 | Last-issued ID, 48-bit |
+| `+0x08` |     4 | Unknown                |
+| `+0x0C` |     4 | Zero                   |
 
 ### File header (`0x001`)
 
@@ -268,12 +268,12 @@ The digest that validates the [`.IDX` cache](container.md#cache-digest). It is
 transient: it is written when the index is saved and removed when the cache is
 checked, so many saved files have none.
 
-| Offset | Width | Meaning                                                                   |
-| -----: | ----: | ------------------------------------------------------------------------- |
-|   `+0` |     4 | Own record ID                                                             |
-|   `+4` |     4 | Indexed record type; `0x0f7` for the register index (`.IDX`)              |
-|   `+8` |    16 | MD5 of the index sections (see [cache digest](container.md#cache-digest)) |
-|  `+24` |    32 | Zero                                                                      |
+|  Offset | Width | Meaning                                                                   |
+| ------: | ----: | ------------------------------------------------------------------------- |
+| `+0x00` |     4 | Own record ID                                                             |
+| `+0x04` |     4 | Indexed record type; `0x0f7` for the register index (`.IDX`)              |
+| `+0x08` |    16 | MD5 of the index sections (see [cache digest](container.md#cache-digest)) |
+| `+0x18` |    32 | Zero                                                                      |
 
 ## Type table
 

@@ -45,22 +45,22 @@ Targets of other types resolve through the `0x080` catalog as categories,
 except where noted. Layout observed with build 27.1.69.53. Other builds are
 unverified.
 
-## Register link (`0x0f8` +336)
+## Register link (`0x0f8` `+0x150`)
 
 `0x0f8` is the 360-byte companion of `0x0f7`. Records pair by record ID:
-`0x0f8` `+0` holds the same transaction ref as `0x0f7` `+0`.
+`0x0f8` `+0x00` holds the same transaction ref as `0x0f7` `+0x00`.
 
-| Type    | Offset | Width | Meaning                                                               |
-| ------- | -----: | ----: | --------------------------------------------------------------------- |
-| `0x0f8` |   `+0` |     4 | Transaction ref                                                       |
-| `0x0f8` | `+336` |     4 | Scheduled-transaction ID; on paycheck rows, the paycheck ID; 0 = none |
+| Type    |   Offset | Width | Meaning                                                               |
+| ------- | -------: | ----: | --------------------------------------------------------------------- |
+| `0x0f8` |  `+0x00` |     4 | Transaction ref                                                       |
+| `0x0f8` | `+0x150` |     4 | Scheduled-transaction ID; on paycheck rows, the paycheck ID; 0 = none |
 
 A register row is a paycheck deposit when bit 15 of its `0x0f7` flags
-(`+0x5F`) is set. On those rows, `+336` is the paycheck ID (`0x0c6` `+0x53`).
-On other rows `+336` holds a scheduled-transaction ID from a different
+(`+0x5F`) is set. On those rows, `+0x150` is the paycheck ID (`0x0c6` `+0x53`).
+On other rows `+0x150` holds a scheduled-transaction ID from a different
 namespace, so read it as a paycheck link only when bit 15 is set. A flagged
-row whose `+336` names no `0x0c6` record belongs to a paycheck whose
-definition was deleted. A flagged row can also have `+336` = 0. A value that
+row whose `+0x150` names no `0x0c6` record belongs to a paycheck whose
+definition was deleted. A flagged row can also have `+0x150` = 0. A value that
 happens to equal a `0x0c6` record ID (`+0x00`) is not a paycheck link.
 
 ### Budget actual
@@ -107,12 +107,12 @@ The split lines are stored in `0x0b3` (see
 Stored:
 
 - The definition's name, gross, lines and paycheck ID (`0x0c6`).
-- The link from each posted instance to the definition (`0x0f8` `+336`).
+- The link from each posted instance to the definition (`0x0f8` `+0x150`).
 - Budget items that target the paycheck (`0x14b`, kind `0x10`).
 
 Not stored, or not linked:
 
-- `0x0f8` `+336` is not set on every instance. An instance can lack the link.
+- `0x0f8` `+0x150` is not set on every instance. An instance can lack the link.
   Bit 15 of `0x0f7` `+0x5F` still marks it as a paycheck deposit.
 - The paycheck ID does not appear in `0x0b3` or in the `0x080` catalog.
 - A scheduled paycheck deposit is an ordinary scheduled transaction (method

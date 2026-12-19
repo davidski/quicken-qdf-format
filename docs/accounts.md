@@ -128,7 +128,7 @@ institution's contact information). Each account stores it in two associated
 record types, both keyed by the `0x0a3` account record key:
 
 - `0x0a7` holds it as a `u32` at `+0x8A`.
-- `0x0ae` repeats it as a `u32` at `+6`.
+- `0x0ae` repeats it as a `u32` at `+0x06`.
 
 Read `0x0a7` first and fall back to `0x0ae`. The two agree where both exist.
 A value of 0 means no institution. A BID can remain after an account stops

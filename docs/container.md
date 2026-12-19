@@ -40,15 +40,15 @@ fields are relative to the start of the record body.
 
 Every payload starts with:
 
-| Offset | Width | Meaning                                         |
-| -----: | ----: | ----------------------------------------------- |
-|   `+0` |     4 | Physical page index; equals the page's position |
-|   `+4` |     2 | Page kind                                       |
-|   `+6` |     2 | Flags                                           |
-|  `+16` |   n/a | Kind-specific content                           |
+|  Offset | Width | Meaning                                         |
+| ------: | ----: | ----------------------------------------------- |
+| `+0x00` |     4 | Physical page index; equals the page's position |
+| `+0x04` |     2 | Page kind                                       |
+| `+0x06` |     2 | Flags                                           |
+| `+0x10` |   n/a | Kind-specific content                           |
 
-Page 0's payload also holds the page size (`0x1010`) at `+20` and the page
-count at `+24`.
+Page 0's payload also holds the page size (`0x1010`) at `+0x14` and the page
+count at `+0x18`.
 
 Page kinds and slot layout are in [record index](record-index.md).
 
@@ -113,7 +113,7 @@ Writers rewriting `.IDX` may leave each row's `+0x54` pointer as zero.
 
 `.IDX` is a cache of the `0x0f7` rows. It is used only when it matches a
 digest stored in the database: a [`0x0fa`](record-index.md#index-digest-0x0fa-56-bytes)
-record whose `+4` is `0x0f7` and whose `+8` holds the MD5 of the `.IDX`
+record whose `+0x04` is `0x0f7` and whose `+0x08` holds the MD5 of the `.IDX`
 sections. The sections are hashed at their table sizes, with unused capacity
 included, in this order: list header *n* then list entries *n* for *n* = 0 to
 4, then the row header and the rows. For the usual contiguous layout this is
