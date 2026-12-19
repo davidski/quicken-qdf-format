@@ -1,9 +1,9 @@
 # Loans
 
 A loan account has one loan record (type `0x0cb`) and one rate-change row
-(type `0x0cc`) per change to its rate or payment. Both are top-level types.
-Integers are little-endian, and amounts are signed 64-bit cents. Dates are day
-`u8`, month `u8`, year − 1900 `u16`.
+(type `0x0cc`) for each change to its rate or payment. Both are top-level
+types. Integers are little-endian, and amounts are signed 64-bit cents. Dates
+are day `u8`, month `u8`, year − 1900 `u16`.
 
 ```text
 0x0cb loan
@@ -58,8 +58,8 @@ Item size 2,560 bytes.
 | `+0x9FB` |     1 | Flag, 0 or 1; unknown meaning                                                                  |
 | `+0x9FC` |     4 | Flag bits; bit 0 is often set and bit 1 is clear; unknown meaning                              |
 
-Current balance, current rate, next due date and remaining term are not
-stored. Derive them:
+The record does not store the current balance, current rate, next due date or
+remaining term. Derive them:
 
 - Balance on a date: the sum of the loan account's register amounts dated on
   or before that date. The original balance (`+0x12`) is already in the
@@ -90,7 +90,7 @@ Line *i* starts at `0xA3 + i × 0x4D`. The layout matches the paycheck line
 |   3+ | Other amounts, such as escrow; a category or an account |
 
 Treat the lines as the payment template saved with the loan, not as the
-next payment's split. In the files examined, line 0's amount is the full
+next payment's split. In files seen, line 0's amount is the full
 principal-and-interest payment, not the principal portion, and line 1 holds a
 separate interest figure. The live amount is on the linked schedule.
 
@@ -114,7 +114,7 @@ Item size 28 bytes. One row per change.
 
 ## Payment schedule link
 
-The schedule and the loan point at each other through the loan account
+A loan and its payment schedule point at each other through the loan account
 handle and a flag. Neither stores the other's record ID.
 
 - `0x0fc +0x4E` (`u32`, the schedule's category field) holds the loan account

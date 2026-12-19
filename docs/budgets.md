@@ -61,11 +61,18 @@ Flags:
 | `0x0400` | Recognised but never seen                                                                                                      |
 | `0x0800` | Rollover enabled (unverified)                                                                                                  |
 | `0x1000` | Income side: income categories, transfers in (kind `0x01`), paychecks, and their group rows                                    |
-| `0x2000` | Seen only with `0x0800`, in one budget from 2020 on; meaning unknown                                                           |
+| `0x2000` | Seen only with `0x0800`; meaning unknown                                                                                       |
 | `0x8000` | Parent's own remainder row ("Everything Else")                                                                                 |
 
-Bit `0x0008` is unknown. It is set on a few parent rows. Parent and child
-category rows can both be present, so do not sum every row.
+Bit `0x0008` is unknown. It is seen on parent rows. Parent and child category
+rows can both be present, so do not sum every row.
+
+Amounts carry the cash-flow sign. Outflows (expense categories, transfers out,
+loan payments) are negative. Inflows (income categories, transfers in, paycheck
+lines) are positive. This holds whatever the `0x1000` flag says: an expense
+category listed on the income side, such as a payroll deduction, is still
+negative. Quicken's budget views and reports print the magnitude. A few expense
+rows hold positive amounts (budgeted refunds).
 
 ### Parent budgets
 
@@ -94,7 +101,8 @@ Item byte `+0x08` is 0, 1 or 2. Its meaning is unknown.
 ## Target kind
 
 Target IDs come from several numbering schemes (categories, accounts,
-paychecks, groups) that collide. Resolve them in this order:
+paychecks, groups), and the numbers collide. Resolve an item's target in this
+order:
 
 1. Flag `0x0001` set: a **group** row. The group ID is `+0xE1`. Do not resolve
    `+0x00`.
@@ -166,18 +174,19 @@ A budget year (`0x14b`) can retain items whose targets are missing from the
 current catalog or paycheck definitions. Those items can still carry nonzero
 monthly amounts.
 
-In Quicken Classic for Windows 27.1.69.53, several historical years had different
-item lists after the user viewed budgets and closed the file without editing
-the budgets. The unmatched items were gone. Some of their monthly amount
-patterns had no exact match in the new lists.
+Quicken Classic for Windows 27.1.69.53 can rewrite the item lists of
+historical years. In files seen, several years had different item lists after
+the user viewed budgets and closed the file without editing the budgets. The
+unmatched items were gone, and some of their monthly amount patterns had no
+exact match in the new lists.
 
-In two copies of a data file taken a few days apart, most year records in both
-budgets were rewritten to one shared item list. Every year in the later copy
-holds the same list. Items missing from the current list are dropped, and the
-new list's items are added. Retained items keep their flags and nearly all
-keep their amounts. Which action triggers the rewrite is unknown. The new lists
-alone cannot establish whether Quicken preserved the amounts under other
-targets.
+Comparing an earlier and a later copy of one file showed that most year records
+in both budgets had been rewritten to one shared item list, and every year in
+the later copy held the same list. Items missing from the current list are
+dropped, and the new list's items are added. Retained items keep their flags,
+and nearly all keep their amounts. Which action triggers the rewrite is
+unknown. The new lists alone cannot establish whether Quicken preserved the
+amounts under other targets.
 
 ## Example
 
@@ -192,13 +201,6 @@ Invented budget `Household`, ID 7, year 2025:
 
 With category groups 1 and 2 in use, the built-in groups get IDs 3 (loan
 payments), 4 (paychecks) and 5 (savings goals).
-
-Amounts carry the cash-flow sign. Outflows (expense categories, transfers out,
-loan payments) are negative. Inflows (income categories, transfers in, paycheck
-lines) are positive. This holds whatever the `0x1000` flag says: an expense
-category listed on the income side, such as a payroll deduction, is still
-negative. Quicken's budget views and reports print the magnitude. A few expense
-rows hold positive amounts (budgeted refunds).
 
 ## Open questions
 
