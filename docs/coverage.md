@@ -3,7 +3,7 @@
 This page summarizes how much of each area of the file this reference
 describes. Per-type status is in the
 [directory](directory.md#record-types-qdf-stream). Of the 133 record types
-listed, 41 are confirmed, 20 are probable and 72 are unknown.
+listed, 42 are confirmed, 25 are probable and 66 are unknown.
 
 | Area                                                       | Coverage |
 | ---------------------------------------------------------- | -------- |
@@ -21,6 +21,7 @@ listed, 41 are confirmed, 20 are probable and 72 are unknown.
 | [Scheduled transactions](scheduled-transactions.md)        | Partial  |
 | [Memorized transactions](memorized-transactions.md)        | Partial  |
 | [Annotations](transaction-annotations.md)                  | Partial  |
+| [Cache and view-state records](state-records.md)           | Partial  |
 | [`.IDX`](container.md#register-index-idx)                  | Good     |
 | [`.QEL`](container.md#online-store-qel)                    | Partial  |
 | [`.QTX`](container.md#tax-planner-qtx)                     | Partial  |

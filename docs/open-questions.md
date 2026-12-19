@@ -27,9 +27,12 @@ Unresolved points, grouped by page. Each page links here.
 ## [Transactions](transactions.md)
 
 - Other `0x0f7` flag bits and unknown bytes.
-- Meaning of `0x0f8` `+0xE0` on actions other than `Added`, including
-  reinvested dividends dated earlier than the row and contributions dated
-  months later.
+- Meaning of `0x0f8` `+0xE0` on actions other than `Added` and `ContribX`,
+  including reinvested dividends dated earlier than the row.
+- Why some `ContribX` rows hold the row date, zero or another date at `+0xE0`
+  instead of the tax year.
+- Whether a split line out of an IRA, or into an account with another
+  subtype, uses `WithdrwX` or `XOut` for its counterpart.
 - What the target shares in `0x0f8` `+0x118` mean, and bits 7 and 24 of the
   `0x0f7` flags (both common).
 - Names of investment action codes not seen in files.
@@ -119,6 +122,16 @@ Unresolved points, grouped by page. Each page links here.
 - Flag colors other than Green.
 - The `0x14f`/`0x150` variants.
 - Cloud-only attachments (location ≠ 0).
+
+## [Cache and view-state records](state-records.md)
+
+- The meaning of `0x067` periods and years, the field at `+0x16`, and whether
+  banking interest feeds code 251.
+- The entry layout of `0x0e9` and the role of its first field.
+- Which `0x147` fields besides column ID and width hold state.
+- What `0x16e` is used for, and why internal accounts have none.
+- The `0x116` tile fields other than the account count and list, and the
+  layout of its snapshot records.
 
 ## [Sign-in records](sign-in.md)
 

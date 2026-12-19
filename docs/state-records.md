@@ -1,0 +1,135 @@
+# Cache and view-state records
+
+This page describes record types that hold derived values or saved screen
+layout: the Tax Planner cache (`0x067`), the window layout (`0x0e9`), the
+register column layout (`0x147`), the per-account record (`0x16e`) and the
+Home dashboard tiles (`0x116`). None of them holds user data that exists
+elsewhere in the file, so a reader can ignore them. A writer that creates
+accounts needs to know which of them to add.
+
+Roles are **probable** unless stated. Offsets are from the start of the record.
+
+## Account handle bytes
+
+Several records below store an account as a `u16` handle, the same value as
+`0x0a3` `+0x04` (see [accounts](accounts.md#joining-the-records)). The low byte
+is the account's ordinal within its type, and the high byte is the account
+type. Types seen:
+
+| Type | Account             |
+| ---: | ------------------- |
+|    0 | Bank                |
+|    3 | Credit card         |
+|    5 | Investment          |
+|    7 | Internal (probable) |
+
+These are not the catalog family numbers in [accounts](accounts.md#account-families-and-subtypes).
+Example (invented): the second investment account has handle `0x0501`, stored as
+the bytes `01 05`.
+
+## Tax Planner cache (`0x067`)
+
+A typed key-value store keyed by tax year, period and code. The type is
+rewritten on every save. The records are 26, 30 or 34 bytes, depending on the
+value type.
+
+| Offset  | Width | Field                                                                                                                           |
+| ------- | ----: | ------------------------------------------------------------------------------------------------------------------------------- |
+| `+0x00` |     4 | Record key                                                                                                                      |
+| `+0x04` |     2 | Tax year, or 0 for settings that apply to every year                                                                            |
+| `+0x06` |     2 | Period or kind. Values seen: 0, 1, 2, 4, 6                                                                                      |
+| `+0x08` |     4 | Code                                                                                                                            |
+| `+0x0C` |     2 | Zero                                                                                                                            |
+| `+0x0E` |     7 | Write time, local: `u8` day, `u8` month, `u16` year, `u8` second, `u8` minute, `u8` hour                                        |
+| `+0x15` |     1 | Zero                                                                                                                            |
+| `+0x16` |     2 | Unknown. Values seen: 0, 2, 4                                                                                                   |
+| `+0x18` |     2 | Value type: 2 = `i32`, 3 = `u32` or flag, 4 = `i64`, 5 = `f32`                                                                  |
+| `+0x1A` |   4–8 | Value, as wide as the value type. Records of code 50 have no value and are 26 bytes, probably marking that a group was computed |
+
+Example (invented): a record for tax year 2026, period 1, code 251 and value
+type 2 with value 1234 is 30 bytes.
+
+### Codes
+
+Amounts are in cents (probable). Codes seen with a meaning that fits the Tax
+Planner's investment income lines:
+
+| Code | Meaning (probable)                                                             |
+| ---: | ------------------------------------------------------------------------------ |
+|  251 | Interest                                                                       |
+|  252 | Dividends, including short-term capital-gain distributions                     |
+|  351 | Short-term realized gain                                                       |
+|  354 | Long-term realized gain                                                        |
+
+Codes 358, 360 and 361 are zero in every file seen and are probably other gain
+lines. Codes 200, 1200 (`f32`, for example 0.075), 1201 and 1202 look like
+planner settings, and codes 50, 60, 61 and 104 are general. The period and the
+year select the group a code belongs to. Their exact meaning is not known.
+
+### Rewrites
+
+- On every save the write time at `+0x0E` changes. The records for year 0,
+  period 1, codes 60 and 61 are deleted and re-added under new keys.
+- When an amount changes, Quicken writes a new record and does not rewrite the
+  old one in place.
+- Validating the file, or importing a QIF file, adds groups for the current
+  tax year: code 50, then 351, 354, 358, 360 and 361 for periods 4 and 6.
+  Validate also adds period 1.
+
+A writer that adds investment income rows without updating this type leaves
+the cache stale. Quicken opens such files, so it recomputes the cache or
+tolerates it. Do not use the type as a source of income totals.
+
+## Window layout (`0x0e9`)
+
+One record with key 1. It lists the windows or tabs Quicken reopens, for
+example Home and one register per open account.
+
+- `+0x08` is a `u32` entry count.
+- The record is 48 bytes (`0x30`) of header followed by 147 bytes for each
+  entry, which gives sizes such as 489, 636, 783, 930, 1,077 and 1,224.
+- Each entry carries a title, such as `Home` or an account name, and probably
+  the account handle of a register window.
+- The first `u32` of the entries (`+0x30`) takes the values 1 and 2 and probably
+  identifies the active window.
+
+Opening a register adds an entry and closing it removes one. Validating the
+file closes the windows, so the record shrinks. The rest of the entry layout is
+not decoded.
+
+## Register column layout (`0x147`)
+
+One 2,048-byte record per account, keyed by the account's `0x0a3` key. It
+appears when the account's register is first displayed.
+
+- The body holds 32-byte column entries starting at `+0x20`. The column ID is
+  the first field of each entry (`+0x20`, `+0x40`, and so on) and the column
+  width is at `+0x26`, `+0x46`, and so on.
+- Records of different accounts match except `+0xE0` and `+0x104`.
+
+## Per-account record (`0x16e`)
+
+One 2,048-byte record per account created through Quicken, with its own key
+sequence. It is not keyed by the `0x0a3` key, and internal accounts have none.
+The body is zero except for the key at `+0x00`, the account's ordinal within
+its type at `+0x04` and the account type at `+0x05`. These are the two bytes of
+the [account handle](#account-handle-bytes). The purpose is not known. A writer
+that creates an account adds one of these records.
+
+## Dashboard tiles (`0x116`)
+
+The Home dashboard keeps one record per tile. The record names are NUL-padded
+text at `+0x64`: `Dashboard_Tile1` to `Dashboard_Tile9` in a new file.
+
+| Offset  | Width | Field                                                                   |
+| ------- | ----: | ----------------------------------------------------------------------- |
+| `+0x44` |     4 | Number of accounts in the tile's selection                              |
+| `+0x64` |     – | Tile name, NUL-padded text                                              |
+| `+0x98` |   2 × | The selected accounts, one [account handle](#account-handle-bytes) each |
+
+The count and the list change as accounts are created. Records named `QWSNAP_B` and `QWSNAP_C` share the type. They are
+investment account summary snapshots, probably, and are not decoded.
+
+## Open questions
+
+See [open questions](open-questions.md#cache-and-view-state-records).
