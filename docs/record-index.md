@@ -38,15 +38,32 @@ chain of slots:
 - Tag `0xFFFF` marks a free slot.
 - Tag `0x8000 | T` holds a record of type `T`. Type `0x0f7` is tag `0x80F7`.
 
-Most record types are stored at their full item size, trailing zeros included.
-Examples are `0x0f7` (211 bytes), `0x0f8` (360), `0x125` (44), `0x096` (50),
-`0x0a3` and `0x080`. A few types are stored shorter than their item size: in
-files seen, `0x067` (26 to 34 of 282 bytes) and `0x05b` (14 of 18). A reader
-pads a short body with zeros to the type's item size. `0x0b3` records are
-`8 + 77 × lines` bytes long (see [split lines](transactions.md#split-lines-0x0b3)).
-A writer should store the types it adds at full size. [Saved reports](saved-reports.md#storage) (`0x120`) keep
-their trailing zeros, stored up to their own full size. A record larger than
-one slot (for example type `0x09d`) continues at the slot its link points to.
+The leaf entry's `length` is the stored length of the record. For a record in
+one slot, the slot's body length equals it. A record larger than one slot (for
+example type `0x09d`) continues at the slot its link points to, until `length`
+bytes are read. The leaf length and slot length agreed on every record in every
+file seen.
+
+The stored length can differ from the type's item size in the
+[directory](directory.md):
+
+- **Equal:** most types. Examples are `0x0f7` (211 bytes), `0x0f8` (360),
+  `0x125` (44), `0x096` (50), `0x0a3` and `0x080`. Trailing zeros are stored.
+- **Shorter:** some types are stored shorter than their item size, such as
+  `0x067` (26 to 158 of 282 bytes), `0x05b` (14 of 18), `0x05d`, `0x09d`,
+  `0x0ac`, `0x0c6` and `0x0cd`.
+  List-valued types store only the entries they hold, such as `0x0b3`
+  (`8 + 77 × lines` bytes, see [split lines](transactions.md#split-lines-0x0b3))
+  and `0x0f9`.
+- **Longer:** for variable-length types the item size is only a base or
+  minimum. Records of `0x113` (note text), `0x120`, `0x14b`, `0x0e9`, `0x0eb`,
+  `0x0ef`, `0x0f3`, `0x0f4` and `0x069` were seen longer than their item size.
+
+A reader takes `length` bytes, following links, and pads a shorter record with
+zeros up to the item size. It never cuts a record down to the item size. A
+writer should store the types it adds at full size.
+[Saved reports](saved-reports.md#storage) (`0x120`) keep their trailing zeros,
+stored up to their own full size.
 
 ## Record pointers
 
@@ -58,6 +75,10 @@ pointer = page | (slot_offset - 16) << 20
 
 The low 20 bits are the page index. The high 12 bits are the slot header's
 offset in the payload, minus 16.
+
+No pointer names page 0. Page 0 holds the file's control fields, such as the
+page count at `+0x18`, and no slots. In every file seen, no leaf, free-list or
+blob entry points to it.
 
 ## Index leaves (kind 8)
 
@@ -121,7 +142,8 @@ All bytes and IDs in this example are invented. Offsets are hexadecimal.
 2. **Find the slot header.** The pointer's low 20 bits give page 3. Add
    `0x10` to the high 12 bits (`0x28`) to get payload offset `+0x38`.
    Page 3 starts at `3 × 0x1010 = 0x3030` within the `.QDF` stream.
-   Its payload starts `0x20` bytes into the page (page 0 uses `0x280`).
+   Its payload starts `0x20` bytes into the page. Only page 0 has its payload
+   at `0x280`, and no pointer names page 0.
    The slot header is therefore at stream offset
    `0x3030 + 0x20 + 0x38 = 0x3088`.
 
@@ -149,8 +171,9 @@ All bytes and IDs in this example are invented. Offsets are hexadecimal.
 ## Allocation pages (kinds 3, 4, 5, 7)
 
 These pages share the leaf header layout: flags at `+0x06`, next at `+0x08`,
-width 8 at `+0x10` and a `u16` count at `+0x14`. A full page holds 507 entries.
-They map space, not record IDs.
+width 8 at `+0x10` and a `u16` count at `+0x14`. Entries start at `+0x16`,
+8 bytes each, so entry i of a page is at `+0x16 + 8 × i`. A full page holds
+507 entries. These pages map space, not record IDs.
 
 - **Kind 7:** `(pointer, bytes)` entries pointing at free (`0xFFFF`) slots.
   A free slot's length field counts only the space after its 8-byte header,
@@ -168,7 +191,16 @@ They map space, not record IDs.
 ### Type directory (kind 3)
 
 The kind-3 pages form one chain: an array of `(u32 chain length, u32 head
-page)` entries, 507 per page, which locates every chain in the file.
+page)` entries, 507 per page, which locates every chain in the file. Entry n
+is on page `n ÷ 507` of the chain (counting from 0, integer division), at
+payload offset `+0x16 + 8 × (n mod 507)`. Every file seen has two kind-3
+pages, both with count 507, so the array has 1,014 entries. The head page has
+flags 3 and the second page flags 2. Flag 2 marks an array in which every
+position is an entry, empty or not.
+
+For example, the leaf chain of type `0x0f7` is entry `4 + 2 × 0xF7 = 498`, on
+the first page at `+0x16 + 8 × 498 = +0xFA6`. The leaf chain of type `0x113`
+is entry 554, which is entry 47 of the second page, at `+0x18E`.
 
 |    Entry | Chain                                 |
 | -------: | ------------------------------------- |

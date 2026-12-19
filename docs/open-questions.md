@@ -25,6 +25,8 @@ Unresolved points, grouped by page. Each page links here.
 ## [String pool](strings.md)
 
 - Which record types reference strings without being counted by a recount.
+- Which `0x111` renaming-rule field is the matched text and which the new
+  name, what `+0x04` and `+0x2E` select, and what the two dates mean.
 
 ## [Transactions](transactions.md)
 
@@ -45,6 +47,8 @@ Unresolved points, grouped by page. Each page links here.
   `0x0f7` flags (both common).
 - Names of investment action codes not seen in files.
 - Who writes check-number codes −2 and −10.
+- What Quicken shows as the amount of a `Sold` or `SoldX` row whose `+0x93`
+  is 0.
 - Whether placeholder entries (flag bit 18) relate to lot assignments.
 
 ## [Accounts](accounts.md)
@@ -128,6 +132,7 @@ Unresolved points, grouped by page. Each page links here.
 ## [Transaction notes, flags and attachments](transaction-annotations.md)
 
 - Flag colors other than Green.
+- Several attachments on one transaction, and image attachments.
 - The `0x14f`/`0x150` variants.
 - Cloud-only attachments (location ≠ 0).
 
