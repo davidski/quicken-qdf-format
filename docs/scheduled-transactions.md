@@ -73,7 +73,7 @@ Item size 280 bytes.
 |            `+0x0E` |     2 | [Schedule group](#schedule-groups) number, 1 to 14, 0 = none                                                                                    |
 |            `+0x10` |     1 | [Transaction type](#transaction-type)                                                                                                           |
 |            `+0x12` |     4 | Repeating-payment model ID, transaction type 5 only. 0 in files seen                                                                            |
-|            `+0x20` |     2 | List state: 0 normal, 3 proposed and not accepted, 4 rejected. Values 1 and 2 are not known                                                     |
+|            `+0x20` |     2 | [List state](#list-state): 0 normal, 3 proposed and not accepted, 4 rejected. Read 1 and 2 as normal                                            |
 |            `+0x22` |     2 | [Amount type](#amount-type)                                                                                                                     |
 |            `+0x24` |     2 | Number of payments used for the estimate (a setting)                                                                                            |
 |            `+0x26` |     2 | Number of stored amounts, 0 to 6                                                                                                                |
@@ -153,7 +153,29 @@ schedule's.
 The next due date stores the year minus 1900, and the end date stores the full
 year. A year below 1900 is read as an offset from 1900. A date with year 5000,
 a month outside 1–12 or a day outside 1–31 means none. `12/31/5000` is the
-usual value for no end date.
+usual value for no end date. An end date of all zero bytes is also none: the
+schedule has no end date, the same as `12/31/5000`. In files seen, Quicken writes 0 on loan
+payment reminders and on the proposed schedules it adds itself.
+
+Setting the remaining payments (`+0x07`) to a count other than 999 stores the
+date of the last of those payments as the end date, and 999 stores
+`12/31/5000`. Setting an end date stores the count and sets flag bit 10.
+
+### List state
+
+Only values 3 and 4 of `+0x20` change how a schedule is treated:
+
+- 3: a schedule Quicken proposed that the user has not accepted.
+  Accepting it sets 0.
+- 4: a proposal the user rejected.
+
+Every other value is a normal schedule. Value 1 occurs on ordinary live
+reminders, and on the payment reminder of a loan Quicken has just set up. The
+next open of the file sets that reminder's value to 0. Value 2 is not seen.
+What sets 1 is unknown.
+
+Quicken can add proposed schedules (value 3) when it opens a file. They are not
+the user's schedules until accepted.
 
 ### Frequency
 

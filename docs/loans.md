@@ -111,8 +111,14 @@ Item size 28 bytes. One row per change.
 
 - Row IDs are not in date order. Sort a loan's rows by `+0x08`.
 - The earliest row is the initial rate. It is dated on or after the opening
-  date. A loan created after its opening date can have its only row dated at
-  the first payment due after creation.
+  date.
+- A loan created after its opening date has its first row dated at the first
+  payment due after the day it was created, not at the opening date. The
+  creation day is the date of the [catch-up row](#catch-up-row), when the file
+  still has one. For example,
+  a loan opened on 2025-01-01 with payments due on the 1st and created on
+  2026-12-19 has its only row dated 2027-01-01. Its rate and payment still
+  apply from the opening date, as the current-rate rule above gives.
 - A row can repeat the previous rate, because rows also record payment
   changes such as an extra-principal or escrow change.
 

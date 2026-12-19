@@ -97,7 +97,9 @@ Unresolved points, grouped by page. Each page links here.
 
 ## [Paychecks](paychecks.md)
 
-- The role of line types 4 and 5, and whether types above 6 exist.
+- The names of line types 3, 4 and 5, and whether types above 6 exist.
+- Whether a definition line's tag (`+0x04`) is copied like its memo. No file
+  seen has a tagged line.
 - Whether layouts and `+0x150` are stable across builds.
 - The `u16` at `+0x45` of the definition.
 
@@ -112,8 +114,8 @@ Unresolved points, grouped by page. Each page links here.
 
 - The contents of the `0x0fe` body and the `0x101` line extensions. All are zero
   in files seen, apart from the `0x101` line count.
-- The meaning of `0x105` `+0x20` values 1 and 2, the `+0xF4` status byte, the
-  online bill flag bits, and the unnamed bytes of the frequency block.
+- What sets `0x105` `+0x20` to 1 (it behaves as 0), the `+0xF4` status byte,
+  the online bill flag bits, and the unnamed bytes of the frequency block.
 - Which `0x105` `+0x66` bits other than 6 to 10, 12, 13 and 14 are used.
 - How a loan payment schedule's amount is computed when it matches the loan's
   next payment. No file seen has a matching case.
@@ -129,6 +131,8 @@ Unresolved points, grouped by page. Each page links here.
 
 - `0x10f` flag word A bits 25–26 (always set) and the meaning of the other
   transaction-type values.
+- Whether a transaction filled in from a row with mark as cleared (bit 6) is
+  entered as cleared or reconciled.
 - `0x107 +0x12C` on banking rows of older files.
 - `0x107 +0x28`, `+0xC0` and `+0xC8`.
 - `0x156` object classes 0, 8 and 9, and the flag at `+0x20`.
