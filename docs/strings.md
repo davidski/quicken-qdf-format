@@ -5,9 +5,9 @@ The text lives in records of type `0x000`, the string pool.
 
 ## Records
 
-Strings are type-`0x000` records: slots tagged `0x8000`, indexed by an
-ordinary leaf chain with 12-byte entries (see [record index](record-index.md)). The leaf
-record ID is the string ID. Each string fits in one slot.
+Strings are type-`0x000` records in slots tagged `0x8000`. An ordinary leaf
+chain with 12-byte entries indexes them (see [record index](record-index.md)).
+The leaf record ID is the string ID. Each string fits in one slot.
 
 |  Offset | Width | Meaning                                               |
 | ------: | ----: | ----------------------------------------------------- |
@@ -18,10 +18,12 @@ record ID is the string ID. Each string fits in one slot.
 
 - **Encoding:** Windows-1252. The five unassigned bytes map to the same code
   point.
-- **IDs** are dense from 1.
-- **Interned:** no two IDs hold the same text.
+- **IDs:** dense from 1.
+- **Interned:** no two IDs hold the same text. A field that changes to a new
+  text points at a new string record, and the old record may remain with no
+  references.
 - **Category marker:** a leading `=` is part of the stored text.
-- Texts may contain CR, LF or tab.
+- **Control characters:** text may contain CR, LF or tab.
 - **Usage count:** each register row adds one to its payee and memo strings,
   so a transfer pair adds two. Deleting a row removes one. Memorized
   transactions add uses too. Validate and Repair does not recompute it.
@@ -43,14 +45,10 @@ for tail byte i (0..2):   hash[1 + i] ^= tail[i]
 
 Examples: `Bond` → `42 6f 6e 64`, and `CD` → `00 43 44 00`.
 
-The pool is interned: one record per distinct text. A field that changes to a
-new text points at a new string record, and the old record may remain with no
-references.
-
 ## Sentinel `0xFFFFFFFF`
 
-Record fields use `0xFFFFFFFF` as a string ID. No pool record has that ID.
-Quicken shows the text of ID 2047 (`0xFFFFFFFF & 0x7FF`) for it. Whether that
+Record fields can hold `0xFFFFFFFF` as a string ID, but no pool record has that
+ID. Quicken shows the text of ID 2047 (`0xFFFFFFFF & 0x7FF`) for it. Whether that
 is masking or a coincidence is unverified. Treat the ID as "no string".
 
 ## Open questions
