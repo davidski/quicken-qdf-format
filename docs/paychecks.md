@@ -48,7 +48,8 @@ unverified.
 ## Register link (`0x0f8` `+0x150`)
 
 `0x0f8` is the 360-byte companion of `0x0f7`. Records pair by record ID:
-`0x0f8` `+0x00` holds the same transaction ref as `0x0f7` `+0x00`.
+`0x0f8` `+0x00` holds the same transaction ref as `0x0f7` `+0x00`. Every
+pair seen matches. A register row with account handle 0 can have no companion.
 
 | Type    |   Offset | Width | Meaning                                                               |
 | ------- | -------: | ----: | --------------------------------------------------------------------- |
@@ -63,7 +64,15 @@ A register row is a paycheck deposit when bit 15 of its `0x0f7` flags
   namespace. Read it as a paycheck link only when bit 15 is set.
 - A row with bit 15 set whose `+0x150` names no `0x0c6` record belongs to a
   paycheck whose definition was deleted.
-- A row with bit 15 set can also have `+0x150` = 0.
+- A row with bit 15 set can also have `+0x150` = 0. This includes a single
+  instance in an otherwise regular series.
+- Bit-15 rows whose `+0x150` names no `0x0c6` record form contiguous series
+  of pay dates, one series per former definition. The series chain in time and
+  none has the current paycheck's payee.
+- Other rows with a nonzero `+0x150` hold scheduled-transaction IDs. Some name
+  a current schedule, and many name schedules that no longer exist.
+- Instances of one paycheck fall on the 15th or the month end, or up to 5 days
+  earlier when that day is a weekend or holiday.
 - A `+0x150` value that happens to equal a `0x0c6` record ID (`+0x00`) is not
   a paycheck link.
 
