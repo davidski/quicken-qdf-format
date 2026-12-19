@@ -1,15 +1,18 @@
 # Accounts
 
-In Quicken Classic for Windows 27.1.69.53, the catalog gives the broad
-account family. The account record supplies the subtype, IRA designation,
-flags and credit limit. Offsets start at the first byte of each record body.
-All multibyte integers are little-endian.
+This page describes account records (`0x0a3`), their link to the catalog
+(`0x080`) and the reconciliation records, as written by Quicken Classic for
+Windows 27.1.69.53. The catalog gives the broad account family. The account
+record supplies the subtype, IRA designation, flags and credit limit. Offsets
+start at the first byte of each record body. All multibyte integers are
+little-endian.
 
 ## Joining the records
 
-Match the `u16` handle at `0x0a3` `+0x04` to the `u32` handle at
-`0x080` `+0x00`. Reading four bytes on both sides includes two unrelated
-bytes from the account record and can silently lose matches.
+Join an account to its catalog entry by matching the `u16` handle at `0x0a3`
+`+0x04` to the `u32` handle at `0x080` `+0x00`. Do not read four bytes on both
+sides. That includes two unrelated bytes from the account record and can
+silently lose matches.
 
 | Record  | Size | Offset  | Type | Meaning                                 |
 | ------- | ---: | ------- | ---- | --------------------------------------- |
@@ -24,15 +27,15 @@ bytes from the account record and can silently lose matches.
 | `0x0a7` |  266 | `+0x8A` | u32  | Financial institution ID (BID)          |
 | `0x0ae` |  191 | `+0x06` | u32  | Financial institution ID (BID)          |
 
-The catalog also contains non-account entries. A catalog row can lack a
-matching account. Keep missing metadata distinct from zero-valued fields.
-For credit cards, a stored zero does not establish whether the user entered
-a zero limit or left it unset. Example (invented): a limit of 7,654.32 stores
-765432.
+The catalog also contains non-account entries, and a catalog row can lack a
+matching account. Keep missing metadata distinct from zero-valued fields. For
+example, a stored credit limit of zero does not establish whether the user
+entered a zero limit or left it unset. Example (invented): a limit of 7,654.32
+stores 765432.
 
 A credit card's register rows have the same layout as a banking account's:
-charges are negative and refunds and payments positive. Its balance (`0x0a3`
-`+0x22`) is the signed sum, so an amount owed is negative.
+charges are negative, and refunds and payments are positive. The card's
+balance (`0x0a3` `+0x22`) is the signed sum, so an amount owed is negative.
 
 For category descriptions, group references and tax codes in the same catalog,
 see [categories](categories.md).
@@ -63,13 +66,13 @@ vehicle for an asset and identifies an internal account for investments.
 |       8 | 529 plan                                                  |
 |    9–12 | Other investments                                         |
 
-DRIP, 529 and subtypes 9 to 12 are not in any sample file.
+Files seen contain no DRIP, 529 or subtype 9 to 12 accounts.
 
 Single mutual fund status is an independent flag. An account can have
 subtype 2 and this flag set (see [account flags](#account-flags)). Preserve
 both fields. To match Quicken's IRA test, require family 8, subtype 2 and a
-**clear** single mutual fund flag.
-The 401(k) test requires family 8 and subtype 1.
+**clear** single mutual fund flag. The 401(k) test requires family 8 and
+subtype 1.
 
 ### IRA designation
 
@@ -87,7 +90,7 @@ from the account name.
 |     5 | SEP IRA                    |
 |     6 | SIMPLE IRA                 |
 
-Other values have no name. Designations 3 to 6 are not in any sample file.
+Other values have no name. Files seen contain no designations 3 to 6.
 
 ## Account flags
 
@@ -109,23 +112,22 @@ A set bit means true.
 Positions-only (simple) tracking applies to investment accounts. The account
 still stores downloaded transactions, but its holdings come from the positions
 the institution reports, not from those transactions. The flag is clear on
-every non-investment account and on accounts that use full tracking.
+non-investment accounts and on accounts that use full tracking.
 
 ## Register dates and count
 
 `0x0a3` `+0x4C` and `+0x50` hold the account's first and last register dates
 (day `u8`, month `u8`, year − 1900 `u16`). `+0x2A` is the number of register
-rows. Zero there means the count is unknown and is rebuilt from the rows. See
-[register dates](transactions.md#register-dates).
+rows. A zero there means the count is unknown and must be rebuilt from the
+rows. See [register dates](transactions.md#register-dates).
 
 `+0x22` is an `i64` holding the account balance in cents, including every
 register row. Adding or removing a row must update it.
 
-For an investment account the balance is the market value: the cash (the sum
-of every row's [cash legs](transactions.md#companion-body-0x0f8)) plus each
-holding's shares times the security's latest price, adjusted for any later
-split. For example (invented), cash 500.00 and 6 shares last priced at 20.00
-before a 2-for-1 split store 56000. A new price, from a transaction or a
+For an investment account, the balance is the market value. It is the cash
+(the sum of every row's [cash legs](transactions.md#companion-body-0x0f8))
+plus each holding's shares times the security's latest price. For example
+(invented), cash 500.00 and 6 shares last priced at 20.00 store 62000. A new price, from a transaction or a
 quote, changes this value in every investment account holding the security,
 not only the one with the row.
 
@@ -179,11 +181,12 @@ still in progress.
 | `+0x70` |     8 | Investment accounts only; 0 in files seen                                                                      |
 | `+0x78` |     8 | Investment accounts only; 0 in files seen                                                                      |
 
-After Finish, `+0x60` and `+0x64` each move forward one calendar month and the
-two amounts reset to 0. Until then they hold the day of the reconcile. With
-nothing entered, both default to the statement ending date. Credit cards leave
-both at 0. The category and option fields at `+0x30` to `+0x5A` are likely
-readings. Bytes from `+0x80` are zero.
+After the user finishes a reconciliation (Finish), `+0x60` and `+0x64` each
+move forward one calendar month and the two amounts reset to 0. Until then they
+hold the day of the reconcile. With nothing entered, both default to the
+statement ending date. Credit cards leave both at 0. The category and option
+fields at `+0x30` to `+0x5A` are likely readings. Bytes from `+0x80` are
+zero.
 
 **Statement history (`0x09c`).** One 100-byte record per completed
 reconciliation. An unfinished reconciliation adds none.
@@ -202,7 +205,7 @@ it is the date of the latest row marked in that reconciliation. The ending dates
 of past statements of those other accounts are not stored. Only the current
 statement's ending date is kept, in `0x0a6` `+0x5C`.
 
-`+0x20` is a flag word, 0 in every sample. All other bytes are zero.
+`+0x20` is a flag word, 0 in files seen. All other bytes are zero.
 
 The companion `0x0f8` of a reconciled row holds the key of its statement at
 `+0x48`. 0 means none.

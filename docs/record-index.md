@@ -1,8 +1,8 @@
 # Record index
 
-How records are stored on `.QDF` pages and how they are located. Page framing
-and the page header are in [container](container.md#paged-datastore-qdf).
-Integers are little-endian.
+This page describes how records are stored on `.QDF` pages and how to locate
+them. Page framing and the page header are in
+[container](container.md#paged-datastore-qdf). Integers are little-endian.
 
 ## Page kinds
 
@@ -12,14 +12,14 @@ Integers are little-endian.
 |    3 | The type directory (see [below](#type-directory-kind-3))                            |
 |    4 | Free space in kind-6 pages, or a table (width 8 at `+0x10`, `u16` count at `+0x14`) |
 |    5 | Blob directory: one kind-6 blob pointer per type                                    |
-|    6 | Blobs (for example colour-scheme names); the `0x010` ID allocator                   |
+|    6 | Blobs (for example, color-scheme names) and the `0x010` ID allocator                |
 |    7 | Free-slot lists                                                                     |
 |    8 | Index leaves                                                                        |
-|    9 | Slot pages; hold the records                                                        |
+|    9 | Slot pages, which hold the records                                                  |
 
 The kind-1 chain is not listed in the type directory. Its length and head page
 are stored in the page-0 payload at `+0x60` and `+0x64`, and the type
-directory's own pair is at `+0x68` and `+0x6C`. Both files seen hold one empty
+directory's own pair is at `+0x68` and `+0x6C`. Files seen hold one empty
 kind-1 page, so the pair is `(1, 1)`.
 
 ## Slots
@@ -75,7 +75,7 @@ Entry forms:
 | ----: | -------------------------------------------------- |
 |    12 | `u32 pointer`, `u32 length`, `u32 id`              |
 |    14 | `u32 pointer`, `u32 length`, `u32 id`, `u16 seq`   |
-|     8 | `u32 pointer`, `u32 id` (unverified; not observed) |
+|     8 | `u32 pointer`, `u32 id` (unverified, not observed) |
 
 - `id` is the record ID. `length` is the record length, used to follow
   multi-slot records.
@@ -174,18 +174,19 @@ The chain length is the number of pages in that chain. Pages added to a chain
 later can sit anywhere in the stream, so only this directory finds them.
 
 Entry 0 is not the free-page list. That list is the kind-1 chain described
-above. A page joins it only when an allocation fails part way.
-A reader can walk each type's chain from the type directory or scan every
-kind-8 page. Both give the same set in every file seen, because a delete leaves
-an empty leaf in its chain. If the free-page list is ever not empty, use the
-chain walk, since a freed page keeps its old kind and contents. Deleting a
+above. A page joins it only when an allocation fails part way. Deleting a
 record, a leaf, a split line or a type never frees a page, so the list is empty
 in a normal file. A new page is taken from the list first, and otherwise the
 page count in page 0 grows by one.
 
+A reader can walk each type's chain from the type directory or scan every
+kind-8 page. Both give the same set in every file seen, because a delete leaves
+an empty leaf in its chain. If the free-page list is ever not empty, use the
+chain walk, since a freed page keeps its old kind and contents.
+
 ### Growing chains
 
-- Leaf pages hold at most `4,058 / entry width` entries: 338 at width 12, or
+- Leaf pages hold at most `4,058 / entry width` entries: 338 at width 12 and
   289 at width 14. Leaves are linked through `+0x08`, and keys ascend along the
   chain. Empty leaves can stay in a chain.
 - A key above every existing key goes at the end of the last non-empty leaf.
@@ -254,8 +255,8 @@ rounded size can reuse the slot (see [adding a record](#adding-a-record)).
 
 ## Link and ID records
 
-48-bit values are a `u32` followed by a `u16` high word: milliseconds since
-1970-01-01 UTC.
+In these records, a 48-bit value is a `u32` followed by a `u16` high word. Its
+unit is milliseconds since 1970-01-01 UTC.
 
 ### Identity links (`0x096`, 50 bytes)
 
@@ -289,15 +290,15 @@ Other header fields are unknown.
 
 ### Type-0 header blob
 
-A 26-byte blob, the kind-5 directory entry for type 0 (not a string-pool
-record):
+The type-0 blob is 26 bytes long and is found through the kind-5 directory
+entry for type 0. It is not a string-pool record.
 
 |  Offset | Width | Meaning                                                      |
 | ------: | ----: | ------------------------------------------------------------ |
-| `+0x00` |     4 | `0x00002FDC`; meaning unknown                                |
+| `+0x00` |     4 | `0x00002FDC`, meaning unknown                                |
 | `+0x04` |     4 | Data version, `0x01600001` in files seen                     |
 | `+0x08` |     4 | Second version word, 1                                       |
-| `+0x0C` |     4 | 1; meaning unknown                                           |
+| `+0x0C` |     4 | 1, meaning unknown                                           |
 | `+0x10` |    10 | Zero                                                         |
 
 Quicken refuses a file whose data version is 0 or above `0x01600001`. Files
@@ -305,14 +306,15 @@ seen with build 27.1.69.53 carry exactly that value.
 
 ### Index digest (`0x0fa`, 56 bytes)
 
-The digest that validates the [`.IDX` cache](container.md#cache-digest). It is
-transient: it is written when the index is saved and removed when the cache is
-checked, so many saved files have none.
+This record holds the digest that validates the
+[`.IDX` cache](container.md#cache-digest). It is transient. Quicken writes it
+when the index is saved and removes it when the cache is checked, so many saved
+files have none.
 
 |  Offset | Width | Meaning                                                                   |
 | ------: | ----: | ------------------------------------------------------------------------- |
 | `+0x00` |     4 | Own record ID                                                             |
-| `+0x04` |     4 | Indexed record type; `0x0f7` for the register index (`.IDX`)              |
+| `+0x04` |     4 | Indexed record type, `0x0f7` for the register index (`.IDX`)              |
 | `+0x08` |    16 | MD5 of the index sections (see [cache digest](container.md#cache-digest)) |
 | `+0x18` |    32 | Zero                                                                      |
 
@@ -321,22 +323,22 @@ checked, so many saved files have none.
 Each type has an item size, a parent type and its own leaf chain.
 
 - The records of an associated record type carry the record ID of their parent
-  record. For example, a `0x113` record's ID, like its `+0x00`, is the ref of
-  its `0x0f7` record.
+  record. For example, the ID of a `0x113` record, which is also its `+0x00`
+  field, is the ref of its `0x0f7` record.
 - There is at most one current (`seq` 0) associated record per parent record.
 - Sizes and parents per type are in [directory](directory.md). Tag fields in
   type `0x07f` are listed in [tags](tags.md).
 
-| Parent  | Associated record types                                               |
-| ------- | --------------------------------------------------------------------- |
-| `0x0f7` | `0x0b1`–`0x0b6`, `0x0f8`, `0x0f9`, `0x113`, `0x123`, `0x127`, `0x128` |
-| `0x134` | `0x135`–`0x13b`                                                       |
-| `0x0a3` | `0x0a4`–`0x0ae`, `0x0cd`, `0x0e5`, `0x0e7`                            |
-| `0x106` | `0x079`, `0x0f1`, `0x107`, `0x10a`, `0x10f`, `0x12c`, `0x12e`         |
-| `0x0fc` | `0x0c2`, `0x0fd`, `0x100`, `0x105`, `0x12b`, `0x12d`                  |
-| `0x0f2` | `0x0f3`                                                               |
-| `0x0b7` | `0x0b8`–`0x0be`                                                       |
-| `0x0c6` | `0x0ee`                                                               |
+| Parent  | Associated record types                                                                           |
+| ------- | ------------------------------------------------------------------------------------------------- |
+| `0x0f7` | `0x0b1`–`0x0b6`, `0x0f8`, `0x0f9`, `0x113`, `0x123`, `0x127`, `0x128`                             |
+| `0x134` | `0x135`–`0x13b`                                                                                   |
+| `0x0a3` | `0x0a4`–`0x0ae`, `0x0cd`, `0x0e5`, `0x0e7`                                                        |
+| `0x106` | `0x079`, `0x0f1`, `0x107`, `0x10a`, `0x10f`, `0x12c`, `0x12e`                                     |
+| `0x0fc` | `0x0c2`, `0x0fd`, `0x0fe`, `0x100`, `0x101`, `0x105`, `0x121`, `0x12b`, `0x12d`, `0x158`, `0x175` |
+| `0x0f2` | `0x0f3`                                                                                           |
+| `0x0b7` | `0x0b8`–`0x0be`                                                                                   |
+| `0x0c6` | `0x0ee`                                                                                           |
 
 Sizes and parents were observed with build 27.1.69.53. Whether they differ
 in other builds is unverified.

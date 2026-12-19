@@ -48,18 +48,17 @@ Memorized rows leave these register-row fields at 0:
 
 A transfer is memorized as one row from the side it was entered on.
 
-When a transaction is memorized again, the new row is written under a **new
-key** and the old row is removed. The old row's `0x106`, `0x107`, `0x10f`, any
-`0x10a` records and its `0x096` link are freed, while its `0x156` client ID
-stays.
+When a transaction is memorized again, Quicken writes the new row under a
+**new key** and removes the old row. It frees the old row's `0x106`, `0x107`
+and `0x10f` records, any `0x10a` records and its `0x096` link. The old row's
+`0x156` client ID stays.
 
 Rows added by QIF import are not memorized. A payee can hold several memorized
 rows (by default at most 50). When the limit is reached, the oldest unlocked
 row is replaced.
 
 Removing a memorized row also removes its `0x107` and `0x10f` records and all
-sequences of its `0x10a` records. No example of a removed memorized split was
-available, so this is unverified for splits.
+sequences of its `0x10a` records. This is unverified for splits.
 
 ## Companion body (`0x107`)
 
@@ -91,10 +90,10 @@ Flag word A:
 | Bits  | Mask         | Meaning                                                                             |
 | ----- | ------------ | ----------------------------------------------------------------------------------- |
 | 0–3   | `0x0000000F` | [Scheduled-transaction group](scheduled-transactions.md#schedule-groups) (0 = none) |
-| 4–5   | `0x00000030` | Transaction type: 2 = payment, 3 = deposit                                          |
+| 4–5   | `0x00000030` | Transaction type: 2 = payment, 3 = deposit. 0 and 1 not seen                        |
 | 6     | `0x00000040` | Mark as cleared off; set exactly when `0x106 +0x5F` is 0                            |
 | 13    | `0x00002000` | Has a category                                                                      |
-| 14    | `0x00004000` | Electronic payment (with transaction type 1)                                        |
+| 14    | `0x00004000` | Electronic payment, only when the transaction type is 1                             |
 | 15    | `0x00008000` | Split amounts are percentages                                                       |
 | 16–19 | `0x000F0000` | Last scheduled group                                                                |
 | 20    | `0x00100000` | Amortize                                                                            |
@@ -103,7 +102,7 @@ Flag word A:
 | 25–26 | `0x06000000` | Always set; meaning unknown                                                         |
 | 27    | `0x08000000` | Never auto-categorize; the same on every row of one payee                           |
 
-A row the user memorizes explicitly is locked and on the calendar. Rows
+A row the user memorizes explicitly is locked and shown on the calendar. Rows
 memorized automatically from register entry are not locked.
 
 ## Split lines (`0x10a`)

@@ -2,8 +2,8 @@
 
 A paycheck has a definition (type `0x0c6`) and, each payday, a split
 transaction in the register (`0x0f7` with `0x0f8`). Budgets refer to the
-definition by its paycheck ID. Integers are little-endian, and amounts are signed
-64-bit cents.
+definition by its paycheck ID. Integers are little-endian, and amounts are
+signed 64-bit cents.
 
 ```text
 0x0c6 paycheck definition
@@ -19,9 +19,9 @@ Item size 2,561 bytes.
 | ------: | ----: | ------------------------------------------------------------ |
 | `+0x00` |     4 | Record ID                                                    |
 | `+0x04` |    65 | Name, Windows-1252, NUL-terminated (at most 64 characters)   |
-| `+0x45` |     2 | Unknown word (8 in the one record seen)                      |
-| `+0x47` |     8 | Gross amount; used when the line count is 0                  |
-| `+0x53` |     4 | Paycheck ID; budgets and register rows use this, not `+0x00` |
+| `+0x45` |     2 | Unknown word (8 in files seen)                               |
+| `+0x47` |     8 | Gross amount, used when the line count is 0                  |
+| `+0x53` |     4 | Paycheck ID. Budgets and register rows use this, not `+0x00` |
 | `+0x5B` |     2 | Line count                                                   |
 | `+0x61` |   n/a | Lines, 77 bytes (`0x4D`) each                                |
 
@@ -33,15 +33,15 @@ Line *i* starts at `0x61 + i × 0x4D`:
 | ------: | ----: | ---------------------------------------- |
 | `+0x00` |     4 | Target: category or account handle       |
 | `+0x0C` |     8 | Amount                                   |
-| `+0x14` |     2 | Flags; line type is `(flags >> 6) & 0xf` |
+| `+0x14` |     2 | Flags. Line type is `(flags >> 6) & 0xf` |
 
 | Line type | Meaning                                                                                                                                  | Target              |
 | --------: | ---------------------------------------------------------------------------------------------------------------------------------------- | ------------------- |
 |         0 | Not a paycheck line (an ordinary split line)                                                                                             | any                 |
-|         1 | Gross pay; gross is the sum of type-1 lines                                                                                              | category            |
-|         2 | Employee deduction or contribution; negative amount. Flag bit `0x08` marks a 401(k) contribution                                         | account or category |
-|         3 | Tax or other deduction; negative amount (unverified)                                                                                     | category            |
-|         4 | Another deduction; negative amount (unverified)                                                                                          | account or category |
+|         1 | Gross pay. Gross is the sum of type-1 lines                                                                                              | category            |
+|         2 | Employee deduction or contribution, negative amount. Flag bit `0x08` marks a 401(k) contribution                                         | account or category |
+|         3 | Tax or other deduction, negative amount (unverified)                                                                                     | category            |
+|         4 | Another deduction, negative amount (unverified)                                                                                          | account or category |
 |         5 | Not part of the net deposit, like type 0 (unverified, not seen)                                                                          | unknown             |
 |         6 | Employer-paid contribution: a transfer to the plan account (negative) and an offsetting income line (positive). Flag bit `0x10` marks it | account or category |
 
@@ -51,8 +51,8 @@ type is neither 0 nor 5. Lines sort by type, then target. Types 7 to 15 are not
 seen.
 
 Targets of other types resolve through the `0x080` catalog as categories,
-except where noted. Layout observed with build 27.1.69.53. Other builds are
-unverified.
+except where noted. This layout was observed with build 27.1.69.53. Other
+builds are unverified.
 
 ## Register link (`0x0f8` `+0x150`)
 
@@ -60,28 +60,25 @@ unverified.
 `0x0f8` `+0x00` holds the same transaction ref as `0x0f7` `+0x00`. Every
 pair seen matches. A register row with account handle 0 can have no companion.
 
-| Type    |   Offset | Width | Meaning                                                               |
-| ------- | -------: | ----: | --------------------------------------------------------------------- |
-| `0x0f8` |  `+0x00` |     4 | Transaction ref                                                       |
-| `0x0f8` | `+0x150` |     4 | Scheduled-transaction ID; on paycheck rows, the paycheck ID; 0 = none |
+| Type    |   Offset | Width | Meaning                                                                 |
+| ------- | -------: | ----: | ----------------------------------------------------------------------- |
+| `0x0f8` |  `+0x00` |     4 | Transaction ref                                                         |
+| `0x0f8` | `+0x150` |     4 | Scheduled-transaction ID, or on paycheck rows the paycheck ID. 0 = none |
 
 A register row is a paycheck deposit when bit 15 of its `0x0f7` flags
 (`+0x5F`) is set. How to read `+0x150` depends on that bit:
 
 - On a row with bit 15 set, `+0x150` is the paycheck ID (`0x0c6` `+0x53`).
-- On other rows, `+0x150` holds a scheduled-transaction ID from a different
-  namespace. Read it as a paycheck link only when bit 15 is set.
-- A row with bit 15 set whose `+0x150` names no `0x0c6` record belongs to a
-  paycheck whose definition was deleted.
 - A row with bit 15 set can also have `+0x150` = 0. This includes a single
   instance in an otherwise regular series.
-- Bit-15 rows whose `+0x150` names no `0x0c6` record form contiguous series
-  of pay dates, one series per former definition. The series chain in time and
-  none has the current paycheck's payee.
-- Other rows with a nonzero `+0x150` hold scheduled-transaction IDs. Some name
-  a current schedule, and many name schedules that no longer exist.
-- Instances of one paycheck fall on the 15th or the month end, or up to 5 days
-  earlier when that day is a weekend or holiday.
+- A row with bit 15 set whose `+0x150` names no `0x0c6` record belongs to a
+  paycheck whose definition was deleted. In files seen, such rows form
+  contiguous series of pay dates, one series per former definition. The
+  series chain in time, and none has the current paycheck's payee.
+- On rows without bit 15, `+0x150` holds a scheduled-transaction ID from a
+  different namespace, so read it as a paycheck link only when bit 15 is set.
+  Some of these IDs name a current schedule, and many name schedules that no
+  longer exist.
 - A `+0x150` value that happens to equal a `0x0c6` record ID (`+0x00`) is not
   a paycheck link.
 
@@ -104,11 +101,12 @@ The `0x0f7` register row layout (account, date, amount, category, payee) is in
 ## Split lines
 
 A paycheck instance is a split transaction. Its category is the gross-pay
-category and its amount is the net deposit. The split lines carry the
-detail: each line has a category or transfer account, a memo, and an amount.
-The lines sum to the register amount.
+category and its amount is the net deposit. The split lines, stored in `0x0b3`
+(see [transactions](transactions.md#split-lines-0x0b3)), carry the detail:
+each line has a category or transfer account, a memo, and an amount. The lines
+sum to the register amount.
 
-Invented example, net deposit 3,317.50:
+Example (invented) with a net deposit of 3,317.50:
 
 | Line | Target                                      |   Amount |
 | ---: | ------------------------------------------- | -------: |
@@ -120,9 +118,6 @@ Invented example, net deposit 3,317.50:
 |    5 | Transfer to `401k Account`                  |  −400.00 |
 |    6 | Transfer to `401k Account` (employer match) |  −200.00 |
 |    7 | Employer match income                       |   200.00 |
-
-The split lines are stored in `0x0b3` (see
-[transactions](transactions.md#split-lines-0x0b3)).
 
 ## What is and isn't stored
 

@@ -1,25 +1,28 @@
 # Scheduled and memorized transactions
 
-Scheduled bills, deposits and transfers, and memorized payees. Memorized
-transactions have their own page: [memorized transactions](memorized-transactions.md).
+This page describes how scheduled bills, deposits and transfers are stored.
+Each schedule is a set of records that share one schedule ID. The table below
+also lists the record types of memorized transactions, which are described on
+their own page: [memorized transactions](memorized-transactions.md).
 
 ## Record families
 
-| Type                               | Item size | Role                                                                                        |
-| ---------------------------------- | --------: | ------------------------------------------------------------------------------------------- |
-| `0x0fc`                            |       211 | Schedule row, register layout; one per schedule                                             |
-| `0x105`                            |       280 | Schedule body: recurrence, amount rule, entry mode                                          |
-| `0x100`                            |       778 | Schedule split lines; only schedules with splits                                            |
-| `0x0fd`                            |       360 | Schedule companion; only some schedules                                                     |
-| `0x0fe`                            |        78 | One per schedule; key only, the rest zero in files seen                                     |
-| `0x101`                            |       308 | Line extension: key, line count at `+0x06`, ten 30-byte entries; entries zero in files seen |
-| `0x121`                            |  92 + 52n | Per-occurrence adjustments of a schedule                                                    |
-| `0x158`                            |    12,340 | Skipped occurrences of a schedule, at most 100 entries                                      |
-| `0x175`                            |    20,845 | Adjusted split data for per-occurrence adjustments                                          |
-| `0x0c2`, `0x12b`, `0x12d`          |           | Associated records of `0x0fc`                                                               |
-| `0x106`                            |       211 | Memorized transactions                                                                      |
-| `0x107`, `0x10f`                   |           | Memorized-transaction companions, one per `0x106` record (unverified)                       |
-| `0x079`, `0x0f1`, `0x12c`, `0x12e` |           | Associated records of `0x106`                                                               |
+| Type                                        | Item size | Role                                                                                        |
+| ------------------------------------------- | --------: | ------------------------------------------------------------------------------------------- |
+| `0x0fc`                                     |       211 | Schedule row, register layout. One per schedule                                             |
+| `0x105`                                     |       280 | Schedule body: recurrence, amount rule, entry mode                                          |
+| `0x100`                                     |       778 | Schedule split lines. Only schedules with splits                                            |
+| `0x0fd`                                     |       360 | Schedule companion. Only some schedules                                                     |
+| `0x0fe`                                     |        78 | One per schedule. Key only, the rest zero in files seen                                     |
+| `0x101`                                     |       308 | Line extension: key, line count at `+0x06`, ten 30-byte entries. Entries zero in files seen |
+| `0x121`                                     |  92 + 52n | Per-occurrence adjustments of a schedule                                                    |
+| `0x110`                                     |  variable | Payments recorded for a schedule, see [payments](#payments-0x110)                           |
+| `0x158`                                     |    12,340 | Skipped occurrences of a schedule, at most 100 entries                                      |
+| `0x175`                                     |    20,845 | Adjusted split data for per-occurrence adjustments                                          |
+| `0x0c2`, `0x12b`, `0x12d`                   |           | Other associated records of `0x0fc`                                                         |
+| `0x106`                                     |       211 | Memorized transactions                                                                      |
+| `0x107`, `0x10f`                            |           | Memorized-transaction companions, one per `0x106` record (unverified)                       |
+| `0x079`, `0x0f1`, `0x10a`, `0x12c`, `0x12e` |           | Other associated records of `0x106`, including the memorized split lines `0x10a`            |
 
 `0x0fc`, `0x105`, `0x100`, `0x0fd`, `0x0fe`, `0x101`, `0x121`, `0x158` and
 `0x175` all start with the `u32` schedule ID and share it as their key.
@@ -37,22 +40,23 @@ and the `0x101` entries are not known.
 
 ## Schedule row (`0x0fc`)
 
-Same 211-byte layout as the [register row](transactions.md#register-row-0x0f7)
-`0x0f7`. On a schedule the transaction date is the next due date.
+A schedule row has the same 211-byte layout as the
+[register row](transactions.md#register-row-0x0f7) `0x0f7`. On a schedule, the
+transaction date field holds the next due date.
 
-|  Offset | Width | Meaning                                                                                                           |
-| ------: | ----: | ----------------------------------------------------------------------------------------------------------------- |
-| `+0x00` |     4 | Schedule ID                                                                                                       |
-| `+0x04` |     2 | Account handle (`0x080` `+0x00`)                                                                                  |
-| `+0x06` |     4 | Next due date: day `u8`, month `u8`, year − 1900 `u16`; see [dates](#dates)                                       |
-| `+0x24` |     8 | Stored amount, signed cents; see [amount type](#amount-type)                                                      |
-| `+0x2C` |    13 | Check-number text, as on register rows                                                                            |
-| `+0x4E` |     4 | Category handle, or account handle for a transfer; `0xFFFFFFFF` = none                                            |
-| `+0x63` |     4 | Payee string ID ([string pool](strings.md))                                                                       |
-| `+0x67` |     4 | Memo string ID; 0 = none                                                                                          |
-| `+0x5F` |     4 | Flags; bit 0 means the schedule has split lines. It is not set on stored schedules, so use the `0x100` line count |
-| `+0x85` |     2 | `0xFFFF` on schedules with no security                                                                            |
-| `+0x91` |     2 | Investment action code; nonzero on investment schedules                                                           |
+|  Offset | Width | Meaning                                                                                                                    |
+| ------: | ----: | -------------------------------------------------------------------------------------------------------------------------- |
+| `+0x00` |     4 | Schedule ID                                                                                                                |
+| `+0x04` |     2 | Account handle (`0x080` `+0x00`)                                                                                           |
+| `+0x06` |     4 | Next due date: day `u8`, month `u8`, year − 1900 `u16`, see [dates](#dates)                                                |
+| `+0x24` |     8 | Stored amount, signed cents, see [amount type](#amount-type)                                                               |
+| `+0x2C` |    13 | Check-number text, as on register rows                                                                                     |
+| `+0x4E` |     4 | Category handle, or account handle for a transfer, `0xFFFFFFFF` = none                                                     |
+| `+0x5F` |     4 | Flags. Bit 0 means the schedule has split lines, but it is not set on stored schedules. Use the `0x100` line count instead |
+| `+0x63` |     4 | Payee string ID ([string pool](strings.md))                                                                                |
+| `+0x67` |     4 | Memo string ID, 0 = none                                                                                                   |
+| `+0x85` |     2 | `0xFFFF` on schedules with no security                                                                                     |
+| `+0x91` |     2 | Investment action code, nonzero on investment schedules                                                                    |
 
 Other register-row fields are not mapped for schedules.
 
@@ -64,24 +68,24 @@ Item size 280 bytes.
 | -----------------: | ----: | ----------------------------------------------------------------------------------------------------------------------------------------------- |
 |            `+0x00` |     4 | Schedule ID                                                                                                                                     |
 |            `+0x05` |     2 | Flags: bit `0x0200` investment schedule, bit `0x0400` payee found in the payee list, bit `0x0800` [loan payment](#loan-payment-flag-0x105-0x05) |
-|            `+0x07` |     2 | Remaining payments; 999 = unlimited                                                                                                             |
+|            `+0x07` |     2 | Remaining payments, 999 = unlimited                                                                                                             |
 |            `+0x0B` |     1 | [Entry mode](#entry-mode)                                                                                                                       |
-|            `+0x0E` |     2 | [Schedule group](#schedule-groups) number, 1 to 14; 0 = none                                                                                    |
+|            `+0x0E` |     2 | [Schedule group](#schedule-groups) number, 1 to 14, 0 = none                                                                                    |
 |            `+0x10` |     1 | [Transaction type](#transaction-type)                                                                                                           |
-|            `+0x12` |     4 | Repeating-payment model ID, transaction type 5 only; 0 in files seen                                                                            |
-|            `+0x20` |     2 | List state: 0 normal, 3 proposed and not accepted, 4 rejected; 1 and 2 are not known                                                            |
+|            `+0x12` |     4 | Repeating-payment model ID, transaction type 5 only. 0 in files seen                                                                            |
+|            `+0x20` |     2 | List state: 0 normal, 3 proposed and not accepted, 4 rejected. Values 1 and 2 are not known                                                     |
 |            `+0x22` |     2 | [Amount type](#amount-type)                                                                                                                     |
 |            `+0x24` |     2 | Number of payments used for the estimate (a setting)                                                                                            |
 |            `+0x26` |     2 | Number of stored amounts, 0 to 6                                                                                                                |
-|            `+0x28` | 8 × 6 | Stored amounts, signed cents, newest first; unused slots are −1                                                                                 |
-|            `+0x5A` |     4 | Pending ID; 0 in files seen                                                                                                                     |
+|            `+0x28` | 8 × 6 | Stored amounts, signed cents, newest first. Unused slots are −1                                                                                 |
+|            `+0x5A` |     4 | Pending ID, 0 in files seen                                                                                                                     |
 |            `+0x66` |     4 | [Flags](#flags-0x105-0x66)                                                                                                                      |
 |            `+0x6A` |     4 | [Frequency](#frequency) code                                                                                                                    |
-|            `+0x72` |     4 | End date: day `u8`, month `u8`, year `u16`; see [dates](#dates)                                                                                 |
+|            `+0x72` |     4 | End date: day `u8`, month `u8`, year `u16`, see [dates](#dates)                                                                                 |
 |            `+0x84` |     2 | Interval *n* for the "every *n*" frequencies, signed                                                                                            |
-|            `+0xB8` |     4 | Web payment URL, a string ID; 0 in files seen                                                                                                   |
-|            `+0xBC` |     2 | Number of split lines at the last save; older rows hold 0 (unverified)                                                                          |
-|            `+0xBE` |     1 | Delivery method; 0 on most schedules                                                                                                            |
+|            `+0xB8` |     4 | Web payment URL, a string ID. 0 in files seen                                                                                                   |
+|            `+0xBC` |     2 | Number of split lines at the last save, older rows hold 0 (unverified)                                                                          |
+|            `+0xBE` |     1 | Delivery method, 0 on most schedules                                                                                                            |
 |            `+0xBF` |     4 | Online-bill ID                                                                                                                                  |
 |            `+0xC3` |     2 | Lead days (days in advance)                                                                                                                     |
 |            `+0xC5` |     4 | Biller ID                                                                                                                                       |
@@ -91,23 +95,27 @@ Item size 280 bytes.
 |            `+0xD9` |     1 | Display the bill in the dashboard                                                                                                               |
 |            `+0xDA` |     1 | Remote print-and-send flag                                                                                                                      |
 | `+0xDB` to `+0xF3` |    25 | Last online bill payment: amount and date near the start. Not decoded further                                                                   |
-|            `+0xF4` |     1 | A status byte of the last online payment block; meaning not known                                                                               |
-|            `+0xF5` |     1 | Bit flags for online bill payment; zero in files seen                                                                                           |
+|            `+0xF4` |     1 | A status byte of the last online payment block, meaning not known                                                                               |
+|            `+0xF5` |     1 | Bit flags for online bill payment, zero in files seen                                                                                           |
 |            `+0xF6` |     4 | Delivery date of a remote payment                                                                                                               |
 |            `+0xFA` |     1 | Do not show the bill-pay error                                                                                                                  |
 |            `+0xFB` |     8 | Payee ID of an online biller                                                                                                                    |
-|           `+0x103` |     1 | Payment eligibility bits; zero in files seen                                                                                                    |
+|           `+0x103` |     1 | Payment eligibility bits, zero in files seen                                                                                                    |
 |           `+0x104` |     4 | Payee name for online payments, a string ID                                                                                                     |
 |           `+0x108` |     4 | Payment account ID                                                                                                                              |
 |           `+0x10C` |     4 | Logo key                                                                                                                                        |
-|           `+0x110` |     4 | Subscription and trial bits; zero in files seen                                                                                                 |
+|           `+0x110` |     4 | Subscription and trial bits, zero in files seen                                                                                                 |
 
-The online bill fields from `+0xB8` on are not decoded beyond this. The
-frequency block at `+0x6A` is 78 bytes long. For twice a month (code 3) bytes
-`+0x78` and `+0x79` are the two days of the month, and 99 means the last day.
-For monthly and yearly schedules `+0x78` is the day of the month, and for
-yearly schedules `+0x77` is the month. Other bytes of the block are not decoded.
-Other bytes of the body are unknown.
+The online-bill fields from `+0xB8` on are not decoded beyond the table. The
+frequency block that starts at `+0x6A` is 78 bytes long. These bytes of the
+block are decoded:
+
+- Twice a month (code 3): `+0x78` and `+0x79` are the two days of the month,
+  and 99 means the last day.
+- Monthly and yearly: `+0x78` is the day of the month.
+- Yearly: `+0x77` is the month.
+
+Other bytes of the block are not decoded. Other bytes of the body are unknown.
 
 ### Flags (`0x105` +0x66)
 
@@ -122,51 +130,77 @@ Other bytes of the body are unknown.
 |   13 | `0x2000` | Online-payment default date state                      |
 |   14 | `0x4000` | Move to the next instance                              |
 
-Other bits are unknown. An adjustment record (`0x121`) is read only when bit 7
-is set, so a record without the bit is ignored. Each entry is 52 bytes, starting
-at `+0x28`: `u32` flags (bit 0 the date is moved, bit 1 the amount is replaced,
-bit 4 the category is replaced), `u32` scheduled date, `u32` replacement date
-(used when bit 0 is set), `i64` replacement amount at `+0x0C`, and a `u32`
-replacement category at `+0x14`. The entry count is the `u32` at `+0x04`. An
-occurrence that has an entry shows the entry's values instead of the schedule's.
+Other bits are unknown.
+
+An adjustment record (`0x121`) is read only when bit 7 is set, so a record
+without the bit is ignored. The entry count is the `u32` at `+0x04`. Entries
+are 52 bytes each and start at `+0x28`. The record is 52 bytes longer than
+its entries need (`0x28 + 52n`). Those last bytes are zero in files seen, and only
+records with one entry were seen. An entry holds these fields, in order:
+
+- `u32` flags: bit 0 means the date is moved, bit 1 means the amount is
+  replaced, and bit 4 means the category is replaced.
+- `u32` scheduled date.
+- `u32` replacement date, used when bit 0 is set.
+- `i64` replacement amount at `+0x0C`.
+- `u32` replacement category at `+0x14`.
+
+An occurrence that has an entry shows the entry's values instead of the
+schedule's.
 
 ### Dates
 
-The next due date stores year − 1900, and the end date stores the full year. A
-year below 1900 is read as an offset from 1900. A date with year 5000, a month
-outside 1–12 or a day outside 1–31 means none. `12/31/5000` is the usual "no
-end date".
+The next due date stores the year minus 1900, and the end date stores the full
+year. A year below 1900 is read as an offset from 1900. A date with year 5000,
+a month outside 1–12 or a day outside 1–31 means none. `12/31/5000` is the
+usual value for no end date.
 
 ### Frequency
 
 The frequency is a `u32` code at `+0x6A`. The interval *n* is the `i16` at
 `+0x84`.
 
-| Code | Frequency                          | Code       | Frequency                        |
-| ---: | ---------------------------------- | ---------- | -------------------------------- |
-|    0 | Only Once                          | 7          | Twice a year                     |
-|    1 | Weekly; *n* > 1: every *n* weeks   | 8          | Yearly; *n* > 1: every *n* years |
-|    2 | Every 2 weeks                      | 10         | Every 2 months                   |
-|    3 | Twice a month                      | 11         | Estimated Tax                    |
-|    4 | Every 4 weeks                      | 13         | Daily; *n* > 1: every *n* days   |
-|    5 | Monthly; *n* > 1: every *n* months | 9, 12, 14+ | No frequency text                |
-|    6 | Quarterly                          |            |                                  |
+| Code | Frequency                              |
+| ---: | -------------------------------------- |
+|    0 | Only Once                              |
+|    1 | Weekly. *n* > 1: every *n* weeks       |
+|    2 | Every 2 weeks                          |
+|    3 | Twice a month                          |
+|    4 | Every 4 weeks                          |
+|    5 | Monthly. *n* > 1: every *n* months     |
+|    6 | Quarterly                              |
+|    7 | Twice a year                           |
+|    8 | Yearly. *n* > 1: every *n* years       |
+|    9 | No frequency text                      |
+|   10 | Every 2 months                         |
+|   11 | Estimated Tax                          |
+|   12 | No frequency text                      |
+|   13 | Daily. *n* > 1: every *n* days         |
+|  14+ | No frequency text                      |
 
 ### Transaction type
 
-`u8` at `+0x10`. Quicken shows it as the schedule's method, using the US
-English names below.
+The transaction type is a `u8` at `+0x10`. Quicken shows it as the schedule's
+method, using the US English names below.
 
-| Value | Method            | Value | Method           |
-| ----: | ----------------- | ----: | ---------------- |
-|     0 | Payment           |     8 | Customer Payment |
-|     1 | Deposit           |     9 | Vendor Payment   |
-|     2 | Printed Check     |    10 | Bill Manager     |
-|     3 | Transaction Group |    11 | Investment Txn   |
-|     4 | Online Payment    |    12 | Paycheck Deposit |
-|     5 | Repeating Payment |    13 | Transfer         |
-|     6 | Customer Invoice  |    14 | Dividend Deposit |
-|     7 | Vendor Invoice    |    15 | Interest Deposit |
+| Value | Method            |
+| ----: | ----------------- |
+|     0 | Payment           |
+|     1 | Deposit           |
+|     2 | Printed Check     |
+|     3 | Transaction Group |
+|     4 | Online Payment    |
+|     5 | Repeating Payment |
+|     6 | Customer Invoice  |
+|     7 | Vendor Invoice    |
+|     8 | Customer Payment  |
+|     9 | Vendor Payment    |
+|    10 | Bill Manager      |
+|    11 | Investment Txn    |
+|    12 | Paycheck Deposit  |
+|    13 | Transfer          |
+|    14 | Dividend Deposit  |
+|    15 | Interest Deposit  |
 
 Values above 15 read as 0. Only 0, 1 and 13 have been seen in files. The other
 names are unverified. Type 5 is an online repeating payment, and `0x105` `+0x12`
@@ -176,8 +210,8 @@ paycheck definition (see [paychecks](paychecks.md#what-is-and-isnt-stored)).
 
 ### Amount type
 
-`u16` at `+0x22`. The amount Quicken shows can differ from the stored amount
-(`0x0fc` `+0x24`), depending on the amount type:
+The amount type is a `u16` at `+0x22`. Depending on its value, the amount
+Quicken shows can differ from the stored amount (`0x0fc` `+0x24`):
 
 | Value | Meaning                        | Shown amount                                                                               |
 | ----: | ------------------------------ | ------------------------------------------------------------------------------------------ |
@@ -191,13 +225,14 @@ paycheck definition (see [paychecks](paychecks.md#what-is-and-isnt-stored)).
 Values above 5 read as 0. Transaction type 5 always reads as amount type 0.
 
 **Estimated:** *n* is the smaller of the number of payments to use at
-`0x105` `+0x24` and the number of stored amounts at `0x105` `+0x26`. The amount is the sum of the first *n* `i64`
-values at `0x105` `+0x28`, divided by *n* and truncated toward zero. It is 0
-when *n* is 0.
+`0x105` `+0x24` and the number of stored amounts at `0x105` `+0x26`. The amount
+is the sum of the first *n* `i64` values at `0x105` `+0x28`, divided by *n* and
+truncated toward zero. It is 0 when *n* is 0.
 
 **Same time last year:** the date is the schedule's next due date (`0x0fc`
 `+0x06`) minus one year. The amount comes from the `0x0f7` rows with the same
-payee string ID. The row whose date is nearest, within 7 days either way, is used.
+payee string ID. The row whose date is nearest, within 7 days either way, is
+used.
 
 **Credit-card balance:** when the [transfer account](#transfer-account) is a
 credit card (`0x080` `+0x04` = 4), the amount is the sum of that account's
@@ -209,8 +244,8 @@ sum to the shown amount.
 
 ### Entry mode
 
-`u8` at `+0x0B`. The lead time (`+0xC3`) is the days-in-advance setting and
-applies to both modes.
+The entry mode is a `u8` at `+0x0B`. The lead time (`+0xC3`) is the
+days-in-advance setting and applies to both modes.
 
 | Value | Meaning             |
 | ----: | ------------------- |
@@ -240,6 +275,8 @@ when the line count is above 0.
 
 ## Transfer account
 
+A schedule's transfer account is found as follows:
+
 1. If the schedule's account is an investment account (`0x080` `+0x04` = 8)
    and `0x0fc` `+0x91` is nonzero, the transfer account is the `u16` at
    `0x0fd` `+0x12C`, when it names an existing account. This is the same
@@ -257,8 +294,7 @@ handle.
 
 Bit `0x10` of the byte at `0x105` `+0x67` is bit 12 of the [flags](#flags-0x105-0x66)
 word. It marks a schedule that has a skipped-occurrence list in `0x158`. It is
-likely not a link between the schedule and an entered instance, as an earlier
-version of this page said.
+likely not a link between the schedule and an entered instance.
 
 ## Loan payment flag (`0x105` +0x05)
 
@@ -268,7 +304,8 @@ which makes the schedule a transfer to the loan account rather than a
 categorized payment. The shown amount for an occurrence is the loan's scheduled
 payment when that occurrence is the loan's next payment. Otherwise the usual
 amount rules apply. A schedule counts as a loan payment only when the flag is
-set and a loan exists whose account handle equals `0x0fc` `+0x4E`. See [loans](loans.md#payment-schedule-link).
+set and a loan exists whose account handle equals `0x0fc` `+0x4E`. For the loan
+side, see [loans](loans.md#payment-schedule-link).
 
 ## Schedule link maintenance
 
@@ -299,12 +336,12 @@ hold the previous group number.
 For each scheduled transaction, a variable-length `0x110` record lists the
 register transactions recorded as its payments. There is no fixed item size.
 
-|       Offset | Width | Meaning                                                                                                                              |
-| -----------: | ----: | ------------------------------------------------------------------------------------------------------------------------------------ |
-|      `+0x00` |     4 | Key: the schedule's `0x0fc` key                                                                                                      |
-|      `+0x04` |     4 | Number of payments `n`                                                                                                               |
-|      `+0x08` |    64 | Zero                                                                                                                                 |
-| `+0x48 + 8i` |     8 | Payment `i`: `u32` register reference, then the instance's original scheduled date (day u8, month u8, year − 1900 u16; 0 if unknown) |
+|       Offset | Width | Meaning                                                                                                                                       |
+| -----------: | ----: | --------------------------------------------------------------------------------------------------------------------------------------------- |
+|      `+0x00` |     4 | Key: the schedule's `0x0fc` key                                                                                                               |
+|      `+0x04` |     4 | Number of payments `n`                                                                                                                        |
+|      `+0x08` |    64 | Reserved: always zero in files seen                                                                                                           |
+| `+0x48 + 8i` |     8 | Payment `i`: `u32` register reference, then the instance's original scheduled date (day `u8`, month `u8`, year − 1900 `u16`, or 0 if unknown) |
 
 - **Length:** `72 + 8 × max(n, 5)` bytes, unused entries zero. The record is
   written whole.

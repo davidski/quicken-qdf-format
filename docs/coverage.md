@@ -1,8 +1,9 @@
 # Coverage
 
-How much of the file this reference describes. Per-type status is in the
-[directory](directory.md#record-types-qdf-stream): of 132 record types seen,
-37 are confirmed, 18 probable and 77 unknown.
+This page summarizes how much of each area of the file this reference
+describes. Per-type status is in the
+[directory](directory.md#record-types-qdf-stream). Of the 133 record types
+listed, 41 are confirmed, 20 are probable and 72 are unknown.
 
 | Area                                                       | Coverage |
 | ---------------------------------------------------------- | -------- |
@@ -23,11 +24,11 @@ How much of the file this reference describes. Per-type status is in the
 | [`.IDX`](container.md#register-index-idx)                  | Good     |
 | [`.QEL`](container.md#online-store-qel)                    | Partial  |
 | [`.QTX`](container.md#tax-planner-qtx)                     | Partial  |
-| `KMS`                                                      | None     |
+| `KMS`                                                      | Partial  |
+
+Coverage levels:
 
 - **Good:** enough to read the area reliably.
 - **Partial:** the common fields are known. Some fields or variants are not.
-- **Outline:** the container and its markers are known, but not the records.
-- **None:** not described.
 
-[Open questions](open-questions.md) lists the gaps in each area.
+For the gaps in each area, see [open questions](open-questions.md).
