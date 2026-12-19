@@ -35,6 +35,7 @@ Item size 211 bytes.
 | `+0x10` |    20 | Cloud sync ID: u16 3, u16 type (4), 8 zero bytes, then a u64 ID at `+0x1C`; all zero on most rows. It is a different identifier from the client GUID in `0x156` |
 | `+0x24` |     8 | Amount, signed cents; on investment rows the carried cost basis; see [investment amounts](#investment-amounts)                                                  |
 | `+0x2C` |    13 | Check number, text or number; see [check numbers](#check-numbers)                                                                                               |
+| `+0x3D` |     3 | Cleared date: day, month, year − 1900, one byte each; 0 when unset. Not the statement date                                                                      |
 | `+0x4E` |     4 | Category handle, or account handle for a transfer                                                                                                               |
 | `+0x52` |     4 | Tag handle (`0x07f` `+0x00`)                                                                                                                                    |
 | `+0x56` |     4 | Register reference of the other side of a transfer; see [transfers](#transfers)                                                                                 |
@@ -467,6 +468,7 @@ Item size 360 bytes, one per `0x0f7` record. `+0x00` is the register reference.
 
 | Offset   | Width | Field                                                                                  |
 | -------- | ----: | -------------------------------------------------------------------------------------- |
+| `+0x48`  |     4 | Key of the reconciliation statement (`0x09c`) the row was marked in; 0 = none          |
 | `+0xB8`  |     8 | Price per share, [share64](data-types.md#share64); 0 = no price                        |
 | `+0x118` |     8 | Target shares, [share64](data-types.md#share64); valid when `0x0f7` flag bit 18 is set |
 | `+0x128` |     4 | Register reference of the paired backfill row; 0 = none                                |
