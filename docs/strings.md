@@ -51,6 +51,12 @@ Each register row adds one to the count of its payee string and of its memo
 string. A transfer pair is two rows, so it adds two. Deleting a row removes
 one. Memorized transactions add uses too.
 
+A split-line memo (line `+0x08`) also counts. Quicken adds more than one per
+new line: a QIF import of one line leaves its memo at 2, and typing one line
+leaves it at 3, because the memorized copy adds uses too. A writer should add
+at least 1 for each split-line memo it writes, so the count never falls below
+a recount.
+
 The count is an interning count, not an exact reference count:
 
 - Adding text that already exists raises the count of the existing string and

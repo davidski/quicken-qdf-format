@@ -98,7 +98,10 @@ The sections are packed in order: each list's header followed by its entries,
 then the row header and the rows. A table with every row slot used is valid.
 
 To raise the capacity, lay out the sections again at the new size, keep every
-list entry and row, and update the capacity fields.
+list entry and row, and update the capacity fields. Quicken adds the growth
+step (8) to the current capacity, so the capacity need not be a multiple of 8.
+For example, it grows 8 to 16 and 23 to 31. File validation lays the table out
+again at a size of its own. Any capacity at or above the row count is valid.
 
 Below capacity 24, the stream is shorter than 4,096 bytes and is stored in the
 compound file's mini stream. From capacity 24, it is a regular stream. Moving
@@ -109,13 +112,19 @@ it there takes three steps:
 - Reduce the root entry's mini-stream size to the end of the last mini sector
   still in use.
 
+This move is a rule of the compound-file container, not of `.IDX` itself.
+
 Writers rewriting `.IDX` may leave each row's `+0x54` pointer as zero.
 
 A row is the five key blobs of the `0x0f7` register record followed by 14
 cached record pointers. Every field before `+0x50` is a copy of register-record
 bytes: key 0 at `+0x00` (4 bytes), key 1 at `+0x04` (16 bytes, the record's
 first 16 bytes), key 2 at `+0x14` (20 bytes, the record's `+0x10` to `+0x23`),
-key 3 at `+0x28` (20 bytes) and key 4 at `+0x3C` (20 bytes).
+key 3 at `+0x28` (20 bytes: the security reference at `+0x85`, then the
+record's first 16 bytes) and key 4 at `+0x3C` (20 bytes: the payee ID at
+`+0x63`, then the record's `+0x06` to `+0x15`). Row `+0x4A` to `+0x4F` therefore
+copy record `+0x10` to `+0x15`, the start of the row's cloud sync ID. They are
+zero only because that ID is zero on rows never synced.
 
 Each row has these fields:
 
@@ -143,10 +152,14 @@ Each list is ordered by these keys:
 | List | Order                                                                                                                                                                                                                  |
 | ---- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 0    | Register reference                                                                                                                                                                                                     |
-| 1    | Account, date, sort key, register reference: the register display order                                                                                                                                                |
+| 1    | Account (the `u16` handle at `0x0f7` `+0x04`, unsigned), date, sort key, register reference: the register display order                                                                                                |
 | 2    | Bytes `+0x10` to `+0x23` of the register record (the cloud sync ID), compared as an unsigned byte string, ascending. Equal keys are not ordered further, so ties depend on insertion history. All-zero keys come first |
 | 3    | Security reference (row `+0x28`, unsigned), then account, date, sort key, register reference. Rows with no security (0) come first, in register order                                                                  |
 | 4    | Payee string ID, then date. Equal keys are not ordered further, so the order of ties varies                                                                                                                            |
+
+Lists 2 and 4 are not unique, and equal keys have no defined order. Quicken's
+own files differ in the order of ties, and Quicken accepts any order. A reader
+must not rely on it, and a writer may store ties in any order.
 
 ### Cache digest
 
@@ -158,12 +171,15 @@ included, in this order: list header *n* then list entries *n* for *n* = 0 to
 4, then the row header and the rows. For the usual contiguous layout this is
 the MD5 of everything after the 96-byte pair table.
 
-The digest record is removed once it has been checked. When the digest is
-missing or does not match, the index is rebuilt from the `0x0f7` rows and the
-stored `.IDX` is ignored. When it matches, the stream is used as stored, with
-no further checks. A writer that changes register rows must therefore either
+Quicken writes the digest record whenever it saves the index and removes it
+while it checks the cache as the file opens. When the digest is missing, zero
+or does not match, the index is rebuilt from the `0x0f7` rows and the stored
+`.IDX` is ignored. When it matches, the stream is used as stored, with no
+further checks. A writer that changes register rows must therefore either
 write a correct `.IDX` with a matching digest, or make sure no matching digest
-remains, for example by zeroing it.
+remains, for example by zeroing it. Both choices are valid. A file with a
+matching digest computed by a writer opens with its `.IDX` used as written. A
+file with a zero digest opens with `.IDX` rebuilt from the register rows.
 
 When the cache is used, the date copies and lists 1 and 3 must agree with the
 `0x0f7` rows, and each `+0x50` pointer must resolve to its row's slot. See

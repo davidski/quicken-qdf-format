@@ -38,8 +38,13 @@ chain of slots:
 - Tag `0xFFFF` marks a free slot.
 - Tag `0x8000 | T` holds a record of type `T`. Type `0x0f7` is tag `0x80F7`.
 
-The stored body usually omits trailing zero bytes. Pad it with zeros to the
-type's item size. [Saved reports](saved-reports.md#storage) (`0x120`) keep
+Most record types are stored at their full item size, trailing zeros included.
+Examples are `0x0f7` (211 bytes), `0x0f8` (360), `0x125` (44), `0x096` (50),
+`0x0a3` and `0x080`. A few types are stored shorter than their item size: in
+files seen, `0x067` (26 to 34 of 282 bytes) and `0x05b` (14 of 18). A reader
+pads a short body with zeros to the type's item size. `0x0b3` records are
+`8 + 77 × lines` bytes long (see [split lines](transactions.md#split-lines-0x0b3)).
+A writer should store the types it adds at full size. [Saved reports](saved-reports.md#storage) (`0x120`) keep
 their trailing zeros, stored up to their own full size. A record larger than
 one slot (for example type `0x09d`) continues at the slot its link points to.
 
@@ -148,7 +153,10 @@ width 8 at `+0x10` and a `u16` count at `+0x14`. A full page holds 507 entries.
 They map space, not record IDs.
 
 - **Kind 7:** `(pointer, bytes)` entries pointing at free (`0xFFFF`) slots.
-  A free slot's length field holds the whole free run, header included.
+  A free slot's length field counts only the space after its 8-byte header,
+  and the entry's byte count equals that length. A free run therefore ends at
+  the slot's offset + 8 + length. A free slot that starts at `+0x10` and
+  covers the rest of a page has length 4,056.
 - **Kind 4:** free space in kind-6 pages.
 - **Kind 5:** blob directory. The entry for type t is at `+0x16 + 8*t`: a `u32`
   slot pointer and a `u32` total length. A zero pointer means none. The slot
@@ -176,7 +184,8 @@ later can sit anywhere in the stream, so only this directory finds them.
 Entry 0 is not the free-page list. That list is the kind-1 chain described
 above. A page joins it only when an allocation fails part way. Deleting a
 record, a leaf, a split line or a type never frees a page, so the list is empty
-in a normal file. A new page is taken from the list first, and otherwise the
+in a normal file. A file rebuilt by file validation also starts with an empty
+list. A new page is taken from the list first, and otherwise the
 page count in page 0 grows by one.
 
 A reader can walk each type's chain from the type directory or scan every
@@ -213,8 +222,10 @@ value is incremented.
 A record added in existing free space follows this pattern:
 
 1. Take and increment the type's next key.
-2. Use `8 + length` bytes, rounded up to 8, from the front of a free run listed
-   on a kind-7 page. A new `0xFFFF` header covers the remainder.
+2. Take `8 + round8(length)` bytes from the front of a free run listed on a
+   kind-7 page, where `round8` rounds up to a multiple of 8. A new `0xFFFF`
+   header covers the remainder. Its length field is the old length minus
+   `8 + round8(length)`.
 3. Advance that kind-7 entry's pointer and reduce its byte count by the same
    amount.
 4. Add `(pointer, length, key, 0)` to the type's leaf in key order and
@@ -226,7 +237,9 @@ A freed slot of exactly the record's size can be reused instead. Its
 ### Adding a page
 
 When no free run is large enough, a page can be appended to the end of the
-`.QDF` stream.
+`.QDF` stream. The free-page list is empty in every file seen, so a writer can
+append without consulting it. A writer should refuse a file whose free-page
+list is not empty.
 
 - The page is an ordinary kind-9 slot page: its index at `+0x00`, kind 9,
   flags 0.
@@ -260,26 +273,44 @@ unit is milliseconds since 1970-01-01 UTC.
 
 ### Identity links (`0x096`, 50 bytes)
 
-|  Offset | Width | Meaning                                 |
-| ------: | ----: | --------------------------------------- |
-| `+0x0A` |     6 | Modification stamp, 48-bit              |
-| `+0x22` |     6 | Identity group ID, 48-bit               |
-| `+0x2A` |     6 | Identity group ID again; equals `+0x22` |
+|  Offset | Width | Meaning                                                                            |
+| ------: | ----: | ---------------------------------------------------------------------------------- |
+| `+0x00` |     4 | Own record key                                                                     |
+| `+0x04` |     4 | Key of the target record                                                           |
+| `+0x08` |     2 | Target record type, such as `0x0f7`, `0x106`, `0x0a3`, `0x080`, `0x0f2` or `0x146` |
+| `+0x0A` |     6 | Modification stamp, 48-bit                                                         |
+| `+0x10` |    18 | Zero                                                                               |
+| `+0x22` |     6 | Identity group ID, 48-bit                                                          |
+| `+0x28` |     2 | Zero                                                                               |
+| `+0x2A` |     6 | Identity group ID again, equal to `+0x22`                                          |
+| `+0x30` |     2 | Zero                                                                               |
 
-Links with the same group ID belong together. For example, a schedule's link
-shares a group with the `0x0f7` link of a register transaction entered from
-that schedule. Stamps at `+0x0A` are issued from `0x010`: each is the
-last-issued ID plus 1 (unverified).
+Links with the same group ID belong together. The group ID is the time the
+linked record was saved, in whole seconds, so its millisecond part is always
+000. It is not drawn from `0x010`. Records saved in the same second share a
+group. The two sides of a typed transfer usually do, but they can be saved a
+second apart. Related rows need not share a group. A split and its
+counterpart rows, for example, can be in groups a few seconds apart.
+
+Memorized and scheduled links share the group of their register row on
+purpose. For example, a schedule's link shares a group with the `0x0f7` link
+of a register transaction entered from that schedule.
+
+A stamp at `+0x0A` on a newly saved record is at or above its group ID. Older
+records can hold stamps below their group. `0x010` `+0x00` holds the
+highest stamp in the file. Stamps are not always consecutive, because other
+records draw from `0x010` too. The next stamp is probably the larger of the
+last stamp plus 1 and the current time (unverified).
 
 ### ID allocator (`0x010`, 16 bytes)
 
 One record on a kind-6 page, not in any leaf chain.
 
-|  Offset | Width | Meaning                |
-| ------: | ----: | ---------------------- |
-| `+0x00` |     6 | Last-issued ID, 48-bit |
-| `+0x08` |     4 | Unknown                |
-| `+0x0C` |     4 | Zero                   |
+|  Offset | Width | Meaning                                                              |
+| ------: | ----: | -------------------------------------------------------------------- |
+| `+0x00` |     6 | Last-issued ID, 48-bit. Equals the highest `0x096` stamp in the file |
+| `+0x08` |     4 | Unknown                                                              |
+| `+0x0C` |     4 | Zero                                                                 |
 
 ### File header (`0x001`)
 
@@ -311,9 +342,11 @@ seen with build 27.1.69.53 carry exactly that value.
 ### Index digest (`0x0fa`, 56 bytes)
 
 This record holds the digest that validates the
-[`.IDX` cache](container.md#cache-digest). It is transient. Quicken writes it
-when the index is saved and removes it when the cache is checked, so many saved
-files have none.
+[`.IDX` cache](container.md#cache-digest). Quicken writes it whenever it saves
+the index, so a saved file normally has one. Quicken removes it while it
+checks the cache as the file opens, so it is absent only while a file is open.
+A file with no digest, or a zero one, is also valid. Quicken then rebuilds
+`.IDX` from the register rows.
 
 |  Offset | Width | Meaning                                                                   |
 | ------: | ----: | ------------------------------------------------------------------------- |

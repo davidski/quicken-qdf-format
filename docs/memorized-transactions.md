@@ -147,6 +147,13 @@ Object classes:
 
 Re-memorizing moves the class-5 entry to the new key.
 
+Quicken adds one class-7 row for each split line the user types. Its object
+reference is the register reference, and `+0x1C` holds the line's split index.
+Lines added by QIF import (line ID 0) get none. A writer that writes
+imported-form split lines needs no `0x156` rows and does not advance the
+`0x038` next key. A writer that writes typed-form lines should add them (see
+[adding a split or transfer](transactions.md#adding-a-split-or-transfer)).
+
 The cloud sync ID at `0x106 +0x10` is a different identifier from the class-5
 GUID. The `0x10f` record has no sync ID of its own.
 

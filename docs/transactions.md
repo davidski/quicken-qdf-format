@@ -32,6 +32,7 @@ Item size 211 bytes.
 | `+0x07` |     1 | Month                                                                                                                                                                                                                         |
 | `+0x08` |     2 | Year − 1900                                                                                                                                                                                                                   |
 | `+0x0A` |     4 | Register sort key; see [check numbers](#check-numbers) and [register order](#register-order)                                                                                                                                  |
+| `+0x0E` |     2 | `0xFFFF` on every row seen. Meaning not known. It is the last field of the register-order key copied into `.IDX`                                                                                                              |
 | `+0x10` |    20 | Cloud sync ID: u16 3, u16 type (4), 8 zero bytes, then a u64 ID at `+0x1C`. Often all zero. It is a different identifier from the client GUID in `0x156`                                                                      |
 | `+0x24` |     8 | Amount, signed cents; on investment rows the carried cost basis; see [investment amounts](#investment-amounts)                                                                                                                |
 | `+0x2C` |    13 | Check number, text or number; see [check numbers](#check-numbers)                                                                                                                                                             |
@@ -43,6 +44,7 @@ Item size 211 bytes.
 | `+0x5F` |     4 | Flags; see [flags](#flags)                                                                                                                                                                                                    |
 | `+0x63` |     4 | Payee string ID: the payee as displayed, after renaming                                                                                                                                                                       |
 | `+0x67` |     4 | Memo string ID; 0 = none; see [memo](#memo)                                                                                                                                                                                   |
+| `+0x77` |     1 | `0x11` on every row seen. Meaning not known                                                                                                                                                                                   |
 | `+0x85` |     4 | Security reference (`0x0f2` `+0x00`); investment rows only                                                                                                                                                                    |
 | `+0x89` |     8 | Shares, signed share64; investment rows only                                                                                                                                                                                  |
 | `+0x91` |     2 | Investment action code (below); 0 on rows that are not investment rows                                                                                                                                                        |
@@ -55,8 +57,10 @@ Item size 211 bytes.
 Other bytes are unknown.
 
 A handle at `+0x4E` that matches an account in the `0x080` catalog is a
-transfer. Otherwise it is a category. Resolve the handle through
-[accounts](accounts.md) or [categories](categories.md).
+transfer. Otherwise it is a category. On a split row (flags bit 0), `+0x4E` is
+the first line's handle instead (see [adding a split or
+transfer](#adding-a-split-or-transfer)). Test bit 0 before reading `+0x4E`.
+Resolve the handle through [accounts](accounts.md) or [categories](categories.md).
 
 ### Flags
 
@@ -109,7 +113,8 @@ The number at `+0x30` is stored as is, with no offset. `+0x0A` is a separate
 `i32`, the register sort key. Its value is the check number plus 1000 for a
 numeric check, and otherwise 333 for deposits and 666 for payments. A split
 row follows its total: 333 when the total is positive and 666 when it is
-negative. It can be
+negative. Opening Balance rows use 0. The value Quicken stores on an ordinary
+banking row with a zero amount is not known. It can be
 stale: a row can keep 666 after a number is entered at `+0x30`. Read the check
 number from `+0x2C`, not from `+0x0A`. On investment rows `+0x0A` has a fixed
 value (see [register order](#register-order)).
@@ -152,13 +157,13 @@ A row's date at `+0x06` is repeated in other places, and the copies must agree:
   ([accounts](accounts.md#register-dates-and-count)).
 - The payee's latest date at `0x125 +0x08` (below).
 
-Type `0x125` (44 bytes) has one row per payee. Its exact purpose is
-unconfirmed. The known fields are:
+Type `0x125` (44 bytes, stored at full length) has one row per payee:
 
-- `+0x00`: reference.
-- `+0x04`: payee [string](strings.md) ID.
+- `+0x00`: record key. It has no meaning of its own.
+- `+0x04`: payee [string](strings.md) ID. It names a payee, not a register row.
 - `+0x08`: the latest register date for that payee (day `u8`, month `u8`,
   year − 1900 `u16`).
+- `+0x0C` to `+0x2B`: zero.
 
 A payee has a row only while at least one register row uses it. A memorized
 transaction alone does not keep one. The `0x125` `+0x04` reference does not
@@ -167,8 +172,12 @@ the `0x125` rows must follow. Quicken does not refresh them when it opens a
 file.
 
 The consistent state, which file validation rebuilds, has one row for each
-payee used by a register row with a nonzero amount. Each row is dated with that
-payee's latest register row. Ordinary editing only ever moves a date forward.
+payee used by a register row with a nonzero amount. A row with zero at both
+`+0x24` and `+0xA3` does not count. Each `0x125` row is dated with that payee's
+latest counted register row. File validation deletes every `0x125` record and
+writes them again under new keys, assigned while walking the register from the
+highest reference down. Key order is therefore arbitrary, and a writer may
+assign keys in any order. Ordinary editing only ever moves a date forward.
 When a payee's latest row moves to another payee, the date can be left later
 than any of the payee's remaining rows. A writer should store the consistent
 value.
@@ -199,29 +208,57 @@ A new register row needs, besides its `0x0f7`:
 little-endian GUID bytes. A full `.IDX`
 table, with every row slot used, is valid.
 
+An ordinary banking row that the user typed has these values:
+
+- The amount at `+0x24`, `+0x93` and `+0xA3`, and in its `0x0f8` at `+0x13E`.
+- `+0x5A` = `0x02`, and 0 at `+0x56` and `+0x5F`.
+- `+0x0A` = 333 for a deposit and 666 for a payment.
+- `0xFFFF` at `+0x0E` and `0x11` at `+0x77`. A writer should copy both values.
+- A `0x0f8` that holds only the register reference, the ID at `+0x04` and the
+  amount at `+0x13E`. Every other byte is zero.
+
+An Opening Balance row differs: the amount is at `+0x24` only, `+0x0A` is 0,
+`+0x5A` is `0x04`, `+0x5F` is 8 and its `0x0f8` ID is zero.
+
+A file whose new rows have a zero `0x0f8` ID opens and validates, so a writer
+need not generate one.
+
 ### Adding a split or transfer
 
-A split row sets `+0x4E` to its first line's category, `+0x56` to
-`0xFFFFFFFF`, `+0x5A` to `0x22` and `+0x5F` to 1. It also has a
+A split row sets `+0x4E` to its first line's handle, whatever kind it is.
+When line 0 is a transfer line, `+0x4E` is that line's account handle (below
+`0x1000`). The row also sets `+0x56` to `0xFFFFFFFF`, `+0x5A` to `0x22` and
+`+0x5F` to 1. It also has a
 [`0x0b3`](#split-lines-0x0b3) record and a 2,546-byte `0x128` record, both
 keyed by the register reference. The `0x0b3` index uses 14-byte entries (key
 and sequence).
 
 The `0x128` record is optional. Splits added by QIF import have none (`.IDX`
-`+0x68` is 0). Their lines have line ID 0 (`+0x31`) and 0 at `+0x25`. Lines
-the user typed take line IDs from the `0x038` next key and have `0x00050002`
-at `+0x25`. Both forms are valid.
+`+0x68` is 0). Their lines hold only the handle, tag, memo ID, amount and, on
+transfer lines, the counterpart reference at `+0x18`. Every other byte is
+zero, so `+0x25` and the line ID at `+0x31` are 0. Lines the user typed also
+have `0x00050002` at `+0x25` and take line IDs from the `0x038` next key.
+Quicken adds one class-7 [`0x156`](memorized-transactions.md#client-id-map-0x156)
+row for each typed line and none for an imported line.
+
+Both forms are valid. A writer that writes imported-form lines needs no
+`0x128` and no `0x156` rows, and leaves the `0x038` next key alone. A writer
+that writes typed-form lines should add the `0x156` rows.
 
 A transfer is two rows, one per account. Each row has `+0x5A` = `0x12` and
 `+0x5F` = 2. Each row's `+0x4E` is the other account's handle and its `+0x56`
 is the other row's reference. Where the amount is stored depends on the side:
 
-- **Side entered by the user:** has the lower reference and holds the amount
-  at `+0x24`, `+0x93` and `+0xA3`.
-- **Payment side not entered by the user:** holds all three too, and also
-  holds the amount in its `0x0f8`.
+- **Side entered by the user:** has the lower reference. It holds the amount
+  at `+0x24`, `+0x93` and `+0xA3`, and in its `0x0f8` at `+0x13E`. Its `0x0f8`
+  ID at `+0x04` is set.
+- **Payment side not entered by the user:** holds the amount in the same four
+  places, but its `0x0f8` ID is zero.
 - **Deposit side not entered by the user:** holds the amount only at `+0x24`.
-  Its `0x0f8` carries no amount.
+  Its `0x0f8` is zero apart from the register reference.
+
+Both shapes are valid stored states. Which account a writer treats as the
+entered one is the writer's choice.
 
 For example (invented), a card payment of 25.00 entered in the card's register
 stores the card's +25.00 deposit first and then the checking account's −25.00
@@ -265,10 +302,20 @@ an investing account may or may not have a counterpart. Zero-amount lines to a
 liability account always have one.
 
 - **Split row:** `+0x56` stays `0xFFFFFFFF`. With a nonzero transfer line,
-  `+0x5A` gains bit `0x10` and `+0x5F` gains bit `0x2`.
+  `+0x5A` gains bit `0x10` and `+0x5F` gains bit `0x2`. When line 0 is a
+  transfer line, `+0x4E` is its account handle.
 - **Counterpart:** an ordinary other-side row in the target account. It has the
   split's date and payee, `+0x24` = minus the line amount, `+0x4E` = the
-  split's account and `+0x56` = the split's reference.
+  split's account and `+0x56` = the split's reference. Its memo at `+0x67` is
+  the line's memo ID and its tag is the line's tag. It has its own `0x096`
+  link, whose group may or may not match the split's.
+  - A deposit counterpart holds the amount at `+0x24` only. Its `0x0f8` is zero
+    apart from the register reference, as on a transfer's deposit side not
+    entered by the user.
+  - Which amount copies Quicken writes on a payment counterpart is not known.
+    A file whose payment counterpart holds the amount only at `+0x24`, with
+    zero at `+0x93`, `+0xA3` and `0x0f8` `+0x13E`, opens and validates
+    unchanged.
   - Banking targets, and liability targets such as a loan payment's principal
     ([loans](loans.md#payments-in-the-register)), use `+0x5A` = `0x12` and
     `+0x5F` = 2.
@@ -284,8 +331,9 @@ liability account always have one.
   - Lines to the same investing account get one counterpart each, XIn or XOut.
     One split of two opposite-signed lines shared one counterpart carrying the
     net amount.
-  - Banking targets share one counterpart in a synthetic test file. No stored
-    file seen has two lines to one banking account.
+  - A file in which several lines to one banking account share one
+    counterpart, whose amount is minus their sum, opens and validates. Which
+    line's memo such a shared counterpart takes is not known.
 
 ### Category changes
 
@@ -469,16 +517,20 @@ Each line:
 | `+0x04` |     4 | Tag handle                                                          |
 | `+0x08` |     4 | Memo string ID                                                      |
 | `+0x0C` |     8 | Amount, signed cents                                                |
+| `+0x18` |     4 | Counterpart register reference on a transfer line; 0 otherwise      |
+| `+0x25` |     4 | `0x00050002` on typed lines; 0 on imported lines                    |
 | `+0x31` |     4 | Line ID, one more than the highest in the file; 0 on imported lines |
 
-The rest of the line is unknown. The lines sum to the register amount. The
+The rest of the line is zero. The lines sum to the register amount. The
 same 77-byte line shape appears in [paychecks](paychecks.md) and
 [loans](loans.md).
 
 A transaction can have more than 10 lines. A record with sequence 1 continues
 the list: sequence 0 then holds exactly 10 lines, and sequence 1 holds the next
-lines in the same layout. No file seen needs sequence 2. Splits of 11 to 18
-lines have been seen. Each record is `8 + 77 × count` bytes long.
+lines in the same layout. Sequences 2 and 3 continue the same way, 10 lines
+each, so lines past 30 are in sequence 3. A file with a 40-line split stored
+in sequences 0 to 3 opens and validates. Each record is `8 + 77 × count` bytes
+long.
 
 Invented example, a 120.00 payment split two ways:
 
@@ -493,14 +545,14 @@ Item size 360 bytes, one per `0x0f7` record. `+0x00` is the register reference.
 `+0x150` is a link field, described in
 [paychecks](paychecks.md#register-link-0x0f8-0x150).
 
-| Offset   | Width | Field                                                                                     |
-| -------- | ----: | ----------------------------------------------------------------------------------------- |
-| `+0x04`  |    16 | ID. Its first four bytes are a Unix time near when the record was written, 0 on some rows |
-| `+0x48`  |     4 | Key of the reconciliation statement (`0x09c`) the row was marked in; 0 = none             |
-| `+0xB8`  |     8 | Price per share, [share64](data-types.md#share64); 0 = no price                           |
-| `+0x118` |     8 | Target shares, [share64](data-types.md#share64); valid when `0x0f7` flag bit 18 is set    |
-| `+0x128` |     4 | Register reference of the paired backfill row; 0 = none                                   |
-| `+0x12C` |     2 | Account handle (`0x080` `+0x00`) of the transfer account; 0 and `0xFFFF` = none           |
+| Offset   | Width | Field                                                                                                                                                                                |
+| -------- | ----: | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `+0x04`  |    16 | ID. Its first four bytes are a Unix time near when the row was entered. Zero on rows the user did not enter: transfer sides not entered, split counterparts and Opening Balance rows |
+| `+0x48`  |     4 | Key of the reconciliation statement (`0x09c`) the row was marked in; 0 = none                                                                                                        |
+| `+0xB8`  |     8 | Price per share, [share64](data-types.md#share64); 0 = no price                                                                                                                      |
+| `+0x118` |     8 | Target shares, [share64](data-types.md#share64); valid when `0x0f7` flag bit 18 is set                                                                                               |
+| `+0x128` |     4 | Register reference of the paired backfill row; 0 = none                                                                                                                              |
+| `+0x12C` |     2 | Account handle (`0x080` `+0x00`) of the transfer account; 0 and `0xFFFF` = none                                                                                                      |
 
 Quicken writes `+0xB8` when it saves the row. A price that Quicken computed
 from amount and shares is stored already rounded to 8 decimal places.
