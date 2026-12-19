@@ -21,7 +21,7 @@ How much of the file this reference describes. Per-type status is in the
 | [Memorized transactions](memorized-transactions.md)        | Partial  |
 | [Annotations](transaction-annotations.md)                  | Partial  |
 | [`.IDX`](container.md#register-index-idx)                  | Good     |
-| [`.QEL`](container.md#online-store-qel)                    | Outline  |
+| [`.QEL`](container.md#online-store-qel)                    | Partial  |
 | `.QTX`, `KMS`                                              | None     |
 
 - **Good:** enough to read the area reliably.

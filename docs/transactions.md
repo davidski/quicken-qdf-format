@@ -97,7 +97,7 @@ it holds:
   |   −7 | `TXFR`                                                 |
   |   −8 | `ATM`                                                  |
   |   −9 | `EFT`                                                  |
-  |  −11 | `OXfr` (online transfer; unverified)                   |
+  |  −11 | `OXfr` (online transfer)                               |
 
   −2 and −10 show nothing, and no writer for them is known. Only −6 and −8
   were seen in files.
