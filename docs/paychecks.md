@@ -80,8 +80,6 @@ A register row is a paycheck deposit when bit 15 of its `0x0f7` flags
   none has the current paycheck's payee.
 - Other rows with a nonzero `+0x150` hold scheduled-transaction IDs. Some name
   a current schedule, and many name schedules that no longer exist.
-- Instances of one paycheck fall on the 15th or the month end, or up to 5 days
-  earlier when that day is a weekend or holiday.
 - A `+0x150` value that happens to equal a `0x0c6` record ID (`+0x00`) is not
   a paycheck link.
 
