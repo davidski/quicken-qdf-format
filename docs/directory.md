@@ -1,29 +1,30 @@
 # Directory
 
-Every stream and record type described in this reference, with pointers to the
-page that covers it.
+An index of every stream and record type in this reference, with the page that
+covers each.
 
 ## Container entries
 
-| Entry       | Kind    | Contents                                        | Page                                                                     |
-| ----------- | ------- | ----------------------------------------------- | ------------------------------------------------------------------------ |
-| `.QDF`      | stream  | Paged datastore holding the record types below  | [container](container.md), [record index](record-index.md)               |
-| `.IDX`      | stream  | Index with pointers to `0x0f7` register slots   | [container](container.md)                                                |
-| `.QEL`      | stream  | Online-services and downloaded-transaction data | [container](container.md)                                                |
-| `.QPH`      | stream  | Security price history                          | [securities](securities.md#price-history-qph)                            |
-| `.QTX`      | stream  | Tax Planner data                                | [container](container.md)                                                |
-| `Attach`    | storage | Attachment files under `Attach/Txn/<%08X ref>/` | [transaction annotations](transaction-annotations.md#attachment-streams) |
-| `KMS`       | storage | AWS KMS-related key-management section          | [container](container.md#streams)                                        |
-| `KMS/KRBDP` | stream  | AWS KMS metadata; Quicken Cloud user ID         | [sign-in](sign-in.md)                                                    |
-| `KMS/KUN`   | stream  | Quicken ID sign-in email                        | [sign-in](sign-in.md)                                                    |
+| Entry       | Kind    | Contents                                              | Page                                                                     |
+| ----------- | ------- | ----------------------------------------------------- | ------------------------------------------------------------------------ |
+| `.QDF`      | stream  | Paged datastore holding the record types below        | [container](container.md), [record index](record-index.md)               |
+| `.IDX`      | stream  | Index with pointers to `0x0f7` register slots         | [container](container.md)                                                |
+| `.QEL`      | stream  | Online-services and downloaded-transaction data       | [container](container.md)                                                |
+| `.QPH`      | stream  | Security price history                                | [securities](securities.md#price-history-qph)                            |
+| `.QTX`      | stream  | Tax Planner data                                      | [container](container.md)                                                |
+| `Attach`    | storage | Attachment files under `Attach/Txn/<%08X ref>/`       | [transaction annotations](transaction-annotations.md#attachment-streams) |
+| `KMS`       | storage | AWS KMS-related key-management section                | [container](container.md#streams)                                        |
+| `KMS/KRBDP` | stream  | AWS KMS metadata, including the Quicken Cloud user ID | [sign-in](sign-in.md)                                                    |
+| `KMS/KUN`   | stream  | Quicken ID sign-in email                              | [sign-in](sign-in.md)                                                    |
 
 ## Record types (`.QDF` stream)
 
 Type numbers are hexadecimal. Item size is the fixed record width in bytes.
 Variable-length types give the base or minimum size. Parent is the type whose
 record IDs index this type (see [record index](record-index.md#type-table)).
-A blank parent means the type indexes itself. Types not listed have no records. The
-[type table](record-index.md#type-table) names some of them as associated types.
+A blank parent means the type indexes itself. Types not listed have no records,
+though the [type table](record-index.md#type-table) names some of them as
+associated types.
 
 Status is one of:
 
@@ -34,9 +35,9 @@ Status is one of:
 | Type    |     Item size | Parent  | Purpose                                                                                                    | Status    | Page                                                                    |
 | ------- | ------------: | ------- | ---------------------------------------------------------------------------------------------------------- | --------- | ----------------------------------------------------------------------- |
 | `0x000` |               |         | String pool: payees, names, memos                                                                          | confirmed | [strings](strings.md#records)                                           |
-| `0x001` |               |         | File header; on a kind-6 page, not in a leaf chain; investment-type table at `+0x36`                       | confirmed | [record index](record-index.md#file-header-0x001)                       |
-| `0x010` |            16 |         | Last-issued 48-bit ID allocator; on a kind-6 page, not in a leaf chain                                     | probable  | [record index](record-index.md#id-allocator-0x010-16-bytes)             |
-| `0x038` |            46 |         | Written in runs beside transactions; shares their key space; not an institution directory                  | unknown   |                                                                         |
+| `0x001` |               |         | File header. On a kind-6 page, not in a leaf chain. Investment-type table at `+0x36`                       | confirmed | [record index](record-index.md#file-header-0x001)                       |
+| `0x010` |            16 |         | Last-issued 48-bit ID allocator. On a kind-6 page, not in a leaf chain                                     | probable  | [record index](record-index.md#id-allocator-0x010-16-bytes)             |
+| `0x038` |            46 |         | Written in runs beside transactions and shares their key space. Not an institution directory               | unknown   |                                                                         |
 | `0x039` |           204 |         | Kind-6 slot: cloud login ID and GUID for this dataset                                                      | confirmed | [sign-in](sign-in.md#quicken-id)                                        |
 | `0x04d` |         4,096 |         | Kind-6 slot: Quicken ID email, cloud user ID, dataset ID and sync times                                    | confirmed | [sign-in](sign-in.md#quicken-id)                                        |
 | `0x04f` |            78 |         |                                                                                                            | unknown   |                                                                         |
@@ -57,11 +58,11 @@ Status is one of:
 | `0x080` |           850 |         | Account and category display-name catalog                                                                  | confirmed | [accounts](accounts.md), [categories](categories.md)                    |
 | `0x086` |           961 |         | Downloaded transaction ID (FITID) to register reference                                                    | confirmed | [transactions](transactions.md#fitids-0x086)                            |
 | `0x08e` |           961 |         | Downloaded payee, paired with `0x0b7`                                                                      | probable  |                                                                         |
-| `0x096` |            50 |         | Generic cross-family identity links; 48-bit group ID and stamp                                             | confirmed | [record index](record-index.md#identity-links-0x096-50-bytes)           |
+| `0x096` |            50 |         | Generic cross-family identity links: 48-bit group ID and stamp                                             | confirmed | [record index](record-index.md#identity-links-0x096-50-bytes)           |
 | `0x097` |               |         |                                                                                                            | unknown   |                                                                         |
 | `0x099` |            36 |         |                                                                                                            | unknown   |                                                                         |
 | `0x09c` |           100 |         | Reconciliation history: account, opening and ending balance                                                | confirmed | [accounts](accounts.md#reconciliation)                                  |
-| `0x09d` |        47,760 |         | Spans several slots; role unknown                                                                          | unknown   |                                                                         |
+| `0x09d` |        47,760 |         | Spans several slots. Role unknown                                                                          | unknown   |                                                                         |
 | `0x0a0` |            39 |         |                                                                                                            | unknown   |                                                                         |
 | `0x0a2` |            14 |         |                                                                                                            | unknown   |                                                                         |
 | `0x0a3` |           278 |         | Account records (parent of `0x0a4`–`0x0ae`, `0x0cd`, `0x0e5`, `0x0e7`)                                     | confirmed | [accounts](accounts.md)                                                 |
@@ -97,20 +98,20 @@ Status is one of:
 | `0x0f7` |           211 |         | Register transaction, one per transaction                                                                  | confirmed | [transactions](transactions.md)                                         |
 | `0x0f8` |           360 | `0x0f7` | Register companion body: price, transfer account, cash legs, link                                          | confirmed | [transactions](transactions.md#companion-body-0x0f8)                    |
 | `0x0f9` |           248 | `0x0f7` | Specific-ID investment lot assignments                                                                     | confirmed | [investment lots](investment-lots.md)                                   |
-| `0x0fa` |            56 |         | `.IDX` cache digest (MD5); removed once checked                                                            | confirmed | [record index](record-index.md#index-digest-0x0fa-56-bytes)             |
-| `0x0fc` |           211 |         | Scheduled transactions: register-layout row, one per schedule                                              | confirmed | [scheduled-transactions](scheduled-transactions.md#schedule-row-0x0fc)  |
-| `0x0fd` |           360 | `0x0fc` | Schedule companion; transfer account at `+0x12C` on investment schedules                                   | probable  | [scheduled-transactions](scheduled-transactions.md#transfer-account)    |
+| `0x0fa` |            56 |         | `.IDX` cache digest (MD5), removed once checked                                                            | confirmed | [record index](record-index.md#index-digest-0x0fa-56-bytes)             |
+| `0x0fc` |           211 |         | Scheduled transactions: register-layout row, one per schedule                                              | confirmed | [scheduled transactions](scheduled-transactions.md#schedule-row-0x0fc)  |
+| `0x0fd` |           360 | `0x0fc` | Schedule companion. Transfer account at `+0x12C` on investment schedules                                   | probable  | [scheduled transactions](scheduled-transactions.md#transfer-account)    |
 | `0x0fe` |            78 |         |                                                                                                            | unknown   |                                                                         |
-| `0x100` |           778 | `0x0fc` | Schedule split lines, `0x0b3` layout                                                                       | confirmed | [scheduled-transactions](scheduled-transactions.md#split-lines-0x100)   |
+| `0x100` |           778 | `0x0fc` | Schedule split lines, `0x0b3` layout                                                                       | confirmed | [scheduled transactions](scheduled-transactions.md#split-lines-0x100)   |
 | `0x101` |           308 |         |                                                                                                            | unknown   |                                                                         |
-| `0x105` |           280 | `0x0fc` | Scheduled-transaction body: recurrence, amount rule, entry mode                                            | confirmed | [scheduled-transactions](scheduled-transactions.md#schedule-body-0x105) |
+| `0x105` |           280 | `0x0fc` | Scheduled-transaction body: recurrence, amount rule, entry mode                                            | confirmed | [scheduled transactions](scheduled-transactions.md#schedule-body-0x105) |
 | `0x106` |           211 |         | Memorized transactions                                                                                     | confirmed | [memorized transactions](memorized-transactions.md)                     |
-| `0x107` |           360 | `0x106` | Memorized companion body; one per `0x106` record                                                           | confirmed | [memorized transactions](memorized-transactions.md)                     |
+| `0x107` |           360 | `0x106` | Memorized companion body, one per `0x106` record                                                           | confirmed | [memorized transactions](memorized-transactions.md)                     |
 | `0x10a` |           778 | `0x106` | Memorized split lines (two or more lines)                                                                  | confirmed | [memorized transactions](memorized-transactions.md)                     |
-| `0x10f` |           190 | `0x106` | Memorized flags and QuickFill rules; one per `0x106` record                                                | confirmed | [memorized transactions](memorized-transactions.md)                     |
-| `0x110` |      variable |         | Scheduled-transaction payments: schedule key, count, then (register reference, scheduled date) per payment | confirmed | [scheduled-transactions](scheduled-transactions.md#payments-0x110)      |
-| `0x111` |               |         | Payee renaming rules; own record IDs                                                                       | probable  |                                                                         |
-| `0x113` |            85 | `0x0f7` | Transaction note and flag, variable length                                                                 | confirmed | [transaction-annotations](transaction-annotations.md)                   |
+| `0x10f` |           190 | `0x106` | Memorized flags and QuickFill rules, one per `0x106` record                                                | confirmed | [memorized transactions](memorized-transactions.md)                     |
+| `0x110` |      variable |         | Scheduled-transaction payments: schedule key, count, then (register reference, scheduled date) per payment | confirmed | [scheduled transactions](scheduled-transactions.md#payments-0x110)      |
+| `0x111` |               |         | Payee renaming rules, with their own record IDs                                                            | probable  |                                                                         |
+| `0x113` |            85 | `0x0f7` | Transaction note and flag, variable length                                                                 | confirmed | [transaction annotations](transaction-annotations.md)                   |
 | `0x116` |               |         |                                                                                                            | unknown   |                                                                         |
 | `0x118` |               |         |                                                                                                            | unknown   |                                                                         |
 | `0x119` |               |         |                                                                                                            | unknown   |                                                                         |
@@ -118,7 +119,7 @@ Status is one of:
 | `0x11c` |               |         |                                                                                                            | unknown   |                                                                         |
 | `0x11e` |               |         |                                                                                                            | unknown   |                                                                         |
 | `0x11f` |               |         |                                                                                                            | unknown   |                                                                         |
-| `0x120` |           466 |         | Saved report definitions                                                                                   | confirmed | [saved-reports](saved-reports.md)                                       |
+| `0x120` |           466 |         | Saved report definitions                                                                                   | confirmed | [saved reports](saved-reports.md)                                       |
 | `0x121` |               |         |                                                                                                            | unknown   |                                                                         |
 | `0x124` |               |         |                                                                                                            | unknown   |                                                                         |
 | `0x125` |               |         | Payee latest register date                                                                                 | probable  | [transactions](transactions.md#register-dates)                          |
@@ -140,10 +141,10 @@ Status is one of:
 | `0x14a` |               |         |                                                                                                            | unknown   |                                                                         |
 | `0x14b` | 512 (minimum) |         | Budget-year and category/month data                                                                        | confirmed | [budgets](budgets.md)                                                   |
 | `0x14c` |               |         |                                                                                                            | unknown   |                                                                         |
-| `0x14d` |         1,536 |         | Attachment metadata                                                                                        | confirmed | [transaction-annotations](transaction-annotations.md)                   |
-| `0x14e` |               |         | Per-transaction attachment list                                                                            | confirmed | [transaction-annotations](transaction-annotations.md)                   |
-| `0x14f` |               |         | Attachment list for two other transaction kinds (unverified)                                               | probable  | [transaction-annotations](transaction-annotations.md)                   |
-| `0x150` |               |         | Attachment list for two other transaction kinds (unverified)                                               | probable  | [transaction-annotations](transaction-annotations.md)                   |
+| `0x14d` |         1,536 |         | Attachment metadata                                                                                        | confirmed | [transaction annotations](transaction-annotations.md)                   |
+| `0x14e` |               |         | Per-transaction attachment list                                                                            | confirmed | [transaction annotations](transaction-annotations.md)                   |
+| `0x14f` |               |         | Attachment list for two other transaction kinds (unverified)                                               | probable  | [transaction annotations](transaction-annotations.md)                   |
+| `0x150` |               |         | Attachment list for two other transaction kinds (unverified)                                               | probable  | [transaction annotations](transaction-annotations.md)                   |
 | `0x154` |               |         |                                                                                                            | unknown   |                                                                         |
 | `0x156` |            38 |         | Client IDs: object class, reference and GUID                                                               | probable  | [memorized transactions](memorized-transactions.md)                     |
 | `0x158` |               |         |                                                                                                            | unknown   |                                                                         |

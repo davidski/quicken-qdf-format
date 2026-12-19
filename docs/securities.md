@@ -15,28 +15,28 @@ Integers are little-endian. Layouts observed with build 27.1.69.53.
 
 Item size 390 bytes.
 
-|   Offset | Width | Meaning                                                                                                                                                                          |
-| -------: | ----: | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-|  `+0x00` |     4 | Security reference                                                                                                                                                               |
-|  `+0x04` |   n/a | Full name, Windows-1252, NUL-terminated                                                                                                                                          |
-|  `+0x91` |   n/a | Ticker symbol, Windows-1252, NUL-terminated; empty when none                                                                                                                     |
-|  `+0xB2` |     1 | Bit 6: Watch                                                                                                                                                                     |
-|  `+0xB3` |     1 | Investment-type index, 1-based, into the [investment-type table](#investment-type-table); not the type code                                                                      |
-|  `+0xB4` |     1 | Bit 4: Hide. Bit 5: uses average cost (see [investment lots](investment-lots.md#average-cost)). Bit 7: Download Quotes. In the `u8` at `+0xB7`, bit 2: needs full price history  |
-|  `+0xC0` |     2 | Asset-class code; `0xFFFF` = mixture (see [asset-class mix](#asset-class-mix)). Labels depend on the country profile                                                             |
-|  `+0xD0` |     4 | Bond maturity date; 0 = none                                                                                                                                                     |
-|  `+0xD4` |     4 | [String](strings.md) ID of fallback identifier text for the CUSIP; see [associated record](#associated-record-0x0f3)                                                             |
-|  `+0xF4` |    12 | Older asset-class mix: one `u8` percentage per class 0–11 (the same codes as `+0x16E`). Present only on older securities; see [asset-class mix](#asset-class-mix)                |
-| `+0x100` |     4 | Date of the last price update (day, month, year − 1900, 0)                                                                                                                       |
-| `+0x10E` |     4 | Bond type, `i32`: 0 Corporate, 1 Fannie Mae, 2 Freddie Mac, 3 Ginnie Mae, 4 Municipal, 5 Treasury bill, 6 Treasury bond, 7 Treasury note, 8 Other, 9 Zero coupon; 0 on non-bonds |
-| `+0x112` |     4 | Coupon frequency, `i32`, −1 = none: 0 monthly, 1 every other month, 2 quarterly, 3 twice a year, 4 yearly, 5 at maturity, 6 no interest                                          |
-| `+0x11A` |     4 | S&P rating, `i32`, −1 = none: 0 unrated, 1 AAA, 2 AA, 3 A, 4 BBB, 5 BB, 6 B, 7 CCC, 8 CC, 9 C                                                                                    |
-| `+0x11E` |     8 | Yield to maturity, IEEE double (zero in every file seen; unverified)                                                                                                             |
-| `+0x109` |     2 | Underlying security reference for employee stock options and ESPP securities; 0 = none (see [investment lots](investment-lots.md#underlying-security-and-espp-splits))           |
-| `+0x12E` |     4 | Mutual-fund back load, IEEE single (zero in every file seen; unverified)                                                                                                         |
-| `+0x13A` |     4 | Bond call date; 0 = none                                                                                                                                                         |
-| `+0x13E` |     8 | Coupon rate, IEEE double (zero in every file seen; unverified)                                                                                                                   |
-| `+0x16E` |    22 | Asset-class mix: one `u8` percentage per asset-class code 0–21                                                                                                                   |
+|   Offset | Width | Meaning                                                                                                                                                                                                      |
+| -------: | ----: | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+|  `+0x00` |     4 | Security reference                                                                                                                                                                                           |
+|  `+0x04` |   n/a | Full name, Windows-1252, NUL-terminated                                                                                                                                                                      |
+|  `+0x91` |   n/a | Ticker symbol, Windows-1252, NUL-terminated, empty when none                                                                                                                                                 |
+|  `+0xB2` |     1 | Bit 6: Watch                                                                                                                                                                                                 |
+|  `+0xB3` |     1 | Investment-type index, 1-based, into the [investment-type table](#investment-type-table). It is not the type code                                                                                            |
+|  `+0xB4` |     1 | Bit 4: Hide. Bit 5: uses average cost (see [investment lots](investment-lots.md#average-cost)). Bit 7: Download Quotes. Separately, bit 2 of the `u8` at `+0xB7` means the security needs full price history |
+|  `+0xC0` |     2 | Asset-class code. `0xFFFF` = mixture (see [asset-class mix](#asset-class-mix)). Labels depend on the country profile                                                                                         |
+|  `+0xD0` |     4 | Bond maturity date, 0 = none                                                                                                                                                                                 |
+|  `+0xD4` |     4 | [String](strings.md) ID of fallback identifier text for the CUSIP. See [associated record](#associated-record-0x0f3)                                                                                         |
+|  `+0xF4` |    12 | Older asset-class mix: one `u8` percentage per class 0–11 (the same codes as `+0x16E`). Present only on older securities. See [asset-class mix](#asset-class-mix)                                            |
+| `+0x100` |     4 | Date of the last price update (day, month, year − 1900, 0)                                                                                                                                                   |
+| `+0x109` |     2 | Underlying security reference for employee stock options and ESPP securities, 0 = none (see [investment lots](investment-lots.md#underlying-security-and-espp-splits))                                       |
+| `+0x10E` |     4 | Bond type, `i32`: 0 Corporate, 1 Fannie Mae, 2 Freddie Mac, 3 Ginnie Mae, 4 Municipal, 5 Treasury bill, 6 Treasury bond, 7 Treasury note, 8 Other, 9 Zero coupon. 0 on non-bonds                             |
+| `+0x112` |     4 | Coupon frequency, `i32`, −1 = none: 0 monthly, 1 every other month, 2 quarterly, 3 twice a year, 4 yearly, 5 at maturity, 6 no interest                                                                      |
+| `+0x11A` |     4 | S&P rating, `i32`, −1 = none: 0 unrated, 1 AAA, 2 AA, 3 A, 4 BBB, 5 BB, 6 B, 7 CCC, 8 CC, 9 C                                                                                                                |
+| `+0x11E` |     8 | Yield to maturity, IEEE double (zero in every file seen, unverified)                                                                                                                                         |
+| `+0x12E` |     4 | Mutual-fund back load, IEEE single (zero in every file seen, unverified)                                                                                                                                     |
+| `+0x13A` |     4 | Bond call date, 0 = none                                                                                                                                                                                     |
+| `+0x13E` |     8 | Coupon rate, IEEE double (zero in every file seen, unverified)                                                                                                                                               |
+| `+0x16E` |    22 | Asset-class mix: one `u8` percentage per asset-class code 0–21                                                                                                                                               |
 
 Other bytes are unknown, including `+0x104`, `+0x116`, `+0x12D` and the bytes
 from `+0x146`. A security need not have a ticker. No face value is stored. Bond
@@ -60,13 +60,15 @@ Stocks and 10% Cash stores 30 at `+0x16F`, 60 at `+0x170` and 10 at `+0x178`.
 Securities with a single class often carry a mix too, summing to 100. Use the
 mix only when `+0xC0` is `0xFFFF`.
 
-The codes for the US profile: 0 Unclassified, 1 Domestic Bonds, 2 Large Cap,
+The codes for the US profile are 0 Unclassified, 1 Domestic Bonds, 2 Large Cap,
 3 Small Cap, 4 Global Bonds, 5 International, 6 Money Market, 7 Other, 8 Bonds,
 9 Stocks, 10 Cash, 11 Mid Cap, 12 Crypto, 13 Alternative, and 14 to 21 Custom 1
 to Custom 8. The mix at `+0x16E` has 22 bytes, indexed by code. The older table
-at `+0xF4` covers codes 0 to 11 only. Where both are present they are usually
+at `+0xF4` covers codes 0 to 11 only. Where both are present, they are usually
 equal. Newer securities have only the `+0x16E` mix, and a refreshed mix changes
-only `+0x16E`. For an option the dword at `+0xF4` may instead hold the
+only `+0x16E`.
+
+For an option the dword at `+0xF4` may instead hold the
 underlying security reference (unverified).
 
 ## Investment-type table
@@ -78,11 +80,11 @@ above 32 and an unused entry all mean no type.
 
 The table starts at header `+0x36` and holds 32 entries of 6 bytes:
 
-|  Offset | Width | Meaning                                                          |
-| ------: | ----: | ---------------------------------------------------------------- |
-| `+0x00` |     4 | Type name, [string-pool](strings.md) reference; 0 = unused entry |
-| `+0x04` |     1 | Flags; bit 0 set on every used entry; otherwise unknown          |
-| `+0x05` |     1 | Type code                                                        |
+|  Offset | Width | Meaning                                                           |
+| ------: | ----: | ----------------------------------------------------------------- |
+| `+0x00` |     4 | Type name, [string pool](strings.md) reference (0 = unused entry) |
+| `+0x04` |     1 | Flags. Bit 0 is set on every used entry. Other bits are unknown   |
+| `+0x05` |     1 | Type code                                                         |
 
 Type codes: 1 Other, 2 Bond, 3 CD, 4 Employee stock option, 5 Market index,
 6 Mutual fund, 7 Stock, 8 ESPP, 9 US savings bond, 10 Option, 11 Crypto,
@@ -123,7 +125,7 @@ financial institution (BID, see
 | ------- | ----: | ----------------------------------------------- |
 | `+0x00` |     4 | Security reference                              |
 | `+0x04` |     2 | Entry count                                     |
-| `+0x22` |    24 | First entry; entry `i` starts at `+0x22 + 24*i` |
+| `+0x22` |    24 | First entry. Entry `i` starts at `+0x22 + 24*i` |
 
 Within entry `i`, the `u32` at `+0x26 + 24*i` is a string-pool reference to the
 security ID, and the `u32` at `+0x2A + 24*i` is the BID. Other entry bytes are
@@ -159,10 +161,10 @@ little-endian.
 
 |  Offset | Width | Meaning                                           |
 | ------: | ----: | ------------------------------------------------- |
-| `+0x00` |     4 | File version, always `4`; reject other values     |
-| `+0x04` |     4 | Offset of the first series record; 0 = none       |
-| `+0x08` |     4 | Offset of the first free series slot; 0 = none    |
-| `+0x0C` |     4 | Offset of the first free quote-row slot; 0 = none |
+| `+0x00` |     4 | File version, always `4`. Reject other values     |
+| `+0x04` |     4 | Offset of the first series record, 0 = none       |
+| `+0x08` |     4 | Offset of the first free series slot, 0 = none    |
+| `+0x0C` |     4 | Offset of the first free quote-row slot, 0 = none |
 | `+0x10` |    16 | Zero                                              |
 
 A stream is exactly 32 + 51 × series + 54 × rows bytes when no slot is free. A
@@ -173,11 +175,11 @@ slot, so follow the chains and never scan by stride.
 
 |  Offset | Width | Meaning                                             |
 | ------: | ----: | --------------------------------------------------- |
-| `+0x00` |     4 | Offset of the next series record; 0 ends the list   |
+| `+0x00` |     4 | Offset of the next series record, 0 ends the list   |
 | `+0x04` |     4 | Kind: `1` ticker series, `2` security-handle series |
 | `+0x08` |    39 | Kind 1: ticker, Windows-1252, NUL-padded            |
 | `+0x2D` |     2 | Kind 2: security reference (`0x0f2` `+0x00`)        |
-| `+0x2F` |     4 | Offset of the series' first quote row; 0 = none     |
+| `+0x2F` |     4 | Offset of the series' first quote row, 0 = none     |
 
 ### Quote row (54 bytes)
 
@@ -185,17 +187,19 @@ Rows form a chain per series. Rows need not be contiguous or in stream order.
 
 |  Offset | Width | Meaning                                                                                                                      |
 | ------: | ----: | ---------------------------------------------------------------------------------------------------------------------------- |
-| `+0x00` |     4 | Offset of the next row; 0 ends the chain                                                                                     |
+| `+0x00` |     4 | Offset of the next row, 0 ends the chain                                                                                     |
 | `+0x04` |     3 | Date: day, month, year − 1900                                                                                                |
 | `+0x08` |     4 | Price type: 10 on prices from transactions, 60 on downloaded quotes. 0, 30, 40 and 50 also occur and their origin is unknown |
 | `+0x0C` |     4 | Row kind: `0` quote, `1` split, `999` end of list                                                                            |
 | `+0x10` |     2 | Presence mask: `1` close, `2` high, `4` low, `8` volume                                                                      |
 | `+0x12` |     8 | Close, encoded                                                                                                               |
-| `+0x1A` |     8 | High, encoded; 0 = empty                                                                                                     |
-| `+0x22` |     8 | Low, encoded; 0 = empty                                                                                                      |
+| `+0x1A` |     8 | High, encoded, 0 = empty                                                                                                     |
+| `+0x22` |     8 | Low, encoded, 0 = empty                                                                                                      |
 | `+0x2A` |     4 | Volume, signed                                                                                                               |
 | `+0x2E` |     4 | Volume multiplier, signed, usually 1                                                                                         |
-| `+0x32` |     4 | Source code, set from the price type (below)                                                                                 |
+| `+0x32` |     4 | Source code, set from the price type (see the next table)                                                                    |
+
+The source code at `+0x32` depends on the price type at `+0x08`:
 
 | Price type `+0x08` | Source code `+0x32`                                              |
 | -----------------: | ---------------------------------------------------------------- |
@@ -211,7 +215,7 @@ Any other type gives 3. Split rows leave `+0x32` undefined.
 A field whose mask bit is clear is 0. Volume is the volume at `+0x2A` times
 the multiplier at `+0x2E`.
 
-A split row is not a quote. It holds the ratio as two share64 values, new
+A split row is not a quote. It holds the ratio as two [share64](transactions.md#shares-share64) values, new
 shares at `+0x10` and old shares at `+0x18`. Its bytes from `+0x20` on are
 undefined. Example (invented): a 3-for-2 split stores 3 at `+0x10` and 2 at
 `+0x18`. Neither value is zero. A reverse split stores a new count below the
@@ -232,8 +236,8 @@ each kind-1 series for its ticker, and of the kind-2 series for its
 reference. When both have a quote for the same security and date, the
 ticker series wins.
 
-Within one series a date can have several rows. A workable precedence for
-picking one is, in order (unverified as Quicken's own rule):
+Within one series a date can have several rows. Quicken's own rule for
+picking one is unverified. A workable precedence, in order:
 
 1. Mask `1`.
 2. Mask `3`.
@@ -246,7 +250,7 @@ On ties, keep the first row in chain order.
 ### Prices written by transactions
 
 Saving an investment row adds a quote row to the ticker series of its
-security, dated as the row. The price depends on the row's action:
+security, dated like the row. The price depends on the row's action:
 
 - `Bought`, `BoughtX`, `Sold`, `SoldX` and the reinvestments: the row's price.
 - `Added`: the cost per share.
