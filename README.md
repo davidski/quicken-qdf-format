@@ -31,12 +31,14 @@ Conventions:
 ## File at a glance
 
 ```mermaid
-flowchart TD
+flowchart LR
     F["Quicken data file (CFB container)"] --> Q[".QDF stream: 4,112-byte pages"]
     F --> I[".IDX stream: register index"]
     F --> P[".QPH stream: price history"]
     F --> A["Attach storage: attachment files"]
-    F --> O[".QEL, .QTX, KMS"]
+    F --> L[".QEL stream: online store"]
+    F --> T[".QTX stream: Tax Planner scenarios"]
+    F --> K["KMS storage: sign-in"]
     Q --> X["Record index: type table and index leaves"]
     X --> R["Records by type, e.g. 0x0f7"]
     R --> S["String pool (type 0x000)"]
@@ -44,15 +46,15 @@ flowchart TD
 
 ## Pages
 
-Start with [Directory](docs/directory.md): every stream and record type, with
+Start with [directory](docs/directory.md): every stream and record type, with
 links to the page that covers it. For a byte-by-byte walkthrough, see
-[Worked example: index entry to register row](docs/record-index.md#worked-example-index-entry-to-register-row).
+[worked example: index entry to register row](docs/record-index.md#worked-example-index-entry-to-register-row).
 
 ### Structure
 
 | Page                                     | Covers                                                       |
 | ---------------------------------------- | ------------------------------------------------------------ |
-| [Container](docs/container.md)           | CFB streams, `.QDF` page framing                             |
+| [Container](docs/container.md)           | CFB streams, `.QDF` page framing, `.IDX`, `.QEL`, `.QTX`     |
 | [Directory](docs/directory.md)           | Every stream and record type: item size, parent, purpose     |
 | [Record index](docs/record-index.md)     | Page kinds, slots, record pointers, index leaves, type table |
 | [String pool](docs/strings.md)           | Type `0x000` text records                                    |

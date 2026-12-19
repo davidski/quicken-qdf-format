@@ -250,7 +250,7 @@ Deleting a record frees its slot:
    with room.
 
 Free slots next to each other are not merged. A later record of exactly that
-rounded size can reuse the slot (see [Adding a record](#adding-a-record)).
+rounded size can reuse the slot (see [adding a record](#adding-a-record)).
 
 ## Link and ID records
 
