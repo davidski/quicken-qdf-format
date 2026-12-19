@@ -371,6 +371,30 @@ entry for type 0. It is not a string-pool record.
 Quicken refuses a file whose data version is 0 or above `0x01600001`. Files
 seen with build 27.1.69.53 carry exactly that value.
 
+Data versions below `0x00080001` are accepted as they are. Any other data
+version must be one of the values below, paired with the second version word
+shown, or Quicken refuses the file.
+
+| Data version                                    | Second word | Release                 |
+| ----------------------------------------------- | ----------: | ----------------------- |
+| `0x00080001`                                    |      `0x11` | Before 2006             |
+| `0x00080002`                                    |           2 | Before 2006             |
+| `0x00080003`, `0x00080005`                      |           1 | Before 2006             |
+| `0x00080004`                                    |           3 | Before 2006             |
+| `0x00090001`                                    |       `0xF` | Before 2006             |
+| `0x00090002`                                    |           1 | Before 2006             |
+| `0x00090003`                                    |           2 | Before 2006             |
+| `0x000A0001`                                    |           9 | Before 2006             |
+| `0x000B0001`                                    |           8 | Before 2006             |
+| `0x000C0001`                                    |           2 | 2006                    |
+| `0x00D00001`                                    |           2 | 2007                    |
+| `0x00E00001` to `0x01600001`, step `0x00100000` |           1 | 2008 to 2016 (inferred) |
+
+The release years for `0x00E00001` and later are inferred by counting one value
+per yearly release: 2010 is `0x01000001` and 2016 is `0x01600001`. Later
+releases are reported to keep `0x01600001`. To make a file acceptable to an
+older release, a tool must set both words to a pair from this table.
+
 ### Index digest (`0x0fa`, 56 bytes)
 
 This record holds the digest that validates the
