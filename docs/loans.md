@@ -68,7 +68,7 @@ remaining term. Derive them:
   paying account. Liability accounts without a loan record are summed the
   same way.
 - Current rate and payment: the latest `0x0cc` row dated on or before the
-  as-of date.
+  as-of date, or the earliest row when none is that early.
 - Next due date: the linked schedule's next date.
 
 ### Payment split lines
@@ -92,7 +92,10 @@ Line *i* starts at `0xA3 + i × 0x4D`. The layout matches the paycheck line
 Treat the lines as the payment template saved with the loan, not as the
 next payment's split. In files seen, line 0's amount is the full
 principal-and-interest payment, not the principal portion, and line 1 holds a
-separate interest figure. The live amount is on the linked schedule.
+separate interest figure. On a newly created loan, line 1 holds the interest
+of the next payment due, and line 2 and an "other" line 3 hold 0. The live
+amount is on the linked schedule, whose split lines hold the next payment's
+principal and interest.
 
 ## Rate changes (`0x0cc`)
 
@@ -108,7 +111,8 @@ Item size 28 bytes. One row per change.
 
 - Row IDs are not in date order. Sort a loan's rows by `+0x08`.
 - The earliest row is the initial rate. It is dated on or after the opening
-  date.
+  date. A loan created after its opening date can have its only row dated at
+  the first payment due after creation.
 - A row can repeat the previous rate, because rows also record payment
   changes such as an extra-principal or escrow change.
 
@@ -127,6 +131,40 @@ handle and a flag. Neither stores the other's record ID.
 A schedule is a loan's payment when both hold. When `0x0cb +0x32` is 1, the
 payment is a memorized transaction (`0x106`) that targets the loan account
 handle instead (unverified).
+
+## Payments in the register
+
+A loan payment is an ordinary split with a transfer line (see
+[transactions](transactions.md#splits-with-a-transfer-line)). No loan record
+changes when a payment is made.
+
+- **Paying row:** a split in the paying account. Line 0 is a transfer to the
+  loan account (the principal) and line 1 the interest category. Later lines
+  are other categories (escrow) or the loan account again (extra principal).
+  `+0x4E` holds line 0's target, the loan account handle.
+- **Loan row:** one row in the loan account for the whole split, shared by
+  every line to the loan. Its amount is minus the sum of those lines, so the
+  principal reduces the balance. It is an ordinary other-side row: `+0x5A` =
+  `0x12`, `+0x5F` = 2, sort key `+0x0A` = 333, `+0x93` and `+0xA3` = 0,
+  `+0x4E` = the paying account and `+0x56` = the split's reference. Its
+  `0x0f8` record is zero after the key.
+
+The interest never reaches the loan register.
+
+## Catch-up row
+
+A loan created with an opening date in the past gets one more register row,
+dated the day it was created:
+
+- Payee `Balance Adjustment`, `+0x4E` = the loan account's own handle, no
+  link (`+0x56` = 0), sort key 333 and all three amount copies set.
+- Its amount is the principal of the payments due between the opening date and
+  creation, as if each was made on time. On one loan it matched, to the cent,
+  monthly payments whose interest is the balance times the rate / 12, rounded
+  half up.
+
+It is not a payment. Software that adds the past payments itself must
+remove it, or the principal is counted twice.
 
 ## Example
 
