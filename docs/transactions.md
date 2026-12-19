@@ -436,7 +436,9 @@ below set. In the table, `a` is the amount in cents. The share and price fields
 follow [shares](#shares-share64) and the [companion body](#companion-body-0x0f8).
 The table names the categories at `+0x4E` by their internal names: `_DivInc`
 (dividend), `_IntInc` (interest), `_ST CapGnDst` and `_LT CapGnDst` (short and
-long-term capital gain distributions), `_RlzdGain` (realized gain).
+long-term capital gain distributions), `_RlzdGain` (realized gain). These are
+hidden records in the category catalog (see
+[internal categories](categories.md#internal-categories)).
 
 | Action                                       | `0x0f7`                                                                   | `0x0f8` cash legs               |
 | -------------------------------------------- | ------------------------------------------------------------------------- | ------------------------------- |

@@ -27,11 +27,18 @@ silently lose matches.
 | `0x0a7` |  266 | `+0x8A` | u32  | Financial institution ID (BID)          |
 | `0x0ae` |  191 | `+0x06` | u32  | Financial institution ID (BID)          |
 
-The catalog also contains non-account entries, and a catalog row can lack a
-matching account. Keep missing metadata distinct from zero-valued fields. For
-example, a stored credit limit of zero does not establish whether the user
-entered a zero limit or left it unset. Example (invented): a limit of 7,654.32
-stores 765432.
+The catalog also holds categories, whose handles are `0x1000` or higher (see
+[categories](categories.md)). Entries below `0x1000` are accounts, including
+two that Quicken keeps for its own use (see
+[internal accounts](#internal-accounts)). In files seen every account entry
+has a matching `0x0a3`. One file had an `0x0a3` with handle 0 and no catalog
+entry, left over from an incomplete operation. Do not assume the join always
+succeeds, and keep missing metadata distinct from zero-valued fields.
+
+A credit limit of 0 means no limit. A new card starts at 0, and Quicken applies
+its credit-limit checks only to a limit above 0. There is no separate "unset"
+state, so a limit entered as 0 cannot be told apart from no limit
+(**probable**). Example (invented): a limit of 7,654.32 stores 765432.
 
 A credit card's register rows have the same layout as a banking account's:
 charges are negative, and refunds and payments are positive. The card's
@@ -91,6 +98,20 @@ from the account name.
 |     6 | SIMPLE IRA                 |
 
 Other values have no name. Files seen contain no designations 3 to 6.
+
+## Internal accounts
+
+Quicken keeps two accounts for its own use. They are not accounts the user
+created, so leave them out of account lists. Find them by their fields. Their
+names are translated text.
+
+| Account                      | Test                                                                                                                     | Notes                                                                                                                                                                           |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Bill presentment placeholder | Account type 7 in the handle's high byte ([handle bytes](state-records.md#account-handle-bytes)) and `0x0a3` `+0x66` = 2 | Catalog family 3 (banking). Named "Unspecified Bill Presentment Account" in the US edition. At most one per file. No register rows. Its handle is often `0x0700` but not always |
+| Tax impact account           | Family 8, subtype 5                                                                                                      | Holds register rows. Shown as Brokerage                                                                                                                                         |
+
+Quicken creates the bill presentment placeholder when it first needs it, and
+reuses an existing account of type 7 with subtype 2.
 
 ## Account flags
 
@@ -224,6 +245,48 @@ Example (invented): an account first reconciled to a statement dated
 2025-01-31 with opening balance 5,000.00 and ending balance 7,126.55 has
 `0x0a6` `+0x5C` = 2025-01-31 and `+0x68` = 712655, and one `0x09c` record with
 `+0x10` = 500000 and `+0x18` = 712655.
+
+## Opening balance
+
+No account field holds the opening balance. It is the amount at `0x0f7`
+`+0x24` of the account's Opening Balance row, an ordinary register row whose
+category (`+0x4E`) is the account itself. Quicken changes the opening balance
+by changing that row.
+
+The Opening Balance row that Quicken writes when it creates an account is the
+account's first row in date and `+0x0A` order, and its `+0x0A` is 0. The other
+fields depend on the family:
+
+| Family               | Payee (US edition)   | `+0x5A` | `+0x5F`         | Amount copies     | `0x09c` statement                           |
+| -------------------- | -------------------- | ------- | --------------- | ----------------- | ------------------------------------------- |
+| Banking, credit card | Opening Balance      | `0x04`  | 8 (reconciled)  | `+0x24` only      | Yes: `+0x10` is 0, `+0x18` equals `+0x24`   |
+| Asset, liability     | Opening Balance      | `0x02`  | 0               | `+0x24` only      | None                                        |
+| Investing            | Opening Cash Balance | `0x02`  | 0               | All, when nonzero | None                                        |
+
+On a banking or credit card account the row's `0x0f8` holds that statement's
+key at `+0x48` (see [reconciliation](#reconciliation)).
+
+Other rows can also have the account as their category: an asset's balance
+updates, a loan's balance adjustments and adjustments made when reconciling.
+Quicken dates them after the Opening Balance row and gives them `+0x0A` 333 or
+666 outside investment accounts.
+
+Files with a long history do not always follow these rules. In one such file:
+
+- 50 of 132 accounts had no row whose category is the account, and so no
+  Opening Balance row.
+- 14 of 72 Opening Balance rows were not the account's first row, because
+  older rows were entered later.
+- 17 Opening Balance rows outside investment accounts had `+0x0A` 333 or 666,
+  and some had every amount copy set.
+- 2 accounts had two Opening Balance rows, and 12 had rows whose category is the
+  account but none that was an Opening Balance row.
+
+No field marks the Opening Balance row in every case. Taking the earliest row
+(by date, `+0x0A` and register reference) whose category is the account finds
+it whenever it exists, but in an account without one it picks a different row.
+Treat the result as a best guess, and treat an account without such a row as
+having no recorded opening balance.
 
 ## Records of a new account
 

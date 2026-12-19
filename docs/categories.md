@@ -5,16 +5,20 @@ item size is 850 bytes. Multibyte values are little-endian, and text
 references point to the type `0x000` string pool. These layouts were observed
 in Quicken Classic for Windows 27.1.69.53. Other builds may differ.
 
-| Record  |   Offset |           Width | Meaning                                                                                                                  |
-| ------- | -------: | --------------: | ------------------------------------------------------------------------------------------------------------------------ |
-| `0x080` |  `+0x00` |             u32 | Catalog handle                                                                                                           |
-| `0x080` |  `+0x04` |  u8, low nibble | Category type on records with ID `0x1000` or higher: 0, 1 or 2 are valid. Which of 0 and 1 is income is unverified       |
-| `0x080` |  `+0x05` |        variable | Null-terminated display name                                                                                             |
-| `0x080` | `+0x2A9` |  u8, low nibble | Sub-category marker: 2 for a sub-category, matching a colon in the name. Top-level values are 0 (income) and 1 (expense) |
-| `0x080` | `+0x2AB` | u8, mask `0x80` | Hidden in the Category List when set. Built-in categories can also be hidden                                             |
-| `0x080` | `+0x2AD` |             u16 | Tax-line reference (`value >> 4`). `0x0000` and `0xFFFF` mean none                                                       |
-| `0x080` | `+0x2B0` |             u32 | Description string ID. Resolve through the string pool                                                                   |
-| `0x080` | `+0x32A` |             u16 | Group key                                                                                                                |
+| Record  |   Offset |           Width | Meaning                                                                                                                                                           |
+| ------- | -------: | --------------: | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `0x080` |  `+0x00` |             u32 | Catalog handle                                                                                                                                                    |
+| `0x080` |  `+0x04` |  u8, low nibble | Category type on records with ID `0x1000` or higher: 0 income, 1 expense. A sub-category holds its top-level category's type. See [category type](#category-type) |
+| `0x080` |  `+0x05` |        variable | Null-terminated display name                                                                                                                                      |
+| `0x080` | `+0x2A9` |  u8, low nibble | 0 top-level income, 1 top-level expense, 2 sub-category. The 2 matches a colon in the name                                                                        |
+| `0x080` | `+0x2A9` | u8, mask `0x20` | Tax-related (probable). Set on every category that has a tax line, and on some without one                                                                        |
+| `0x080` | `+0x2A9` | u8, mask `0x40` | Unknown                                                                                                                                                           |
+| `0x080` | `+0x2AA` |              u8 | Depth: 0 top level, 1 for `A:B`, 2 for `A:B:C`. Equals the number of colons in the name                                                                           |
+| `0x080` | `+0x2AB` | u8, mask `0x03` | Both bits set on Quicken's internal investment categories (probable). See [internal categories](#internal-categories)                                             |
+| `0x080` | `+0x2AB` | u8, mask `0x80` | Hidden in the Category List when set. Built-in categories can also be hidden                                                                                      |
+| `0x080` | `+0x2AD` |             u16 | Tax-line reference (`value >> 4`). `0x0000` and `0xFFFF` mean none                                                                                                |
+| `0x080` | `+0x2B0` |             u32 | Description string ID. Resolve through the string pool                                                                                                            |
+| `0x080` | `+0x32A` |             u16 | Group key                                                                                                                                                         |
 
 A sub-category stores no parent ID. Its parent is the category named by the
 text before the last colon in the display name. In files seen, every
@@ -24,6 +28,39 @@ The group key is the `+0x00` ID of a type `0x146` category group record.
 Zero means no group. The layout and the group names used by budgets are in
 [budgets](budgets.md#category-group-0x146). Category groups are not type
 `0x07f` records. That type is the [tag catalog](tags.md).
+
+## Category type
+
+The type at `+0x04` is 0 for income and 1 for expense. Quicken's default
+income categories, such as Salary and Interest Inc, hold 0, and the expense
+defaults hold 1. On a top-level category it always equals the low nibble of
+`+0x2A9`. A sub-category repeats its top-level category's type at `+0x04`,
+while its `+0x2A9` low nibble is 2. So `+0x04` alone gives the type of every
+category.
+
+Value 2 is also valid but has not been seen. Other values are invalid. One
+file seen had a single record with type 3 and a generated name of the form
+`ACCT_<n>`. It is left over from an incomplete operation, not a real category.
+
+Example (invented): a category `Travel:Ferry` has `+0x04` = 1 (expense, from
+`Travel`), `+0x2A9` = `0x02` and `+0x2AA` = 1. A tax-related top-level income
+category has `+0x04` = 0 and `+0x2A9` = `0x20`.
+
+## Internal categories
+
+The catalog also holds the categories that Quicken uses for investment income,
+gains and charges, such as `_DivInc`, `_IntInc`, `_RlzdGain`, `_UnrlzdGain`,
+`_LT CapGnDst`, `_ST CapGnDst` and `_IntExp`. They are ordinary `0x080`
+category records with IDs at or above `0x1000`. Investment register rows refer
+to them at `+0x4E` (see
+[investment row fields by action](transactions.md#investment-row-fields-by-action)).
+
+Quicken creates them hidden (`+0x2AB` mask `0x80`) with bits `0x01` and `0x02`
+of `+0x2AB` set. The two bits occur together and only on these categories.
+Their names start with `_`, but the prefix is not a reliable test. A file can
+also hold categories whose names start with `_` and that have neither bit, and
+some of those are visible. Test the bits, not the name. The bit meaning is
+**probable**.
 
 ## Tax-line labels
 

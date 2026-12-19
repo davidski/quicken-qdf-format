@@ -53,12 +53,16 @@ Unresolved points, grouped by page. Each page links here.
   category pairs on accounts other than credit cards.
 - Whether `0x09c` `+0x08` on an online account is the statement ending date, as
   expected.
+- Whether Account Details shows a stored credit limit of 0 as 0 or as blank.
 
 ## [Categories](categories.md)
 
 - Meaning of the second and third characters of the code in tax-line labels.
-- Which category type value (0 or 1) is income, and the high nibble of
-  `0x080 +0x2A9`.
+- Whether `0x080 +0x2A9` bit `0x20` is the Tax-related setting, and what bit
+  `0x40` means.
+- What category type 2 at `+0x04` is. No file seen has one.
+- The other bits of `+0x2AB`, and whether bits `0x01` and `0x02` mean anything
+  apart.
 
 ## [Securities](securities.md)
 
