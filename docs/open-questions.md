@@ -29,8 +29,6 @@ Unresolved points, grouped by page. Each page links here.
 - Other `0x0f7` flag bits and unknown bytes.
 - Meaning of `0x0f8` `+0xE0` on actions other than `Added` and `ContribX`,
   including reinvested dividends dated earlier than the row.
-- Why some `ContribX` rows hold the row date, zero or another date at `+0xE0`
-  instead of the tax year.
 - Whether a split line out of an IRA, or into an account with another
   subtype, uses `WithdrwX` or `XOut` for its counterpart.
 - What the target shares in `0x0f8` `+0x118` mean, and bits 7 and 24 of the
