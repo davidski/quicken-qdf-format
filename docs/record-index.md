@@ -329,16 +329,16 @@ Each type has an item size, a parent type and its own leaf chain.
 - Sizes and parents per type are in [directory](directory.md). Tag fields in
   type `0x07f` are listed in [tags](tags.md).
 
-| Parent  | Associated record types                                               |
-| ------- | --------------------------------------------------------------------- |
-| `0x0f7` | `0x0b1`–`0x0b6`, `0x0f8`, `0x0f9`, `0x113`, `0x123`, `0x127`, `0x128` |
-| `0x134` | `0x135`–`0x13b`                                                       |
-| `0x0a3` | `0x0a4`–`0x0ae`, `0x0cd`, `0x0e5`, `0x0e7`                            |
-| `0x106` | `0x079`, `0x0f1`, `0x107`, `0x10a`, `0x10f`, `0x12c`, `0x12e`         |
-| `0x0fc` | `0x0c2`, `0x0fd`, `0x100`, `0x105`, `0x12b`, `0x12d`                  |
-| `0x0f2` | `0x0f3`                                                               |
-| `0x0b7` | `0x0b8`–`0x0be`                                                       |
-| `0x0c6` | `0x0ee`                                                               |
+| Parent  | Associated record types                                                                           |
+| ------- | ------------------------------------------------------------------------------------------------- |
+| `0x0f7` | `0x0b1`–`0x0b6`, `0x0f8`, `0x0f9`, `0x113`, `0x123`, `0x127`, `0x128`                             |
+| `0x134` | `0x135`–`0x13b`                                                                                   |
+| `0x0a3` | `0x0a4`–`0x0ae`, `0x0cd`, `0x0e5`, `0x0e7`                                                        |
+| `0x106` | `0x079`, `0x0f1`, `0x107`, `0x10a`, `0x10f`, `0x12c`, `0x12e`                                     |
+| `0x0fc` | `0x0c2`, `0x0fd`, `0x0fe`, `0x100`, `0x101`, `0x105`, `0x121`, `0x12b`, `0x12d`, `0x158`, `0x175` |
+| `0x0f2` | `0x0f3`                                                                                           |
+| `0x0b7` | `0x0b8`–`0x0be`                                                                                   |
+| `0x0c6` | `0x0ee`                                                                                           |
 
 Sizes and parents were observed with build 27.1.69.53. Whether they differ
 in other builds is unverified.

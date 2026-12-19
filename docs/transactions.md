@@ -24,31 +24,33 @@ The layouts were observed with build 27.1.69.53.
 
 Item size 211 bytes.
 
-|  Offset | Width | Meaning                                                                                                                                                  |
-| ------: | ----: | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `+0x00` |     4 | Register reference                                                                                                                                       |
-| `+0x04` |     2 | Account handle (`0x080` `+0x00`)                                                                                                                         |
-| `+0x06` |     1 | Day                                                                                                                                                      |
-| `+0x07` |     1 | Month                                                                                                                                                    |
-| `+0x08` |     2 | Year − 1900                                                                                                                                              |
-| `+0x0A` |     4 | Register sort key; see [check numbers](#check-numbers) and [register order](#register-order)                                                             |
-| `+0x10` |    20 | Cloud sync ID: u16 3, u16 type (4), 8 zero bytes, then a u64 ID at `+0x1C`. Often all zero. It is a different identifier from the client GUID in `0x156` |
-| `+0x24` |     8 | Amount, signed cents; on investment rows the carried cost basis; see [investment amounts](#investment-amounts)                                           |
-| `+0x2C` |    13 | Check number, text or number; see [check numbers](#check-numbers)                                                                                        |
-| `+0x3D` |     3 | Cleared date: day, month, year − 1900, one byte each; 0 when unset. Not the statement date                                                               |
-| `+0x4E` |     4 | Category handle, or account handle for a transfer                                                                                                        |
-| `+0x52` |     4 | Tag handle (`0x07f` `+0x00`)                                                                                                                             |
-| `+0x56` |     4 | Register reference of the other side of a transfer; see [transfers](#transfers)                                                                          |
-| `+0x5F` |     4 | Flags; see [flags](#flags)                                                                                                                               |
-| `+0x63` |     4 | Payee string ID: the payee as displayed, after renaming                                                                                                  |
-| `+0x67` |     4 | Memo string ID; 0 = none; see [memo](#memo)                                                                                                              |
-| `+0x85` |     4 | Security reference (`0x0f2` `+0x00`); investment rows only                                                                                               |
-| `+0x89` |     8 | Shares, signed share64; investment rows only                                                                                                             |
-| `+0x91` |     2 | Investment action code (below); 0 on rows that are not investment rows                                                                                   |
-| `+0x93` |     8 | Investment amount, signed cents; see [investment amounts](#investment-amounts)                                                                           |
-| `+0x9B` |     8 | Minus the value brought in from another account: cash, or the basis on `Added` and `Removed`; see [fields by action](#investment-row-fields-by-action)   |
-| `+0xA3` |     8 | Change in the investment account's cash, cents                                                                                                           |
-| `+0xAB` |     8 | Commission or fee, cents; 0 on rows that are not trades                                                                                                  |
+|  Offset | Width | Meaning                                                                                                                                                                                                                       |
+| ------: | ----: | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `+0x00` |     4 | Register reference                                                                                                                                                                                                            |
+| `+0x04` |     2 | Account handle (`0x080` `+0x00`)                                                                                                                                                                                              |
+| `+0x06` |     1 | Day                                                                                                                                                                                                                           |
+| `+0x07` |     1 | Month                                                                                                                                                                                                                         |
+| `+0x08` |     2 | Year − 1900                                                                                                                                                                                                                   |
+| `+0x0A` |     4 | Register sort key; see [check numbers](#check-numbers) and [register order](#register-order)                                                                                                                                  |
+| `+0x10` |    20 | Cloud sync ID: u16 3, u16 type (4), 8 zero bytes, then a u64 ID at `+0x1C`. Often all zero. It is a different identifier from the client GUID in `0x156`                                                                      |
+| `+0x24` |     8 | Amount, signed cents; on investment rows the carried cost basis; see [investment amounts](#investment-amounts)                                                                                                                |
+| `+0x2C` |    13 | Check number, text or number; see [check numbers](#check-numbers)                                                                                                                                                             |
+| `+0x3D` |     3 | Cleared date: day, month, year − 1900, one byte each; 0 when unset. Not the statement date                                                                                                                                    |
+| `+0x4E` |     4 | Category handle, or account handle for a transfer                                                                                                                                                                             |
+| `+0x52` |     4 | Tag handle (`0x07f` `+0x00`)                                                                                                                                                                                                  |
+| `+0x56` |     4 | Register reference of the other side of a transfer; see [transfers](#transfers)                                                                                                                                               |
+| `+0x5A` |     1 | Bit field, mostly unknown. Quicken writes `0x12` on both sides of a transfer and `0x22` on a split row, and adds `0x10` to a split row that has transfer lines. See [adding a split or transfer](#adding-a-split-or-transfer) |
+| `+0x5F` |     4 | Flags; see [flags](#flags)                                                                                                                                                                                                    |
+| `+0x63` |     4 | Payee string ID: the payee as displayed, after renaming                                                                                                                                                                       |
+| `+0x67` |     4 | Memo string ID; 0 = none; see [memo](#memo)                                                                                                                                                                                   |
+| `+0x85` |     4 | Security reference (`0x0f2` `+0x00`); investment rows only                                                                                                                                                                    |
+| `+0x89` |     8 | Shares, signed share64; investment rows only                                                                                                                                                                                  |
+| `+0x91` |     2 | Investment action code (below); 0 on rows that are not investment rows                                                                                                                                                        |
+| `+0x93` |     8 | Investment amount, signed cents; see [investment amounts](#investment-amounts)                                                                                                                                                |
+| `+0x9B` |     8 | Minus the value brought in from another account: cash, or the basis on `Added` and `Removed`; see [fields by action](#investment-row-fields-by-action)                                                                        |
+| `+0xA3` |     8 | Change in the investment account's cash, cents                                                                                                                                                                                |
+| `+0xAB` |     8 | Commission or fee, cents; 0 on rows that are not trades                                                                                                                                                                       |
+| `+0xC3` |    16 | Row GUID, version 4, little-endian GUID bytes, unique to the row. Zero on a few rows                                                                                                                                          |
 
 Other bytes are unknown.
 
@@ -60,17 +62,18 @@ transfer. Otherwise it is a category. Resolve the handle through
 
 `+0x5F` is a `u32` bit field.
 
-| Bits | Meaning                                                                    |
-| ---: | -------------------------------------------------------------------------- |
-|    0 | Has split lines: a `0x0b3` record exists for the row                       |
-|  2–3 | Cleared status: `0` uncleared, `1` cleared, `2` reconciled                 |
-|   15 | Paycheck deposit ([paychecks](paychecks.md#register-link-0x0f8-0x150))     |
-|   16 | Has lot assignments in `0x0f9` ([investment lots](investment-lots.md))     |
-|   17 | Voided; the amount of a voided register row is 0                           |
-|   18 | Placeholder entry; the target shares are in the companion body at `+0x118` |
-|   19 | Backfill shares row; its pair is in the companion body at `+0x128`         |
-|   20 | Backfill cash row; its pair is in the companion body at `+0x128`           |
-|   25 | Shares transferred out; see [share transfers](#share-transfers)            |
+| Bits | Meaning                                                                                                                                         |
+| ---: | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+|    0 | Has split lines: a `0x0b3` record exists for the row                                                                                            |
+|    1 | Set by Quicken on the rows it writes as a transfer side. Other rows also have it, and some transfer sides lack it, so it is not a transfer test |
+|  2–3 | Cleared status: `0` uncleared, `1` cleared, `2` reconciled                                                                                      |
+|   15 | Paycheck deposit ([paychecks](paychecks.md#register-link-0x0f8-0x150))                                                                          |
+|   16 | Has lot assignments in `0x0f9` ([investment lots](investment-lots.md))                                                                          |
+|   17 | Voided; the amount of a voided register row is 0                                                                                                |
+|   18 | Placeholder entry; the target shares are in the companion body at `+0x118`                                                                      |
+|   19 | Backfill shares row; its pair is in the companion body at `+0x128`                                                                              |
+|   20 | Backfill cash row; its pair is in the companion body at `+0x128`                                                                                |
+|   25 | Shares transferred out; see [share transfers](#share-transfers)                                                                                 |
 
 Other bits are unknown.
 
@@ -190,7 +193,8 @@ A new register row needs, besides its `0x0f7`:
   ([accounts](accounts.md#register-dates-and-count)).
 - A `.IDX` row and list entries ([register index](container.md#register-index-idx)).
 
-`0x0f7` `+0xC3` is a 16-byte version-4 GUID unique to the row. A full `.IDX`
+`0x0f7` `+0xC3` is a 16-byte version-4 GUID unique to the row, stored as
+little-endian GUID bytes. A full `.IDX`
 table, with every row slot used, is valid.
 
 ### Adding a split or transfer
@@ -360,7 +364,9 @@ own acquired date and basis.
 | `0x0D` | ReinvLg  | `0x16` | XIn      | `0x2C` | ContribX |
 |        |          |        |          | `0x2D` | WithdrwX |
 
-Codes not listed were not observed.
+Codes not listed were not observed. The investment-amount rule above also
+names unlisted codes (`0x04`, `0x06`, `0x08`, `0x1C`–`0x1E`, `0x20` and
+`0x28`–`0x2A`), which apply if they appear.
 
 A row is an investment row when its account is in [catalog family](accounts.md)
 8 and `+0x91` is nonzero. `XIn`, `XOut`, `ContribX` and `WithdrwX` are cash
@@ -479,13 +485,14 @@ Item size 360 bytes, one per `0x0f7` record. `+0x00` is the register reference.
 `+0x150` is a link field, described in
 [paychecks](paychecks.md#register-link-0x0f8-0x150).
 
-| Offset   | Width | Field                                                                                  |
-| -------- | ----: | -------------------------------------------------------------------------------------- |
-| `+0x48`  |     4 | Key of the reconciliation statement (`0x09c`) the row was marked in; 0 = none          |
-| `+0xB8`  |     8 | Price per share, [share64](data-types.md#share64); 0 = no price                        |
-| `+0x118` |     8 | Target shares, [share64](data-types.md#share64); valid when `0x0f7` flag bit 18 is set |
-| `+0x128` |     4 | Register reference of the paired backfill row; 0 = none                                |
-| `+0x12C` |     2 | Account handle (`0x080` `+0x00`) of the transfer account; 0 and `0xFFFF` = none        |
+| Offset   | Width | Field                                                                                     |
+| -------- | ----: | ----------------------------------------------------------------------------------------- |
+| `+0x04`  |    16 | ID. Its first four bytes are a Unix time near when the record was written, 0 on some rows |
+| `+0x48`  |     4 | Key of the reconciliation statement (`0x09c`) the row was marked in; 0 = none             |
+| `+0xB8`  |     8 | Price per share, [share64](data-types.md#share64); 0 = no price                           |
+| `+0x118` |     8 | Target shares, [share64](data-types.md#share64); valid when `0x0f7` flag bit 18 is set    |
+| `+0x128` |     4 | Register reference of the paired backfill row; 0 = none                                   |
+| `+0x12C` |     2 | Account handle (`0x080` `+0x00`) of the transfer account; 0 and `0xFFFF` = none           |
 
 Quicken writes `+0xB8` when it saves the row. A price that Quicken computed
 from amount and shares is stored already rounded to 8 decimal places.
@@ -531,7 +538,7 @@ valid dates. Read it only on `Added` rows.
 
 On other actions the field is zero on banking rows and on many trades. When it
 is set on a trade, it is the row date or the later date the row was written
-(a Unix time at `+0x04`). On the source row of a share transfer it is the
+(a Unix time in the ID at `+0x04` of this companion body). On the source row of a share transfer it is the
 oldest acquired date among the lots moved.
 
 The rest of the record is unknown.

@@ -18,8 +18,9 @@ string fits in one slot.
 | `+0x08` |     2 | Usage count, never zero; see [usage count](#usage-count). An unreferenced string can keep a count of 1 |
 | `+0x0A` |   n/a | Text, NUL-terminated                                                                                   |
 
-- **Encoding:** Windows-1252. The five unassigned bytes map to the same code
-  point.
+- **Encoding:** Windows-1252. The five bytes the code page leaves unassigned
+  (`0x81`, `0x8D`, `0x8F`, `0x90` and `0x9D`) map to the Unicode code points
+  with the same values.
 - **IDs:** dense from 1.
 - **Interned:** no two IDs hold the same text. When a field changes to a new
   text, it points at a new string record. The old record may remain with no

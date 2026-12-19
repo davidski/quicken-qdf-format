@@ -7,22 +7,22 @@ their own page: [memorized transactions](memorized-transactions.md).
 
 ## Record families
 
-| Type                               | Item size | Role                                                                                        |
-| ---------------------------------- | --------: | ------------------------------------------------------------------------------------------- |
-| `0x0fc`                            |       211 | Schedule row, register layout. One per schedule                                             |
-| `0x105`                            |       280 | Schedule body: recurrence, amount rule, entry mode                                          |
-| `0x100`                            |       778 | Schedule split lines. Only schedules with splits                                            |
-| `0x0fd`                            |       360 | Schedule companion. Only some schedules                                                     |
-| `0x0fe`                            |        78 | One per schedule. Key only, the rest zero in files seen                                     |
-| `0x101`                            |       308 | Line extension: key, line count at `+0x06`, ten 30-byte entries. Entries zero in files seen |
-| `0x121`                            |  92 + 52n | Per-occurrence adjustments of a schedule                                                    |
-| `0x110`                            |  variable | Payments recorded for a schedule, see [payments](#payments-0x110)                           |
-| `0x158`                            |    12,340 | Skipped occurrences of a schedule, at most 100 entries                                      |
-| `0x175`                            |    20,845 | Adjusted split data for per-occurrence adjustments                                          |
-| `0x0c2`, `0x12b`, `0x12d`          |           | Associated records of `0x0fc`                                                               |
-| `0x106`                            |       211 | Memorized transactions                                                                      |
-| `0x107`, `0x10f`                   |           | Memorized-transaction companions, one per `0x106` record (unverified)                       |
-| `0x079`, `0x0f1`, `0x12c`, `0x12e` |           | Associated records of `0x106`                                                               |
+| Type                                        | Item size | Role                                                                                        |
+| ------------------------------------------- | --------: | ------------------------------------------------------------------------------------------- |
+| `0x0fc`                                     |       211 | Schedule row, register layout. One per schedule                                             |
+| `0x105`                                     |       280 | Schedule body: recurrence, amount rule, entry mode                                          |
+| `0x100`                                     |       778 | Schedule split lines. Only schedules with splits                                            |
+| `0x0fd`                                     |       360 | Schedule companion. Only some schedules                                                     |
+| `0x0fe`                                     |        78 | One per schedule. Key only, the rest zero in files seen                                     |
+| `0x101`                                     |       308 | Line extension: key, line count at `+0x06`, ten 30-byte entries. Entries zero in files seen |
+| `0x121`                                     |  92 + 52n | Per-occurrence adjustments of a schedule                                                    |
+| `0x110`                                     |  variable | Payments recorded for a schedule, see [payments](#payments-0x110)                           |
+| `0x158`                                     |    12,340 | Skipped occurrences of a schedule, at most 100 entries                                      |
+| `0x175`                                     |    20,845 | Adjusted split data for per-occurrence adjustments                                          |
+| `0x0c2`, `0x12b`, `0x12d`                   |           | Other associated records of `0x0fc`                                                         |
+| `0x106`                                     |       211 | Memorized transactions                                                                      |
+| `0x107`, `0x10f`                            |           | Memorized-transaction companions, one per `0x106` record (unverified)                       |
+| `0x079`, `0x0f1`, `0x10a`, `0x12c`, `0x12e` |           | Other associated records of `0x106`, including the memorized split lines `0x10a`            |
 
 `0x0fc`, `0x105`, `0x100`, `0x0fd`, `0x0fe`, `0x101`, `0x121`, `0x158` and
 `0x175` all start with the `u32` schedule ID and share it as their key.
@@ -134,7 +134,9 @@ Other bits are unknown.
 
 An adjustment record (`0x121`) is read only when bit 7 is set, so a record
 without the bit is ignored. The entry count is the `u32` at `+0x04`. Entries
-are 52 bytes each and start at `+0x28`. An entry holds these fields, in order:
+are 52 bytes each and start at `+0x28`. The record is 52 bytes longer than
+its entries need (`0x28 + 52n`). Those last bytes are zero in files seen, and only
+records with one entry were seen. An entry holds these fields, in order:
 
 - `u32` flags: bit 0 means the date is moved, bit 1 means the amount is
   replaced, and bit 4 means the category is replaced.

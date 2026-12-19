@@ -42,7 +42,7 @@ Item size 2,560 bytes.
 |  `+0x32` |     2 | Payment object: 0 = scheduled transaction (`0x0fc`), 1 = memorized (`0x106`)                   |
 |  `+0x34` |     4 | Payment date at the last loan save; probably the next payment date then (unverified)           |
 |  `+0x38` |    65 | Payee (lender), Windows-1252, NUL-terminated                                                   |
-|  `+0x79` |     4 | String ID of a short text (up to 64 characters); `0xFFFF` = none                               |
+|  `+0x79` |     4 | String ID of a short text (up to 64 characters). `0xFFFF` (`0x0000FFFF` in the 4 bytes) = none |
 |  `+0x7D` |     4 | Unknown; always 0 in files seen                                                                |
 |  `+0x81` |     2 | Payment-reminder mode (an enumeration); 1 in files seen                                        |
 |  `+0x83` |     2 | Days in advance for the payment reminder                                                       |

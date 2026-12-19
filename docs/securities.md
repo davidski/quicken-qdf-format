@@ -39,7 +39,8 @@ Item size 390 bytes.
 | `+0x16E` |    22 | Asset-class mix: one `u8` percentage per asset-class code 0–21                                                                                                                                               |
 
 Other bytes are unknown, including `+0x104`, `+0x116`, `+0x12D` and the bytes
-from `+0x146`. A security need not have a ticker. No face value is stored. Bond
+from `+0x146` to `+0x165`. The bytes from `+0x166` to `+0x16D` and at `+0x184`
+and `+0x185` are zero in every file seen. A security need not have a ticker. No face value is stored. Bond
 fields are set only on bond-like securities, and `+0x10E`, `+0x112` and
 `+0x11A` are 0 or −1 elsewhere.
 
@@ -60,16 +61,18 @@ Stocks and 10% Cash stores 30 at `+0x16F`, 60 at `+0x170` and 10 at `+0x178`.
 Securities with a single class often carry a mix too, summing to 100. Use the
 mix only when `+0xC0` is `0xFFFF`.
 
-The codes for the US profile are 0 Unclassified, 1 Domestic Bonds, 2 Large Cap,
-3 Small Cap, 4 Global Bonds, 5 International, 6 Money Market, 7 Other, 8 Bonds,
-9 Stocks, 10 Cash, 11 Mid Cap, 12 Crypto, 13 Alternative, and 14 to 21 Custom 1
-to Custom 8. The mix at `+0x16E` has 22 bytes, indexed by code. The older table
+The codes for the US profile are 0 Unclassified, 1 Domestic Bonds, 2 Large Cap
+Stocks, 3 Small Cap Stocks, 4 Global Bonds, 5 International Stocks, 6 Money
+Market, 7 Other, 8 Bonds, 9 Stocks, 10 Cash, 11 Mid Cap Stocks, 12 Crypto,
+13 Alternative, and 14 to 21 Custom 1 to Custom 8. The mix at `+0x16E` has 22 bytes, indexed by code. The older table
 at `+0xF4` covers codes 0 to 11 only. Where both are present, they are usually
 equal. Newer securities have only the `+0x16E` mix, and a refreshed mix changes
 only `+0x16E`.
 
-For an option the dword at `+0xF4` may instead hold the
-underlying security reference (unverified).
+For an option the dword at `+0xF4` may instead hold the underlying security
+reference, in place of the mix (unverified). No security of the option type
+has been seen, and the securities seen with an underlying security hold it at
+`+0x109`.
 
 ## Investment-type table
 

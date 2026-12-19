@@ -24,7 +24,8 @@ Variable-length types give the base or minimum size. Parent is the type whose
 record IDs index this type (see [record index](record-index.md#type-table)).
 A blank parent means the type indexes itself. Types not listed have no records,
 though the [type table](record-index.md#type-table) names some of them as
-associated types.
+associated types. For example, `0x0a5` and `0x0e5` are
+named as associated types of `0x0a3` and have no records.
 
 Status is one of:
 
@@ -101,9 +102,9 @@ Status is one of:
 | `0x0fa` |            56 |         | `.IDX` cache digest (MD5), removed once checked                                                            | confirmed | [record index](record-index.md#index-digest-0x0fa-56-bytes)             |
 | `0x0fc` |           211 |         | Scheduled transactions: register-layout row, one per schedule                                              | confirmed | [scheduled transactions](scheduled-transactions.md#schedule-row-0x0fc)  |
 | `0x0fd` |           360 | `0x0fc` | Schedule companion. Transfer account at `+0x12C` on investment schedules                                   | probable  | [scheduled transactions](scheduled-transactions.md#transfer-account)    |
-| `0x0fe` |            78 |         |                                                                                                            | unknown   |                                                                         |
+| `0x0fe` |            78 | `0x0fc` | Scheduled-transaction associated record. Key only, the rest zero in files seen                             | unknown   | [scheduled transactions](scheduled-transactions.md#record-families)     |
 | `0x100` |           778 | `0x0fc` | Schedule split lines, `0x0b3` layout                                                                       | confirmed | [scheduled transactions](scheduled-transactions.md#split-lines-0x100)   |
-| `0x101` |           308 |         |                                                                                                            | unknown   |                                                                         |
+| `0x101` |           308 | `0x0fc` | Scheduled-transaction line extension: line count at `+0x06`, ten 30-byte entries, zero in files seen       | unknown   | [scheduled transactions](scheduled-transactions.md#record-families)     |
 | `0x105` |           280 | `0x0fc` | Scheduled-transaction body: recurrence, amount rule, entry mode                                            | confirmed | [scheduled transactions](scheduled-transactions.md#schedule-body-0x105) |
 | `0x106` |           211 |         | Memorized transactions                                                                                     | confirmed | [memorized transactions](memorized-transactions.md)                     |
 | `0x107` |           360 | `0x106` | Memorized companion body, one per `0x106` record                                                           | confirmed | [memorized transactions](memorized-transactions.md)                     |
@@ -120,7 +121,7 @@ Status is one of:
 | `0x11e` |               |         |                                                                                                            | unknown   |                                                                         |
 | `0x11f` |               |         |                                                                                                            | unknown   |                                                                         |
 | `0x120` |           466 |         | Saved report definitions                                                                                   | confirmed | [saved reports](saved-reports.md)                                       |
-| `0x121` |               |         |                                                                                                            | unknown   |                                                                         |
+| `0x121` |      variable | `0x0fc` | Per-occurrence adjustments of a schedule                                                                   | probable  | [scheduled transactions](scheduled-transactions.md#record-families)     |
 | `0x124` |               |         |                                                                                                            | unknown   |                                                                         |
 | `0x125` |               |         | Payee latest register date                                                                                 | probable  | [transactions](transactions.md#register-dates)                          |
 | `0x127` |           256 | `0x0f7` | Register associated record                                                                                 | probable  | [record index](record-index.md#type-table)                              |
@@ -129,7 +130,7 @@ Status is one of:
 | `0x12a` |               |         |                                                                                                            | unknown   |                                                                         |
 | `0x12b` |         2,546 | `0x0fc` | Scheduled-transaction associated record                                                                    | probable  | [record index](record-index.md#type-table)                              |
 | `0x12f` |               |         |                                                                                                            | unknown   |                                                                         |
-| `0x134` |           211 |         | Account-scoped index for `0x13c`                                                                           | confirmed |                                                                         |
+| `0x134` |           211 |         | Account-scoped index for `0x13c`                                                                           | confirmed | [record index](record-index.md#type-table)                              |
 | `0x135` |           360 | `0x134` | `0x134` associated record                                                                                  | probable  | [record index](record-index.md#type-table)                              |
 | `0x13c` |           961 |         | Canonical financial (FI/downloaded) transaction                                                            | confirmed | [transactions](transactions.md#fitids-0x086)                            |
 | `0x142` |               |         |                                                                                                            | unknown   |                                                                         |
@@ -147,7 +148,7 @@ Status is one of:
 | `0x150` |               |         | Attachment list for two other transaction kinds (unverified)                                               | probable  | [transaction annotations](transaction-annotations.md)                   |
 | `0x154` |               |         |                                                                                                            | unknown   |                                                                         |
 | `0x156` |            38 |         | Client IDs: object class, reference and GUID                                                               | probable  | [memorized transactions](memorized-transactions.md)                     |
-| `0x158` |               |         |                                                                                                            | unknown   |                                                                         |
+| `0x158` |        12,340 | `0x0fc` | Skipped occurrences of a schedule, at most 100 entries                                                     | probable  | [scheduled transactions](scheduled-transactions.md#record-families)     |
 | `0x15f` |               |         |                                                                                                            | unknown   |                                                                         |
 | `0x160` |               |         |                                                                                                            | unknown   |                                                                         |
 | `0x162` |               |         |                                                                                                            | unknown   |                                                                         |
@@ -160,7 +161,7 @@ Status is one of:
 | `0x16e` |               |         |                                                                                                            | unknown   |                                                                         |
 | `0x170` |               |         |                                                                                                            | unknown   |                                                                         |
 | `0x172` |               |         |                                                                                                            | unknown   |                                                                         |
-| `0x175` |               |         |                                                                                                            | unknown   |                                                                         |
+| `0x175` |        20,845 | `0x0fc` | Adjusted split data for per-occurrence adjustments                                                         | probable  | [scheduled transactions](scheduled-transactions.md#record-families)     |
 | `0x177` |               |         |                                                                                                            | unknown   |                                                                         |
 | `0x178` |               |         |                                                                                                            | unknown   |                                                                         |
 | `0x179` |               |         |                                                                                                            | unknown   |                                                                         |

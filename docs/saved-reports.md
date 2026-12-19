@@ -163,8 +163,8 @@ Status checks are stored in the masks:
 
 - Bit 4 of `+0x0C` clear with group 4 holding `0` means only rows that are not
   cleared. Bit 4 set with no list means all statuses.
-- Bit 7 clear with group 7 holding `0` means only rows with no investment
-  action.
+- Bit 7 of `+0x0C` clear with group 7 holding `0` means only rows with no
+  investment action.
 - Bits 13 and 14 clear in `+0x10` mean the Businesses group and the unused
   group 14 were never set.
 - Reports upgraded from before Quicken 13 have bit 15 set in both words.

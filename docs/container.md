@@ -19,8 +19,9 @@ container with 4,096-byte sectors and 64-byte mini-sectors.
 
 A file may omit streams. `Attach` is empty when there are no attachments.
 [Sign-in](sign-in.md) describes the `KMS` streams only as far as it needs
-them. [`.QEL`](#online-store-qel) is described below, apart from its page
-layout, and so is [`.QTX`](#tax-planner-qtx). None of the other streams is a
+them. [`.QEL`](#online-store-qel) is described below, except for its page-level
+layout and the field order within an entry. [`.QTX`](#tax-planner-qtx) is also
+described below, and it is not paged. None of the other streams is a
 4,112-byte paged datastore. Their lengths are not multiples of that page size.
 
 ## Paged datastore (`.QDF`)

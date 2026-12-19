@@ -90,10 +90,10 @@ Flag word A:
 | Bits  | Mask         | Meaning                                                                             |
 | ----- | ------------ | ----------------------------------------------------------------------------------- |
 | 0–3   | `0x0000000F` | [Scheduled-transaction group](scheduled-transactions.md#schedule-groups) (0 = none) |
-| 4–5   | `0x00000030` | Transaction type: 2 = payment, 3 = deposit                                          |
+| 4–5   | `0x00000030` | Transaction type: 2 = payment, 3 = deposit. 0 and 1 not seen                        |
 | 6     | `0x00000040` | Mark as cleared off; set exactly when `0x106 +0x5F` is 0                            |
 | 13    | `0x00002000` | Has a category                                                                      |
-| 14    | `0x00004000` | Electronic payment (with transaction type 1)                                        |
+| 14    | `0x00004000` | Electronic payment, only when the transaction type is 1                             |
 | 15    | `0x00008000` | Split amounts are percentages                                                       |
 | 16–19 | `0x000F0000` | Last scheduled group                                                                |
 | 20    | `0x00100000` | Amortize                                                                            |

@@ -22,7 +22,9 @@ Base size 256 bytes.
 
 ## Budget year (`0x14b`)
 
-Variable length. The 512-byte item size is a minimum. The full record is:
+Variable length. The 512-byte item size in the [directory](directory.md) is the
+year header plus one item, the shortest a record with any items can be. The
+full record is:
 
 ```text
 256-byte year header + item_count × 256-byte items
@@ -196,7 +198,7 @@ Invented budget `Household`, ID 7, year 2025:
 0x144  +0x00 = 7      +0x04 = "Household"
 0x14b  +0x00 = 120    +0x04 = 7    +0x08 = 01 01 7d 00 (2025-01-01)   +0x0C = 2
   item 0: +0x00 = 4210  flags 0x0000  kind 0x00  monthly −25000 (−250.00) × 12
-  item 1: +0x00 = 4     flags 0x0201  kind 0x10  group 4  (paycheck group)
+  item 1: +0x00 = 4     flags 0x1201  kind 0x10  group 4  (paycheck group)
 ```
 
 With category groups 1 and 2 in use, the built-in groups get IDs 3 (loan
