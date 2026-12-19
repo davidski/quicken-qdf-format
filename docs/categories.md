@@ -4,14 +4,20 @@ Category names and metadata are stored in the type `0x080` catalog. The
 catalog item size is 850 bytes. Multibyte values are little-endian, and text
 references point to the type `0x000` string pool.
 
-| Record  |   Offset |           Width | Meaning                                                                      |
-| ------- | -------: | --------------: | ---------------------------------------------------------------------------- |
-| `0x080` |  `+0x00` |             u32 | Catalog handle                                                               |
-| `0x080` |  `+0x05` |        variable | Null-terminated display name                                                 |
-| `0x080` | `+0x2AB` | u8, mask `0x80` | Hidden in the Category List when set; built-in categories can also be hidden |
-| `0x080` | `+0x2AD` |             u16 | Tax-line reference (`value >> 4`); `0x0000` and `0xFFFF` mean none           |
-| `0x080` | `+0x2B0` |             u32 | Description string ID; resolve through the string pool                       |
-| `0x080` | `+0x32A` |             u16 | Group key                                                                    |
+| Record  |   Offset |           Width | Meaning                                                                                                                  |
+| ------- | -------: | --------------: | ------------------------------------------------------------------------------------------------------------------------ |
+| `0x080` |  `+0x00` |             u32 | Catalog handle                                                                                                           |
+| `0x080` |  `+0x04` |  u8, low nibble | Category type on records with ID `0x1000` or higher: 0, 1 or 2 are valid. Which of 0 and 1 is income is unverified       |
+| `0x080` |  `+0x05` |        variable | Null-terminated display name                                                                                             |
+| `0x080` | `+0x2A9` |  u8, low nibble | Sub-category marker: 2 for a sub-category, matching a colon in the name. Top-level values are 0 (income) and 1 (expense) |
+| `0x080` | `+0x2AB` | u8, mask `0x80` | Hidden in the Category List when set; built-in categories can also be hidden                                             |
+| `0x080` | `+0x2AD` |             u16 | Tax-line reference (`value >> 4`); `0x0000` and `0xFFFF` mean none                                                       |
+| `0x080` | `+0x2B0` |             u32 | Description string ID; resolve through the string pool                                                                   |
+| `0x080` | `+0x32A` |             u16 | Group key                                                                                                                |
+
+A sub-category stores no parent ID. Its parent is the category named by the
+text before the last colon in the display name. In files seen, every
+sub-category has an existing parent.
 
 The group key is the `+0x00` ID of a type `0x146` category group record.
 Zero means no group. The layout and the group names used by budgets are in
