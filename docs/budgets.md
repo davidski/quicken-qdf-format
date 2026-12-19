@@ -180,7 +180,7 @@ the user viewed budgets and closed the file without editing the budgets. The
 unmatched items were gone, and some of their monthly amount patterns had no
 exact match in the new lists.
 
-Comparing an earlier and a later copy of one file showed that most year records
+Comparing earlier and later copies of a data file showed that most year records
 in both budgets had been rewritten to one shared item list, and every year in
 the later copy held the same list. Items missing from the current list are
 dropped, and the new list's items are added. Retained items keep their flags,
