@@ -243,7 +243,9 @@ deleted once.
 
 A split line whose `+0x00` handle is below `0x1000` is an account handle: a
 transfer line. Its `+0x18` holds the register reference of the counterpart row
-in that account, or 0 when there is none (zero-amount lines have none).
+in that account, or 0 when there is none. Zero-amount lines to an investing
+account may or may not have a counterpart. Zero-amount lines to a liability
+account always have one.
 
 - **Split row:** `+0x56` stays `0xFFFFFFFF`. With a nonzero transfer line,
   `+0x5A` gains bit `0x10` and `+0x5F` bit `0x2`.
@@ -252,8 +254,14 @@ in that account, or 0 when there is none (zero-amount lines have none).
   split's account and `+0x56` = the split's reference.
   - Banking targets use flags `0x12` and `+0x5F` = 2.
   - Investment targets use action XIn (`0x16`) or XOut (`0x17`).
-- **Several lines to one banking account:** they share one counterpart whose
-  amount is minus their sum.
+- **Several lines to one account:** the target account's family seems to decide.
+  - Lines to the same liability account (loan payments) share one counterpart
+    whose amount is minus their sum.
+  - Lines to the same investing account get one counterpart each, XIn or XOut.
+    One split of two opposite-signed lines shared one counterpart carrying the
+    net amount.
+  - Banking targets share one counterpart in a synthetic test file. No stored
+    file seen has two lines to one banking account.
 
 ### Category changes
 

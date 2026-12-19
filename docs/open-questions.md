@@ -89,21 +89,20 @@ Unresolved points, grouped by page. Each page links here.
 
 ## [Scheduled and memorized transactions](scheduled-transactions.md)
 
-- The unmapped bytes of `0x0fc` and `0x105`.
-- Roles of the associated and companion types, including `0x0fe` and `0x101`.
-- Whether `0x100` records with sequence number 1 or higher continue a split
-  schedule beyond 10 lines.
-- Amount type 4 and how its amount is computed, and the meaning of amount type 3.
-- `0x105` `+0x0E` nonzero: whether the amount is then held outside the record.
-- `0x105` `+0x66` bit 7: per-occurrence amount overrides.
-- Whether a loan payment schedule's shown amount comes from the loan rather
-  than the stored amount.
-- The method name for transaction type 5.
-- Whether `0x0fc` flag bit 0 (`+0x5F`) marks a split schedule that has no
-  split lines.
-- Schedule groups and their link to memorized transactions.
-- What decides whether several transfer lines of one split to the same
-  account share one counterpart row or get one each.
+- The contents of the `0x0fe` body and the `0x101` line extensions. All are zero
+  in files seen, apart from the `0x101` line count.
+- The meaning of `0x105` `+0x20` values 1 and 2, the `+0xF4` status byte, the
+  online bill flag bits, and the unnamed bytes of the frequency block.
+- Which `0x105` `+0x66` bits other than 6 to 10, 12, 13 and 14 are used.
+- How a loan payment schedule's amount is computed when it matches the loan's
+  next payment. No file seen has a matching case.
+- How an amount type 5 schedule differs from type 0, if at all.
+- The text shown for a live schedule of transaction type 5.
+- The exact condition for investing transfer lines of one split to share a
+  counterpart row.
+- Whether the `0x100` sequence 1 and higher records, `0x121`, and group
+  schedules match the documented layout. No file seen has a group schedule or a
+  split schedule over ten lines.
 
 ## [Memorized transactions](memorized-transactions.md)
 

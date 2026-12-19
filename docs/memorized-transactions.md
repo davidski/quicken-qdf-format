@@ -88,20 +88,20 @@ Other bytes are zero in every file seen.
 
 Flag word A:
 
-| Bits  | Mask         | Meaning                                                    |
-| ----- | ------------ | ---------------------------------------------------------- |
-| 0–3   | `0x0000000F` | Scheduled-transaction group (0 = none)                     |
-| 4–5   | `0x00000030` | Transaction type: 2 = payment, 3 = deposit                 |
-| 6     | `0x00000040` | Mark as cleared off; set exactly when `0x106 +0x5F` is 0   |
-| 13    | `0x00002000` | Has a category                                             |
-| 14    | `0x00004000` | Electronic payment (with transaction type 1)               |
-| 15    | `0x00008000` | Split amounts are percentages                              |
-| 16–19 | `0x000F0000` | Last scheduled group                                       |
-| 20    | `0x00100000` | Amortize                                                   |
-| 23    | `0x00800000` | Locked: QuickFill does not overwrite or replace the row    |
-| 24    | `0x01000000` | Show on calendar                                           |
-| 25–26 | `0x06000000` | Always set; meaning unknown                                |
-| 27    | `0x08000000` | Never auto-categorize; the same on every row of one payee  |
+| Bits  | Mask         | Meaning                                                                             |
+| ----- | ------------ | ----------------------------------------------------------------------------------- |
+| 0–3   | `0x0000000F` | [Scheduled-transaction group](scheduled-transactions.md#schedule-groups) (0 = none) |
+| 4–5   | `0x00000030` | Transaction type: 2 = payment, 3 = deposit                                          |
+| 6     | `0x00000040` | Mark as cleared off; set exactly when `0x106 +0x5F` is 0                            |
+| 13    | `0x00002000` | Has a category                                                                      |
+| 14    | `0x00004000` | Electronic payment (with transaction type 1)                                        |
+| 15    | `0x00008000` | Split amounts are percentages                                                       |
+| 16–19 | `0x000F0000` | Last scheduled group                                                                |
+| 20    | `0x00100000` | Amortize                                                                            |
+| 23    | `0x00800000` | Locked: QuickFill does not overwrite or replace the row                             |
+| 24    | `0x01000000` | Show on calendar                                                                    |
+| 25–26 | `0x06000000` | Always set; meaning unknown                                                         |
+| 27    | `0x08000000` | Never auto-categorize; the same on every row of one payee                           |
 
 A row the user memorizes explicitly is locked and on the calendar. Rows
 memorized automatically from register entry are not locked.
