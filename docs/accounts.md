@@ -252,6 +252,15 @@ Cash Balance" and flags `0x02`, and carries the amount in every copy (`0x0f7`
 `+0x24`, `+0x93`, `+0xA3` and `0x0f8` `+0x13E`). It gets no `0x09c`
 statement record. Its name string starts with 7 uses, not 3.
 
+A new vehicle (asset family 6, subtype 5) opens at its purchase price with an
+Opening Balance row whose amount is at `+0x24` only, and gets no `0x09c`. A
+current value different from the price adds a balance-update row on the setup
+day: no payee, category the account itself, flags `0x04`, status R and every
+amount copy set. The model year is a u16 at `+0x0C` of a 22-byte `0x0a9`
+record keyed by the account record key. The name string starts with 6 uses.
+
+A new loan is described in [loans](loans.md#a-new-loan).
+
 A new IRA is the same as a brokerage, with subtype 2 at `+0x66`, the IRA
 designation at `+0xB8` (1 Traditional, 2 Roth), and 9 name uses.
 
