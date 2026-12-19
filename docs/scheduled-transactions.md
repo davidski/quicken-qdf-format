@@ -48,15 +48,15 @@ transaction date field holds the next due date.
 | ------: | ----: | -------------------------------------------------------------------------------------------------------------------------- |
 | `+0x00` |     4 | Schedule ID                                                                                                                |
 | `+0x04` |     2 | Account handle (`0x080` `+0x00`)                                                                                           |
-| `+0x06` |     4 | Next due date: day `u8`, month `u8`, year − 1900 `u16`; see [dates](#dates)                                                |
-| `+0x24` |     8 | Stored amount, signed cents; see [amount type](#amount-type)                                                               |
+| `+0x06` |     4 | Next due date: day `u8`, month `u8`, year − 1900 `u16`, see [dates](#dates)                                                |
+| `+0x24` |     8 | Stored amount, signed cents, see [amount type](#amount-type)                                                               |
 | `+0x2C` |    13 | Check-number text, as on register rows                                                                                     |
-| `+0x4E` |     4 | Category handle, or account handle for a transfer; `0xFFFFFFFF` = none                                                     |
+| `+0x4E` |     4 | Category handle, or account handle for a transfer, `0xFFFFFFFF` = none                                                     |
 | `+0x5F` |     4 | Flags. Bit 0 means the schedule has split lines, but it is not set on stored schedules. Use the `0x100` line count instead |
 | `+0x63` |     4 | Payee string ID ([string pool](strings.md))                                                                                |
-| `+0x67` |     4 | Memo string ID; 0 = none                                                                                                   |
+| `+0x67` |     4 | Memo string ID, 0 = none                                                                                                   |
 | `+0x85` |     2 | `0xFFFF` on schedules with no security                                                                                     |
-| `+0x91` |     2 | Investment action code; nonzero on investment schedules                                                                    |
+| `+0x91` |     2 | Investment action code, nonzero on investment schedules                                                                    |
 
 Other register-row fields are not mapped for schedules.
 
@@ -68,24 +68,24 @@ Item size 280 bytes.
 | -----------------: | ----: | ----------------------------------------------------------------------------------------------------------------------------------------------- |
 |            `+0x00` |     4 | Schedule ID                                                                                                                                     |
 |            `+0x05` |     2 | Flags: bit `0x0200` investment schedule, bit `0x0400` payee found in the payee list, bit `0x0800` [loan payment](#loan-payment-flag-0x105-0x05) |
-|            `+0x07` |     2 | Remaining payments; 999 = unlimited                                                                                                             |
+|            `+0x07` |     2 | Remaining payments, 999 = unlimited                                                                                                             |
 |            `+0x0B` |     1 | [Entry mode](#entry-mode)                                                                                                                       |
-|            `+0x0E` |     2 | [Schedule group](#schedule-groups) number, 1 to 14; 0 = none                                                                                    |
+|            `+0x0E` |     2 | [Schedule group](#schedule-groups) number, 1 to 14, 0 = none                                                                                    |
 |            `+0x10` |     1 | [Transaction type](#transaction-type)                                                                                                           |
-|            `+0x12` |     4 | Repeating-payment model ID, transaction type 5 only; 0 in files seen                                                                            |
-|            `+0x20` |     2 | List state: 0 normal, 3 proposed and not accepted, 4 rejected; values 1 and 2 are not known                                                     |
+|            `+0x12` |     4 | Repeating-payment model ID, transaction type 5 only, 0 in files seen                                                                            |
+|            `+0x20` |     2 | List state: 0 normal, 3 proposed and not accepted, 4 rejected. Values 1 and 2 are not known                                                     |
 |            `+0x22` |     2 | [Amount type](#amount-type)                                                                                                                     |
 |            `+0x24` |     2 | Number of payments used for the estimate (a setting)                                                                                            |
 |            `+0x26` |     2 | Number of stored amounts, 0 to 6                                                                                                                |
-|            `+0x28` | 8 × 6 | Stored amounts, signed cents, newest first; unused slots are −1                                                                                 |
-|            `+0x5A` |     4 | Pending ID; 0 in files seen                                                                                                                     |
+|            `+0x28` | 8 × 6 | Stored amounts, signed cents, newest first. Unused slots are −1                                                                                 |
+|            `+0x5A` |     4 | Pending ID, 0 in files seen                                                                                                                     |
 |            `+0x66` |     4 | [Flags](#flags-0x105-0x66)                                                                                                                      |
 |            `+0x6A` |     4 | [Frequency](#frequency) code                                                                                                                    |
-|            `+0x72` |     4 | End date: day `u8`, month `u8`, year `u16`; see [dates](#dates)                                                                                 |
+|            `+0x72` |     4 | End date: day `u8`, month `u8`, year `u16`, see [dates](#dates)                                                                                 |
 |            `+0x84` |     2 | Interval *n* for the "every *n*" frequencies, signed                                                                                            |
-|            `+0xB8` |     4 | Web payment URL, a string ID; 0 in files seen                                                                                                   |
-|            `+0xBC` |     2 | Number of split lines at the last save; older rows hold 0 (unverified)                                                                          |
-|            `+0xBE` |     1 | Delivery method; 0 on most schedules                                                                                                            |
+|            `+0xB8` |     4 | Web payment URL, a string ID, 0 in files seen                                                                                                   |
+|            `+0xBC` |     2 | Number of split lines at the last save, older rows hold 0 (unverified)                                                                          |
+|            `+0xBE` |     1 | Delivery method, 0 on most schedules                                                                                                            |
 |            `+0xBF` |     4 | Online-bill ID                                                                                                                                  |
 |            `+0xC3` |     2 | Lead days (days in advance)                                                                                                                     |
 |            `+0xC5` |     4 | Biller ID                                                                                                                                       |
@@ -95,16 +95,16 @@ Item size 280 bytes.
 |            `+0xD9` |     1 | Display the bill in the dashboard                                                                                                               |
 |            `+0xDA` |     1 | Remote print-and-send flag                                                                                                                      |
 | `+0xDB` to `+0xF3` |    25 | Last online bill payment: amount and date near the start. Not decoded further                                                                   |
-|            `+0xF4` |     1 | A status byte of the last online payment block; meaning not known                                                                               |
-|            `+0xF5` |     1 | Bit flags for online bill payment; zero in files seen                                                                                           |
+|            `+0xF4` |     1 | A status byte of the last online payment block, meaning not known                                                                               |
+|            `+0xF5` |     1 | Bit flags for online bill payment, zero in files seen                                                                                           |
 |            `+0xF6` |     4 | Delivery date of a remote payment                                                                                                               |
 |            `+0xFA` |     1 | Do not show the bill-pay error                                                                                                                  |
 |            `+0xFB` |     8 | Payee ID of an online biller                                                                                                                    |
-|           `+0x103` |     1 | Payment eligibility bits; zero in files seen                                                                                                    |
+|           `+0x103` |     1 | Payment eligibility bits, zero in files seen                                                                                                    |
 |           `+0x104` |     4 | Payee name for online payments, a string ID                                                                                                     |
 |           `+0x108` |     4 | Payment account ID                                                                                                                              |
 |           `+0x10C` |     4 | Logo key                                                                                                                                        |
-|           `+0x110` |     4 | Subscription and trial bits; zero in files seen                                                                                                 |
+|           `+0x110` |     4 | Subscription and trial bits, zero in files seen                                                                                                 |
 
 The online-bill fields from `+0xB8` on are not decoded beyond the table. The
 frequency block that starts at `+0x6A` is 78 bytes long. These bytes of the
