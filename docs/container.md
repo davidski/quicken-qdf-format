@@ -19,8 +19,8 @@ container with 4,096-byte sectors and 64-byte mini-sectors.
 
 A file may omit streams. `Attach` is empty when there are no attachments.
 The `KMS` streams are described only as far as [sign-in](sign-in.md) needs.
-The internal layout of `.QTX` is not documented, and `.QEL` is described
-only [in outline](#online-store-qel). None of the other streams is a 4,112-byte
+The internal layout of `.QTX` is not documented. `.QEL` is described
+[below](#online-store-qel), apart from its page layout. None of the other streams is a 4,112-byte
 paged datastore: their lengths are not multiples of that page size.
 
 ## Paged datastore (`.QDF`)
@@ -172,27 +172,49 @@ carry a register date.
 ## Online store (`.QEL`)
 
 `.QEL` is plaintext and is a paged store of its own, unrelated to the
+datastore. It holds online-services state, such as institution and branding
+lists, bill-payment records, online security details and data-sync tokens.
+Downloaded bank transactions are not kept here. They are stored in the
 datastore.
 
 - **Pages.** 1,024 bytes. The stream length is a multiple of 1,024, never of
   4,112.
-- **Page 0.** The first 64 bytes are 16 `u32` words. Eight of them (words 1, 4,
-  5, 6, 8, 10, 12 and 14) each hold one ASCII character, and in that order they
-  spell `VALIDAT1`. Word 15 is `0xFFFFFFFF`. Words 0, 3, 7, 9, 11 and 13 vary
-  with the file's size and are probably counts or page pointers (unverified).
-- **Version banner.** At `+0x60`, NUL-terminated ASCII, for example `1.22
-  Rebuilt (OK) on 20250101 12:00:00`. The date is that of the last Validate and
-  Repair. A store that was never rebuilt probably reads `Created on` and a date
-  instead of the status text (unverified).
-- **Data pages.** They begin with link words (such as `01000000 ffffffff`),
-  which suggests linked or tree pages. Records carry tag bytes such as `fa 31
-  xx`. The saved institution login pairs (`040F` + BID + login) live here, see
-  [sign-in](sign-in.md).
-- **Records.** A record is keyed by a type (a 16-bit value) and a 32-bit key.
+- **Page 0.** A 558-byte header followed by zero padding. The first 16 `u32`
+  words hold the characters `VALIDAT1`, one per word, at words 1, 4, 5, 6, 8,
+  10, 12 and 14. Word 15 is `0xFFFFFFFF`. Words 0, 3, 7, 9, 11 and 13, and the
+  words at `+0x40` to `+0x48`, vary with the store's size and are not
+  documented.
+- **Version banner.** At `+0x5C`, a 100-byte NUL-terminated ASCII field. A new
+  store reads `QEL 1.22  Created on YYYYMMDD HH:MM:SS` (two spaces before
+  `Created`). After Validate and Repair rebuilds the store it reads
+  `QEL 1.22 Rebuilt (OK) on YYYYMMDD HH:MM:SS`. `(DL)` in place of `(OK)`
+  probably marks a rebuild that lost data (unverified).
+- **Records.** Each record has a 16-bit type, a 32-bit key, a description of at
+  most 148 characters and a body of at most 3,072 bytes. The key text starts
+  with `*` for type 0, with one byte (the type minus `0x43`) for types 900 to
+  962, and otherwise with `@` and the type as four uppercase hex digits. The
+  description follows.
+- **Entries.** Each entry starts with a length byte that does not count
+  itself, then index byte `0x31` and a key string that begins with `0x80`. It
+  ends with `ff ff`. Field order after the key and the page-level layout are
+  not documented.
 
-The page and record layouts are not documented. Validate and Repair checks and
-rebuilds the store. A file written by an older Quicken kept a separate index for
-it, and a current file has no such stream.
+### Data-sync tokens (type `0x40F`)
+
+Type `0x40F` records hold online data-sync tokens. The description is one of
+two forms:
+
+- Account scope: the account reference, right-aligned in 10 digits, a space and
+  a code.
+- Institution and user scope: the [BID](accounts.md#financial-institution-id-bid),
+  the user ID (at most 64 characters), a space and a code.
+
+The code is the sync request tag minus 7 for tags 201, 422, 480, 540, 560, 570
+and 615, and the tag itself otherwise. Institution and user scope is used for
+tags 170, 480, 540 and 560, which give codes 170, 473, 533 and 553.
+
+Validate and Repair checks and rebuilds the store. A file written by an older
+Quicken kept a separate index for it, and a current file has no such stream.
 
 ## QPH price history
 

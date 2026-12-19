@@ -55,8 +55,8 @@ One 209-byte row per saved institution login.
 | `+0x29` |    33 | Realm name, NUL-padded (unverified width)                                  |
 | `+0x4A` |   n/a | Opaque; not documented                                                     |
 
-`.QEL` holds the same BID and login pairs as text, in the form `040F` + BID +
-login.
+`.QEL` data-sync tokens (type `0x40F`) of institution and user scope carry
+the same BID and login as text. See [container](container.md#data-sync-tokens-type-0x40f).
 
 ## Institution login items (`0x187`)
 
@@ -76,7 +76,7 @@ item key.
 
 - Quicken ID: the `KMS` streams and types `0x05c`, `0x04d` and `0x062`.
   Types `0x05c` and `0x04d` hold `qcsUserId` beside the email.
-- Institution login: `0x0f5` rows and `.QEL` entries. They carry a BID and
+- Institution login: `0x0f5` rows and `.QEL` `0x40F` tokens. They carry a BID and
   never `qcsUserId`.
 - Neither: a [string pool](strings.md) entry equal to the email is user text,
   such as a payee.
