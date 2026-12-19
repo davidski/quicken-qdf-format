@@ -35,15 +35,14 @@ Unresolved points, grouped by page. Each page links here.
 
 ## [Accounts](accounts.md)
 
-- Investment subtypes and IRA designations marked unverified.
-- Where a past statement's ending date is stored. `0x09c` keeps only the date
-  of the latest marked row.
-- `0x0a6 +0x60` (probable next statement date) and the other `0x0a6` and
-  `0x09c` bytes.
+- The meaning of `0x09c` `+0x20`, and of the high words of the `0x0a6`
+  category pairs on accounts other than credit cards.
+- Whether `0x09c` `+0x08` on an online account is the statement ending date, as
+  expected.
 
 ## [Categories](categories.md)
 
-- Meaning of the three-character code in tax-line labels.
+- Meaning of the second and third characters of the code in tax-line labels.
 - Which category type value (0 or 1) is income, and the high nibble of
   `0x080 +0x2A9`.
 
@@ -69,23 +68,23 @@ Unresolved points, grouped by page. Each page links here.
 
 ## [Budgets](budgets.md)
 
-- Target flag bits other than those documented, for example `0x0002` and `0x0200`.
-- What triggers historical budget maintenance.
-- The sign convention for expense amounts.
+- Target flag bits `0x0008` and `0x2000`, and whether `0x0100` and `0x0400` have
+  effects of their own.
+- What triggers historical budget maintenance, which rewrites every year's item
+  list to a single current list.
 
 ## [Paychecks](paychecks.md)
 
-- Line types 3, 4 and other values.
+- The role of line types 4 and 5, and whether types above 6 exist.
 - Whether layouts and `+0x150` are stable across builds.
-- Name field length (at most 67 bytes if it ends at `+0x47`, unverified).
+- The `u16` at `+0x45` of the definition.
 
 ## [Saved reports](saved-reports.md)
 
-- Most component words and the filter trailer.
-- Report type number to name mapping.
-- Width of each group capacity entry.
-- A category group with filter-word bit 1 clear, and how categories created after
-  saving are marked.
+- Most component words, and header words `+0x08`, `+0x0C` and `+0x20` to `+0x2C`.
+- Report type number to name mapping beyond the types seen.
+- Whether a saved report treats categories created after saving as new when
+  viewed as saved. The filter itself does not mark them.
 
 ## [Scheduled and memorized transactions](scheduled-transactions.md)
 
