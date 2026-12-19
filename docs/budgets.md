@@ -125,9 +125,9 @@ the name comes from:
 | Group row `+0xE0` | Group          | Name                                        |
 | ----------------: | -------------- | ------------------------------------------- |
 |            `0x00` | Category group | `0x146` record whose `+0x00` equals `+0xE1` |
-|            `0x10` | Paychecks      | Fixed Quicken label; no record in the file  |
-|            `0x11` | Loan payments  | Fixed Quicken label; no record in the file  |
-|            `0x12` | Savings goals  | Fixed Quicken label; no record in the file  |
+|            `0x10` | Paychecks      | Fixed Quicken label; no record observed     |
+|            `0x11` | Loan payments  | Fixed Quicken label; no record observed     |
+|            `0x12` | Savings goals  | Fixed Quicken label; no record observed     |
 
 The three built-in groups take the first three IDs from 0 to 999 that no
 category group uses. ID 0 always counts as used. Loan payments take the first
@@ -135,7 +135,7 @@ ID, paychecks the second, and savings goals the third. Their IDs therefore move
 when category groups are added or deleted, and can differ between budget years.
 
 A kind-0 group ID with no `0x146` record is a deleted category group. Its
-name is not stored anywhere in the file.
+name was not found anywhere in the files seen.
 
 Group membership is stored per year. A category item's `+0xE1` is normally
 its category's current group (`0x080 +0x32A`, see
@@ -171,7 +171,7 @@ item lists after the user viewed budgets and closed the file without editing
 the budgets. The unmatched items were gone. Some of their monthly amount
 patterns had no exact match in the new lists.
 
-In two copies of one file taken three days apart, most year records in both
+In two copies of a data file taken a few days apart, most year records in both
 budgets were rewritten to one shared item list. Every year in the later copy
 holds the same list. Items missing from the current list are dropped, and the
 new list's items are added. Retained items keep their flags and nearly all
