@@ -230,21 +230,26 @@ Example (invented): an account first reconciled to a statement dated
 A banking account created in Quicken has these records. Each record is new
 unless the table says otherwise.
 
-| Record          | Contents                                                                                                                       |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| `0x080`         | Catalog entry, keyed by the account handle, with the name in a 32-byte field at `+0x05`. Banking handles are 1, 2, 3 and so on |
-| `0x0a3`         | Account record, with the name's string ID at `+0x1A`. `+0x66` is `0x0400` for checking, `0x0401` for savings                   |
-| `0x0a6`         | Current statement, zero apart from the key                                                                                     |
-| `0x0a7`         | Online data. `+0x04` is the creation time in Unix seconds, followed by 10 random bytes                                         |
-| `0x16e`         | Per-account record: key, then the account handle at `+0x04`, zero after that                                                   |
-| `0x09c`         | First statement record (see [reconciliation](#reconciliation))                                                                 |
-| `0x0f7`/`0x0f8` | The Opening Balance row. Its payee is "Opening Balance" and its category is the account itself                                 |
-| `0x156`         | Two client IDs: class 1 with the next serial, class 3 with the account record key                                              |
-| `0x096`         | Identity links to the `0x080`, `0x0a3` and `0x0f7` records, in one group                                                       |
-| `0x116`         | Changed: the account handle is added to each Home tile filter ([named filters](state-records.md#named-filters-0x116))          |
-| File header     | Changed: `+0x18` rises by 1 ([file header](record-index.md#file-header-0x001))                                                 |
+| Record          | Contents                                                                                                                                                                           |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `0x080`         | Catalog entry, keyed by the account handle, with the name in a 32-byte field at `+0x05`. Handles run per group: banking 1, 2, 3, credit cards `0x300`, `0x301`                     |
+| `0x0a3`         | Account record, with the name's string ID at `+0x1A`. `+0x66` is `0x0400` for checking, `0x0401` for savings                                                                       |
+| `0x0a6`         | Current statement, zero apart from the key                                                                                                                                         |
+| `0x0a7`         | Online data. `+0x04` is the creation time in Unix seconds, followed by 10 random bytes                                                                                             |
+| `0x16e`         | Per-account record: key, then the account handle at `+0x04`, zero after that                                                                                                       |
+| `0x09c`         | First statement record (see [reconciliation](#reconciliation))                                                                                                                     |
+| `0x0f7`/`0x0f8` | The Opening Balance row. Its payee is "Opening Balance" and its category is the account itself. The amount is at `0x0f7` `+0x24` only; `+0x93`, `+0xA3` and `0x0f8` `+0x13E` are 0 |
+| `0x156`         | Two client IDs: class 1 with the next serial, class 3 with the account record key                                                                                                  |
+| `0x096`         | Identity links to the `0x080`, `0x0a3` and `0x0f7` records, in one group                                                                                                           |
+| `0x116`         | Changed: the account handle is added to each Home tile filter ([named filters](state-records.md#named-filters-0x116))                                                              |
+| File header     | Changed: the next-handle slot of the account's group ([file header](record-index.md#file-header-0x001))                                                                            |
 
-A credit card also gets an `0x0a8` record. Banking accounts get none.
+A credit card's records are the same, with the balance owed negative. The
+account record's credit limit (`+0x36`) starts at 0.
+
+Clicking OK in Account Details sets `0x0a3` `+0x41` to 1, clears `+0x67`,
+writes the current date to `+0xCE` and `+0xD2`, and creates an `0x0a8` record
+for the account, zero apart from its key.
 
 ## Open questions
 
