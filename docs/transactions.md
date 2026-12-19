@@ -133,6 +133,7 @@ A row's date at `+0x06` is repeated elsewhere, and the copies must agree:
 `0x125` (44 bytes) has one row per payee: `+0x00` reference, `+0x04` payee
 [string](strings.md) ID, `+0x08` the latest register date for that payee
 (day u8, month u8, year − 1900 u16). Its exact purpose is unconfirmed.
+
 A payee has a row only while at least one register row uses it. A memorized
 transaction alone does not keep one. The `+0x04` reference does not count
 toward the string's usage count. When a row's payee at `+0x63` changes, the
@@ -183,14 +184,21 @@ valid.
 
 A transfer is two rows, one per account, each with flags `0x12` and `+0x5F` =
 2. Each row's `+0x4E` is the other account's handle and its `+0x56` the other
-row's reference. The side entered by the user has the lower reference and holds
-the amount at `+0x24`, `+0x93` and `+0xA3`. A payment side not entered by the
-user holds them too, with the amount in its `0x0f8`. A deposit side not entered
-by the user holds the amount only at `+0x24`, and its `0x0f8` carries no amount.
-Example (invented): a card payment of 25.00 entered in the card's register
+row's reference. Where the amount is stored depends on the side:
+
+- **Side entered by the user:** has the lower reference and holds the amount
+  at `+0x24`, `+0x93` and `+0xA3`.
+- **Payment side not entered by the user:** holds all three too, with the
+  amount in its `0x0f8`.
+- **Deposit side not entered by the user:** holds the amount only at `+0x24`,
+  and its `0x0f8` carries no amount.
+
+For example (invented), a card payment of 25.00 entered in the card's register
 stores the card's +25.00 deposit first, then the checking account's −25.00
-payment, both with all three amounts. Each row has its own `0x0f8`, `0x096` link and
-`.IDX` row, and both accounts' balance, row count and last date change.
+payment, both with all three amounts.
+
+Each row has its own `0x0f8`, `0x096` link and `.IDX` row, and both accounts'
+balance, row count and last date change.
 
 ### Deleting a row
 
@@ -250,14 +258,16 @@ assume the link is symmetric.
 
 On many rows `+0x24` and `+0x93` hold the same amount. `+0x24` is the
 register amount, and `+0x93` carries the sign of the investment transaction
-(negative for `Bought`, positive for `Sold`). On a `Sold` row `+0x24` is minus
-the cost basis and `+0x93` the proceeds. When the lots sold carry no basis, `+0x24` holds
-plus the proceeds instead, and the companion `+0x136` is 0. On the rows a
-[share transfer](#share-transfers) writes they differ: `+0x24` is the cost
-basis carried with the shares, and `+0x93` is their market value on the
-transfer date. The same carried basis is in the companion body at `+0x12E`.
-Example (invented): 10 shares moved with a basis of 500.00 and a market value
-of 800.00 have `+0x24` = 50000 and `+0x93` = ±80000.
+(negative for `Bought`, positive for `Sold`). They differ on two kinds of row:
+
+- **`Sold`:** `+0x24` is minus the cost basis and `+0x93` the proceeds. When
+  the lots sold carry no basis, `+0x24` holds plus the proceeds instead, and
+  the companion `+0x136` is 0.
+- **[Share transfers](#share-transfers):** `+0x24` is the cost basis carried
+  with the shares, and `+0x93` is their market value on the transfer date. The
+  same carried basis is in the companion body at `+0x12E`. For example
+  (invented), 10 shares moved with a basis of 500.00 and a market value of
+  800.00 have `+0x24` = 50000 and `+0x93` = ±80000.
 
 Which field holds an amount depends on the [action](#investment-actions):
 
@@ -446,10 +456,13 @@ minus the amount and `+0x13E` is the amount.
 
 `+0x136`, `+0x13E` and `+0x146` are the cash legs. Summed in
 [register order](#register-order) over every row of an investment account,
-they give the account's running cash balance: `Bought` subtracts the cost
-(`+0x136`), `Sold` adds the proceeds (`+0x136` basis plus `+0x13E` gain), `XIn` and
-`XOut` add the transfer (`+0x146`), reinvestments net to zero, and rows with no
-investment action add their amount (`+0x13E`).
+they give the account's running cash balance:
+
+- `Bought` subtracts the cost (`+0x136`).
+- `Sold` adds the proceeds (`+0x136` basis plus `+0x13E` gain).
+- `XIn` and `XOut` add the transfer (`+0x146`).
+- Reinvestments net to zero.
+- Rows with no investment action add their amount (`+0x13E`).
 
 Another field in the body is the acquired date:
 

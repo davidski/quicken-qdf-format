@@ -109,17 +109,19 @@ non-investment account and on accounts that use full tracking.
 
 `0x0a3 +0x4C` and `+0x50` hold the account's first and last register dates
 (day u8, month u8, year − 1900 u16). `+0x2A` is the number of register rows.
-`+0x22` is an i64 holding the account balance in cents, including every
-register row. Adding or removing a row must update it. For an investment
-account it is the market value: the cash (the sum of every row's
-[cash legs](transactions.md#companion-body-0x0f8)) plus each holding's shares
-times the security's latest price, adjusted for any later split. Example
-(invented): cash 500.00 and 6 shares last priced at 20.00 before a 2-for-1
-split store 56000. A new price, from a transaction or a quote, changes this
-value in every investment account holding the security, not only the one
-with the row.
 Zero there means the count is unknown and is rebuilt from the rows. See
 [register dates](transactions.md#register-dates).
+
+`+0x22` is an i64 holding the account balance in cents, including every
+register row. Adding or removing a row must update it.
+
+For an investment account the balance is the market value: the cash (the sum
+of every row's [cash legs](transactions.md#companion-body-0x0f8)) plus each
+holding's shares times the security's latest price, adjusted for any later
+split. For example (invented), cash 500.00 and 6 shares last priced at 20.00
+before a 2-for-1 split store 56000. A new price, from a transaction or a
+quote, changes this value in every investment account holding the security,
+not only the one with the row.
 
 ## Financial institution ID (BID)
 

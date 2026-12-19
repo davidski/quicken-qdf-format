@@ -20,10 +20,12 @@ Item size 390 bytes.
 |  `+0x00` |     4 | Security reference                                                                                                                                                     |
 |  `+0x04` |   n/a | Full name, Windows-1252, NUL-terminated                                                                                                                                |
 |  `+0x91` |   n/a | Ticker symbol, Windows-1252, NUL-terminated; empty when none                                                                                                           |
+|  `+0xB2` |     1 | Bit 6: Watch                                                                                                                                                           |
 |  `+0xB3` |     1 | Investment-type index, 1-based, into the [investment-type table](#investment-type-table); not the type code                                                            |
-|  `+0xB4` |     1 | Bit 5: uses average cost (probable; see [investment lots](investment-lots.md#average-cost))                                                                            |
-|  `+0xC0` |     2 | Asset-class code; `0xFFFF` = mixture (see [asset-class mix](#asset-class-mix))                                                                                         |
+|  `+0xB4` |     1 | Bit 4: Hide. Bit 5: uses average cost (probable; see [investment lots](investment-lots.md#average-cost)). Bit 7: Download Quotes                                       |
+|  `+0xC0` |     2 | Asset-class code; `0xFFFF` = mixture (see [asset-class mix](#asset-class-mix)). Labels depend on the country profile                                                   |
 |  `+0xD0` |     4 | Bond maturity date; 0 = none                                                                                                                                           |
+|  `+0xD4` |     4 | [String](strings.md) ID of fallback identifier text for the CUSIP; see [associated record](#associated-record-0x0f3)                                                   |
 | `+0x109` |     2 | Underlying security reference for employee stock options and ESPP securities; 0 = none (see [investment lots](investment-lots.md#underlying-security-and-espp-splits)) |
 | `+0x13A` |     4 | Bond call date; 0 = none                                                                                                                                               |
 | `+0x16E` |    22 | Asset-class mix: one `u8` percentage per asset-class code 0–21                                                                                                         |
@@ -120,7 +122,9 @@ signed shares of a security's register rows (`0x0f7` `+0x89`, see
 splits in date order. An ESPP security also takes the stock splits of its
 underlying security in the same account (ESPP = type code 8, see
 [investment-type table](#investment-type-table) and
-[investment lots](investment-lots.md#underlying-security-and-espp-splits)). Each investment row stores its own
+[investment lots](investment-lots.md#underlying-security-and-espp-splits)).
+
+Each investment row stores its own
 transaction price in the [companion body](transactions.md#companion-body-0x0f8)
 at `+0xB8`. Quotes come from `.QPH`.
 
