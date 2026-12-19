@@ -66,6 +66,7 @@ transfer. Otherwise it is a category. Resolve both through
 |   15 | Paycheck deposit ([paychecks](paychecks.md#register-link-0x0f8-0x150)) |
 |   16 | Has lot assignments in `0x0f9` ([investment lots](investment-lots.md)) |
 |   17 | Voided; the amount of a voided register row is 0                       |
+|   18 | Has target shares; the value is in the companion body at `+0x118`      |
 |   19 | Backfill shares row; its pair is in the companion body at `+0x128`     |
 |   20 | Backfill cash row; its pair is in the companion body at `+0x128`       |
 |   25 | Shares transferred out; see [share transfers](#share-transfers)        |
@@ -451,11 +452,12 @@ Invented example, a 120.00 payment split two ways:
 Item size 360 bytes, one per `0x0f7` record. `+0x00` is the register reference.
 `+0x150` is a link field described in [paychecks](paychecks.md#register-link-0x0f8-0x150).
 
-| Offset   | Width | Field                                                                           |
-| -------- | ----: | ------------------------------------------------------------------------------- |
-| `+0xB8`  |     8 | Price per share, [share64](data-types.md#share64); 0 = no price                 |
-| `+0x128` |     4 | Register reference of the paired backfill row; 0 = none                         |
-| `+0x12C` |     2 | Account handle (`0x080` `+0x00`) of the transfer account; 0 and `0xFFFF` = none |
+| Offset   | Width | Field                                                                                  |
+| -------- | ----: | -------------------------------------------------------------------------------------- |
+| `+0xB8`  |     8 | Price per share, [share64](data-types.md#share64); 0 = no price                        |
+| `+0x118` |     8 | Target shares, [share64](data-types.md#share64); valid when `0x0f7` flag bit 18 is set |
+| `+0x128` |     4 | Register reference of the paired backfill row; 0 = none                                |
+| `+0x12C` |     2 | Account handle (`0x080` `+0x00`) of the transfer account; 0 and `0xFFFF` = none        |
 
 `+0xB8` is written when the row is saved. A price that Quicken computed from
 amount and shares is stored already rounded to 8 decimal places. Cash-only
@@ -498,6 +500,11 @@ earlier or later than the row's own date. A lot's acquired date is `+0xE0`
 when it is nonzero and the row date otherwise. On other actions the field has
 other uses and is not an acquired date, and some rows hold values that are not
 valid dates. Read it only on `Added` rows.
+
+On other actions the field is zero on banking rows and on many trades. When it
+is set on a trade, it is the row date or the later date the row was written
+(a Unix time at `+0x04`). On the source row of a share transfer it is the
+oldest acquired date among the lots moved.
 
 The rest of the record is unknown.
 
