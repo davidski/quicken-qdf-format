@@ -18,8 +18,8 @@ Zero means no group. The layout and the group names used by budgets are in
 [budgets](budgets.md#category-group-0x146). Category groups are not type
 `0x07f` records. That type is the [tag catalog](tags.md).
 
-These layouts were observed in Quicken Classic for Windows 27.1.69.53. Other builds
-may differ.
+These layouts were observed in Quicken Classic for Windows 27.1.69.53. Other
+builds may differ.
 
 ## Tax-line labels
 
@@ -42,7 +42,7 @@ Example (invented lines):
 End
 ```
 
-A category with `+0x2AD` value `0x0650` has reference `0x065` (101). Its label
+A category with `0x080` `+0x2AD` value `0x0650` has reference `0x065` (101). Its label
 is `Sample income line`, the first entry for 101.
 
 ## Open questions

@@ -54,8 +54,8 @@ mix only when `+0xC0` is `0xFFFF`.
 
 A security's type is stored indirectly. `0x0f2` `+0xB3` = n selects entry n
 of a table in the file header (type `0x001`, see
-[record index](record-index.md#file-header-0x001)). 0, an index above 32 or an
-unused entry means no type.
+[record index](record-index.md#file-header-0x001)). An index of 0, an index
+above 32 and an unused entry all mean no type.
 
 The table starts at header `+0x36` and holds 32 entries of 6 bytes:
 
@@ -68,7 +68,7 @@ The table starts at header `+0x36` and holds 32 entries of 6 bytes:
 Type codes: 1 Other, 2 Bond, 3 CD, 4 Employee stock option, 5 Market index,
 6 Mutual fund, 7 Stock, 8 ESPP, 9 US savings bond, 10 Option, 11 Crypto,
 12 Investment partnership, 13 RSU. The index is not the code. A typical
-US-English table:
+US-English table looks like this:
 
 | Index | Name            | Code |
 | ----: | --------------- | ---: |
@@ -90,13 +90,15 @@ The display name is the string-pool text, so it can differ by locale or after
 a rename. Rules that depend on the type, such as ESPP splits, use the code.
 
 The same 6-byte layout appears to continue at header `+0xF6` with the
-investment-goal list (names such as Growth and Income, code 0) (unverified).
+investment-goal list, with names such as Growth and Income and code 0
+(unverified).
 
 ## Associated record (`0x0f3`)
 
-Associated with `0x0f2`, keyed by the security reference. Not every security
-has one. It holds the security ID used for each financial institution (BID,
-see [accounts](accounts.md#financial-institution-id-bid)).
+This record type is associated with `0x0f2` and keyed by the security
+reference. Not every security has one. It holds the security ID used for each
+financial institution (BID, see
+[accounts](accounts.md#financial-institution-id-bid)).
 
 | Offset  | Width | Meaning                                         |
 | ------- | ----: | ----------------------------------------------- |
@@ -120,13 +122,13 @@ No holdings table is documented. A holding can be computed by summing the
 signed shares of a security's register rows (`0x0f7` `+0x89`, see
 [transactions](transactions.md#shares-share64)) per account, applying stock
 splits in date order. An ESPP security also takes the stock splits of its
-underlying security in the same account (ESPP = type code 8, see
+underlying security in the same account. ESPP is type code 8 (see the
 [investment-type table](#investment-type-table) and
 [investment lots](investment-lots.md#underlying-security-and-espp-splits)).
 
-Each investment row stores its own
-transaction price in the [companion body](transactions.md#companion-body-0x0f8)
-at `+0xB8`. Quotes come from `.QPH`.
+Each investment row stores its own transaction price in the
+[companion body](transactions.md#companion-body-0x0f8) at `+0xB8`. Quotes
+come from `.QPH`.
 
 ## Price history (`.QPH`)
 
@@ -136,44 +138,47 @@ little-endian.
 
 ### Prefix
 
-|  Offset | Size | Meaning                                          |
-| ------: | ---: | ------------------------------------------------ |
-| `+0x00` |    4 | Always `4`; reject other values. Meaning unknown |
-| `+0x04` |    4 | Offset of the first series record; 0 = none      |
-| `+0x08` |   28 | Unknown                                          |
+|  Offset | Width | Meaning                                          |
+| ------: | ----: | ------------------------------------------------ |
+| `+0x00` |     4 | Always `4`; reject other values. Meaning unknown |
+| `+0x04` |     4 | Offset of the first series record; 0 = none      |
+| `+0x08` |    28 | Unknown                                          |
 
 ### Series record (51 bytes)
 
-|  Offset | Size | Meaning                                             |
-| ------: | ---: | --------------------------------------------------- |
-| `+0x00` |    4 | Offset of the next series record; 0 ends the list   |
-| `+0x04` |    4 | Kind: `1` ticker series, `2` security-handle series |
-| `+0x08` |   39 | Kind 1: ticker, Windows-1252, NUL-padded            |
-| `+0x2D` |    2 | Kind 2: security reference (`0x0f2` `+0x00`)        |
-| `+0x2F` |    4 | Offset of the series' first quote row; 0 = none     |
+|  Offset | Width | Meaning                                             |
+| ------: | ----: | --------------------------------------------------- |
+| `+0x00` |     4 | Offset of the next series record; 0 ends the list   |
+| `+0x04` |     4 | Kind: `1` ticker series, `2` security-handle series |
+| `+0x08` |    39 | Kind 1: ticker, Windows-1252, NUL-padded            |
+| `+0x2D` |     2 | Kind 2: security reference (`0x0f2` `+0x00`)        |
+| `+0x2F` |     4 | Offset of the series' first quote row; 0 = none     |
 
 ### Quote row (54 bytes)
 
 Rows form a chain per series. Rows need not be contiguous or in stream order.
 
-|  Offset | Size | Meaning                                                                                                 |
-| ------: | ---: | ------------------------------------------------------------------------------------------------------- |
-| `+0x00` |    4 | Offset of the next row; 0 ends the chain                                                                |
-| `+0x04` |    3 | Date: day, month, year − 1900                                                                           |
-| `+0x08` |    4 | Unknown; observed 0, 10, 40, 50, 60 (10 on prices from transactions, 60 on downloaded quotes)           |
-| `+0x0C` |    4 | Row kind: `0` quote, `1` split, `999` end of list                                                       |
-| `+0x10` |    2 | Presence mask: `1` close, `2` high, `4` low, `8` volume                                                 |
-| `+0x12` |    8 | Close, encoded                                                                                          |
-| `+0x1A` |    8 | High, encoded; 0 = empty                                                                                |
-| `+0x22` |    8 | Low, encoded; 0 = empty                                                                                 |
-| `+0x2A` |    4 | Volume, signed                                                                                          |
-| `+0x2E` |    4 | Volume multiplier, signed, usually 1                                                                    |
-| `+0x32` |    4 | Source code: 2 on prices from transactions (4 when dated after the day entered), 1 on downloaded quotes |
+|  Offset | Width | Meaning                                                                                                 |
+| ------: | ----: | ------------------------------------------------------------------------------------------------------- |
+| `+0x00` |     4 | Offset of the next row; 0 ends the chain                                                                |
+| `+0x04` |     3 | Date: day, month, year − 1900                                                                           |
+| `+0x08` |     4 | Unknown; observed 0, 10, 40, 50, 60 (10 on prices from transactions, 60 on downloaded quotes)           |
+| `+0x0C` |     4 | Row kind: `0` quote, `1` split, `999` end of list                                                       |
+| `+0x10` |     2 | Presence mask: `1` close, `2` high, `4` low, `8` volume                                                 |
+| `+0x12` |     8 | Close, encoded                                                                                          |
+| `+0x1A` |     8 | High, encoded; 0 = empty                                                                                |
+| `+0x22` |     8 | Low, encoded; 0 = empty                                                                                 |
+| `+0x2A` |     4 | Volume, signed                                                                                          |
+| `+0x2E` |     4 | Volume multiplier, signed, usually 1                                                                    |
+| `+0x32` |     4 | Source code: 2 on prices from transactions (4 when dated after the day entered), 1 on downloaded quotes |
 
-A field whose mask bit is clear is 0. Volume is `0x2a` × `0x2e`. A split
-row is not a quote. It holds the ratio as two share64 values, new shares at
-`0x10` and old shares at `0x18`. Its bytes from `0x20` on are undefined.
-Example (invented): a 3-for-2 split stores 3 at `0x10` and 2 at `0x18`.
+A field whose mask bit is clear is 0. Volume is the volume at `+0x2A` times
+the multiplier at `+0x2E`.
+
+A split row is not a quote. It holds the ratio as two share64 values, new
+shares at `+0x10` and old shares at `+0x18`. Its bytes from `+0x20` on are
+undefined. Example (invented): a 3-for-2 split stores 3 at `+0x10` and 2 at
+`+0x18`.
 
 Encoded prices are 64-bit little-endian. The low `u32` is the whole part. The
 high `u32` is `0x80000000` plus the fraction in units of 1e-8. Example: 123.45
@@ -190,22 +195,32 @@ reference. When both have a quote for the same security and date, the
 ticker series wins.
 
 Within one series a date can have several rows. A workable precedence for
-picking one is mask `1`, then `3`, then `7` or `15`, then `9`, then any
-other, keeping the first row in chain order on ties (unverified as
-Quicken's own rule).
+picking one is, in order (unverified as Quicken's own rule):
+
+1. Mask `1`.
+2. Mask `3`.
+3. Mask `7` or `15`.
+4. Mask `9`.
+5. Any other mask.
+
+On ties, keep the first row in chain order.
 
 Some prefix and row bytes are unknown.
 
 ### Prices written by transactions
 
 Saving an investment row adds a quote row to the ticker series of its
-security, dated as the row: `Bought`, `BoughtX`, `Sold`, `SoldX` and the
-reinvestments at the row's price, `Added` at the cost per share and `Removed`
-at the basis per share. Such rows have `0x08` = 10, mask 1 (close only) and
-`0x32` = 2. A security with no series gets a new kind-1 series, put first in
-the series list. A new row goes first in its series' chain. A second price on
-the same date overwrites that row's close. A `StkSplit` row adds a split row
-in the same way.
+security, dated as the row. The price depends on the row's action:
+
+- `Bought`, `BoughtX`, `Sold`, `SoldX` and the reinvestments: the row's price.
+- `Added`: the cost per share.
+- `Removed`: the basis per share.
+
+Such rows have `+0x08` = 10, mask 1 (close only) and `+0x32` = 2. A security
+with no series gets a new kind-1 series, put first in the series list. A new
+row goes first in its series' chain. A second price on the same date
+overwrites that row's close. A `StkSplit` row adds a split row in the same
+way.
 
 ## Open questions
 
