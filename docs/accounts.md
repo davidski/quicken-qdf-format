@@ -213,10 +213,38 @@ The companion `0x0f8` of a reconciled row holds the key of its statement at
 For one account, each record's opening balance normally equals the previous
 record's ending balance.
 
+Creating a banking or credit card account adds a first record for the
+account's Opening Balance row. `+0x08` and `+0x0C` both hold the opening date,
+`+0x10` is 0 and `+0x18` is the opening balance. The row's `0x0f8` holds its
+key at `+0x48`, so the Opening Balance row counts as reconciled. The
+account's `0x0a6` stays zero apart from its key. Investment accounts get no
+record.
+
 Example (invented): an account first reconciled to a statement dated
 2025-01-31 with opening balance 5,000.00 and ending balance 7,126.55 has
 `0x0a6` `+0x5C` = 2025-01-31 and `+0x68` = 712655, and one `0x09c` record with
 `+0x10` = 500000 and `+0x18` = 712655.
+
+## Records of a new account
+
+A banking account created in Quicken has these records. Each record is new
+unless the table says otherwise.
+
+| Record          | Contents                                                                                                                       |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `0x080`         | Catalog entry, keyed by the account handle, with the name in a 32-byte field at `+0x05`. Banking handles are 1, 2, 3 and so on |
+| `0x0a3`         | Account record, with the name's string ID at `+0x1A`. `+0x66` is `0x0400` for checking, `0x0401` for savings                   |
+| `0x0a6`         | Current statement, zero apart from the key                                                                                     |
+| `0x0a7`         | Online data. `+0x04` is the creation time in Unix seconds, followed by 10 random bytes                                         |
+| `0x16e`         | Per-account record: key, then the account handle at `+0x04`, zero after that                                                   |
+| `0x09c`         | First statement record (see [reconciliation](#reconciliation))                                                                 |
+| `0x0f7`/`0x0f8` | The Opening Balance row. Its payee is "Opening Balance" and its category is the account itself                                 |
+| `0x156`         | Two client IDs: class 1 with the next serial, class 3 with the account record key                                              |
+| `0x096`         | Identity links to the `0x080`, `0x0a3` and `0x0f7` records, in one group                                                       |
+| `0x116`         | Changed: the account handle is added to each Home tile filter ([named filters](state-records.md#named-filters-0x116))          |
+| File header     | Changed: `+0x18` rises by 1 ([file header](record-index.md#file-header-0x001))                                                 |
+
+A credit card also gets an `0x0a8` record. Banking accounts get none.
 
 ## Open questions
 

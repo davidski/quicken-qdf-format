@@ -286,7 +286,11 @@ One record on a kind-6 page, not in any leaf chain.
 One record on a kind-6 page, not in any leaf chain. It is found through kind-5
 directory entry 1. Its body holds the
 [investment-type table](securities.md#investment-type-table) at `+0x36`.
-Other header fields are unknown.
+The u16 at `+0x18` rises by 1 for each new banking account. It stays the same
+when investment, credit card, loan or asset accounts are added. Its base value
+(3 in a file with one checking and one savings account) is not explained.
+Quicken's Validate reports a stale value as "fixed some database header
+records". Other header fields are unknown.
 
 ### Type-0 header blob
 

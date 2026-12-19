@@ -128,7 +128,9 @@ Owners seen:
 
 - **Home tiles:** the nine records named `Dashboard_Tile1` to `Dashboard_Tile9`
   in a new file hold each tile's account selection. The count and the list
-  change as accounts are created.
+  change as accounts are created. A new banking account's handle is inserted
+  after the last banking handle (below `0x100`), not appended. A tile set to
+  all accounts covers only the accounts in its list.
 - **Summary snapshot panels:** a panel keeps its account or category filter in
   a record named `<prefix>_<snapshot key in hex>`, for example `QWSNAP_B`. The
   panels belong to investment account summaries. Their other fields are not
