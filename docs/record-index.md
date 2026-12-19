@@ -283,6 +283,22 @@ directory entry 1. Its body holds the
 [investment-type table](securities.md#investment-type-table) at `+0x36`.
 Other header fields are unknown.
 
+### Type-0 header blob
+
+A 26-byte blob, the kind-5 directory entry for type 0 (not a string-pool
+record):
+
+|  Offset | Width | Meaning                                                      |
+| ------: | ----: | ------------------------------------------------------------ |
+| `+0x00` |     4 | `0x00002FDC`; meaning unknown                                |
+| `+0x04` |     4 | Data version, `0x01600001` in files seen                     |
+| `+0x08` |     4 | Second version word, 1                                       |
+| `+0x0C` |     4 | 1; meaning unknown                                           |
+| `+0x10` |    10 | Zero                                                         |
+
+Quicken refuses a file whose data version is 0 or above `0x01600001`. Files
+seen with build 27.1.69.53 carry exactly that value.
+
 ### Index digest (`0x0fa`, 56 bytes)
 
 The digest that validates the [`.IDX` cache](container.md#cache-digest). It is
