@@ -76,8 +76,8 @@ Component *i* starts at `0x78 + i × 0x15A`.
 |  `+0x5C` | Custom start year word                                                                                        |
 |  `+0x5E` | Custom end month/day word                                                                                     |
 |  `+0x60` | Custom end year word                                                                                          |
-|  `+0x96` | Depends on type: interval of a custom range on types 1 and 2 (likely), transfers on type 7                    |
-|  `+0x9A` | Advanced-tab subcategories code                                                                               |
+|  `+0x96` | Depends on type: interval of a custom range on types 1 and 2, transfers on type 7                             |
+|  `+0x9A` | Depends on type: sort on type 4, interval of a custom range on type 29                                        |
 |  `+0x62` | Second date range, same layout (comparison reports)                                                           |
 |  `+0x76` | Option flags (`u32`). Alert bits: `0x8000` categories, `0x10000` tags, `0x20000` securities, `0x40000` payees |
 |  `+0x7E` | Five item IDs (`u32` each, to `+0x91`); `0xFFFFFFFF` = none                                                   |
@@ -172,15 +172,19 @@ Transfers (`+0xB2`) on types 4, 13, 14 and 29:
 
 Types 7 and 32 store transfers elsewhere.
 
-On a custom date range the interval word `+0x56` is `0xFFFF`. On types 1 and
-2 the interval is then at `+0x96`: 5 = Month, 8 = Year (likely). Value 1,
-stored by an unchanged report, has no known label.
+On a custom date range the interval word `+0x56` is `0xFFFF`, and the
+interval is in the settings block: `+0x96` on types 1 and 2, `+0x9A` on
+type 29. In both, 5 = Month and 8 = Year. Value 1 at `+0x96`, stored by an
+unchanged report, has no known label.
 
-`+0x9A` depends on the report type. On type 29 it holds 5 both by default and
-with subcategories set to Hide all.
+On type 4, `+0x9A` is the sort: 3 = Date/Account, 2 = Account/Date.
 
-An account selection is stored as the shorter list. Selecting 3 of 8 accounts
-stores "all accounts except" the other 5.
+On type 29, Hide all subcategories is likely bit `0x10` of `+0x76`.
+
+The account list's direction depends on the report type, not on the
+selection. Types 14 and 29 store the selected accounts. Types 2, 4 and 47
+store the unselected ones, even when one account is selected. Category
+selections are always stored as exclusions.
 
 ### Filter block
 
