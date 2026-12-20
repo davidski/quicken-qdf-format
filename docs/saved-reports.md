@@ -64,30 +64,30 @@ reports, 3 on investing reports and 7 on net worth and balance reports
 
 Component *i* starts at `0x78 + i × 0x15A`.
 
-|   Offset | Meaning                                                                                                       |
-| -------: | ------------------------------------------------------------------------------------------------------------- |
-|  `+0x00` | Report name, NUL-terminated                                                                                   |
-|  `+0x42` | Header setting / organization code                                                                            |
-|  `+0x46` | Report type (numeric)                                                                                         |
-|  `+0x4E` | Option word                                                                                                   |
-|  `+0x52` | Date-range code (below)                                                                                       |
-|  `+0x56` | Interval / heading-column code                                                                                |
-|  `+0x5A` | Custom start month/day word                                                                                   |
-|  `+0x5C` | Custom start year word                                                                                        |
-|  `+0x5E` | Custom end month/day word                                                                                     |
-|  `+0x60` | Custom end year word                                                                                          |
-|  `+0x96` | Depends on type: interval of a custom range on types 1 and 2, transfers on type 7                             |
-|  `+0x9A` | Depends on type: sort on type 4, interval of a custom range on type 29                                        |
-|  `+0x62` | Second date range, same layout (comparison reports)                                                           |
-|  `+0x76` | Option flags (`u32`). Alert bits: `0x8000` categories, `0x10000` tags, `0x20000` securities, `0x40000` payees |
-|  `+0x7E` | Five item IDs (`u32` each, to `+0x91`); `0xFFFFFFFF` = none                                                   |
-|  `+0x92` | Start of the per-type settings block (below)                                                                  |
-|  `+0x9E` | Cents (no rounding) checkbox (most types; see below)                                                          |
-|  `+0xAE` | Budget columns (2 = per month)                                                                                |
-|  `+0xB2` | Advanced-tab transfers on types 4, 13, 14 and 29 (below)                                                      |
-|  `+0xB6` | Selected budget ID (budget reports)                                                                           |
-| `+0x112` | Filter block size                                                                                             |
-| `+0x116` | Saved expand/collapse state ID (0 or `0xFFFFFFFF` = none)                                                     |
+|   Offset | Meaning                                                                                                                                   |
+| -------: | ----------------------------------------------------------------------------------------------------------------------------------------- |
+|  `+0x00` | Report name, NUL-terminated                                                                                                               |
+|  `+0x42` | Header setting / organization code                                                                                                        |
+|  `+0x46` | Report type (numeric)                                                                                                                     |
+|  `+0x4E` | Option word                                                                                                                               |
+|  `+0x52` | Date-range code (below)                                                                                                                   |
+|  `+0x56` | Interval / heading-column code                                                                                                            |
+|  `+0x5A` | Custom start month/day word                                                                                                               |
+|  `+0x5C` | Custom start year word                                                                                                                    |
+|  `+0x5E` | Custom end month/day word                                                                                                                 |
+|  `+0x60` | Custom end year word                                                                                                                      |
+|  `+0x96` | Depends on type: interval of a custom range on types 1 and 2, transfers on type 7                                                         |
+|  `+0x9A` | Depends on type: sort on type 4, interval of a custom range on type 29                                                                    |
+|  `+0x62` | Second date range, same layout (comparison reports)                                                                                       |
+|  `+0x76` | Option flags (`u32`). Bit 0: Cents (no rounding). Alert bits: `0x8000` categories, `0x10000` tags, `0x20000` securities, `0x40000` payees |
+|  `+0x7E` | Five item IDs (`u32` each, to `+0x91`); `0xFFFFFFFF` = none                                                                               |
+|  `+0x92` | Start of the per-type settings block (below)                                                                                              |
+|  `+0x9E` | Per-type setting, not the Cents checkbox                                                                                                  |
+|  `+0xAE` | Budget columns (2 = per month)                                                                                                            |
+|  `+0xB2` | Advanced-tab transfers on types 4, 13, 14 and 29 (below)                                                                                  |
+|  `+0xB6` | Selected budget ID (budget reports)                                                                                                       |
+| `+0x112` | Filter block size                                                                                                                         |
+| `+0x116` | Saved expand/collapse state ID (0 or `0xFFFFFFFF` = none)                                                                                 |
 
 Report types (`+0x46`). A second name in brackets is an alternative title for
 the same type.
@@ -143,8 +143,7 @@ Interval code 18 is Month on some report types and Year on others
 (unverified). Organization code 2 is Cash-flow basis on cash-flow reports, and
 code 10 is Sort by Account/Date on itemized-category reports.
 
-`+0x9E`: 1 = checked, 0 = unchecked on most report types. Transaction reports
-invert it: 0 = checked.
+The Cents (no rounding) checkbox is bit 0 of `+0x76` on every report type.
 
 The per-type settings block starts at `+0x92`, and its layout depends on the
 report type. It ends in a `u16` column-visibility mask followed by one `u32`
@@ -174,8 +173,7 @@ Types 7 and 32 store transfers elsewhere.
 
 On a custom date range the interval word `+0x56` is `0xFFFF`, and the
 interval is in the settings block: `+0x96` on types 1 and 2, `+0x9A` on
-type 29. In both, 5 = Month and 8 = Year. Value 1 at `+0x96`, stored by an
-unchanged report, has no known label.
+type 29. Codes: 1 = None, 5 = Month, 6 = Quarter, 8 = Year.
 
 On type 4, `+0x9A` is the sort: 3 = Date/Account, 2 = Account/Date.
 
@@ -183,7 +181,7 @@ On types 13, 14 and 29, `+0x92` holds subcategories: 2 = Show all,
 6 = Hide all.
 
 The account list's direction depends on the report type, not on the
-selection. Types 14 and 29 store the selected accounts. Types 2, 4 and 47
+selection. Types 9, 14 and 29 store the selected accounts. Types 2, 4 and 47
 store the unselected ones, even when one account is selected. Category
 selections are always stored as exclusions.
 
