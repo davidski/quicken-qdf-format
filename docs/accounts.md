@@ -232,8 +232,16 @@ statement's ending date is kept, in `0x0a6` `+0x5C`.
 The companion `0x0f8` of a reconciled row holds the key of its statement at
 `+0x48`. 0 means none.
 
-For one account, each record's opening balance normally equals the previous
-record's ending balance.
+For one account, each record's opening balance usually equals the previous
+record's ending balance, but not always: files show breaks between consecutive
+completed statements. Do not derive one record's opening from the previous
+record's ending.
+
+`0x0a6` describes the latest reconciliation, finished or not: `+0x5C` and
+`+0x68` hold its statement date and ending balance. While a reconciliation is
+unfinished, the account's `0x0a3` `+0x3F` bit `0x08` is set, the rows marked
+so far stay cleared (status 1), and their `0x0f8` `+0x48` stays 0. Finish
+marks them reconciled and links them to the new `0x09c` record.
 
 Creating a banking or credit card account adds a first record for the
 account's Opening Balance row. `+0x08` and `+0x0C` both hold the opening date,
@@ -241,6 +249,10 @@ account's Opening Balance row. `+0x08` and `+0x0C` both hold the opening date,
 key at `+0x48`, so the Opening Balance row counts as reconciled. The
 account's `0x0a6` stays zero apart from its key. Investment accounts get no
 record.
+
+A record with `+0x08` 0 and both balances 0 is likely such a first record for
+an account that had no reconciled rows when it was created. In files seen, every
+such record is its account's first.
 
 Example (invented): an account first reconciled to a statement dated
 2025-01-31 with opening balance 5,000.00 and ending balance 7,126.55 has
