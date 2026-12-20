@@ -72,8 +72,10 @@ Component *i* starts at `0x78 + i × 0x15A`.
 | `+0x112` | Filter block size                                    |
 
 Report type `9` (`0x09`) identifies Investment Transactions, report type
-`11` (`0x0b`) identifies Capital Gains and report type `40` identifies
-Investment Activity (unverified).
+`11` (`0x0b`) identifies Capital Gains, report type `22` (`0x16`) identifies
+Investment Performance and report type `40` identifies Investment Activity
+(unverified). An Investment Performance definition uses the 409-byte filter
+block with an account group and empty category and tag groups.
 
 Date-range codes:
 
