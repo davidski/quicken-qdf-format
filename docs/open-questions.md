@@ -111,7 +111,8 @@ Unresolved points, grouped by page. Each page links here.
 - Most bits of component `+0x76`, and header words `+0x34`, `+0x36` and `+0x38`.
 - Which category flags at `+0x2AB` keep a new category out of the
   saved-report alert.
-- Names of report types 33, 41, 48 to 51, 60, 61 and 63, and confirming type 1.
+- Names of report types 33, 41, 48 to 51, 60, 61 and 63.
+- The label of interval value 1 at `+0x96` on types 1 and 2.
 
 ## [Scheduled and memorized transactions](scheduled-transactions.md)
 

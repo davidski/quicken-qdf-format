@@ -76,7 +76,7 @@ Component *i* starts at `0x78 + i × 0x15A`.
 |  `+0x5C` | Custom start year word                                                                                        |
 |  `+0x5E` | Custom end month/day word                                                                                     |
 |  `+0x60` | Custom end year word                                                                                          |
-|  `+0x96` | Advanced-tab transfers code                                                                                   |
+|  `+0x96` | Depends on type: interval of a custom range on types 1 and 2 (likely), transfers on type 7                    |
 |  `+0x9A` | Advanced-tab subcategories code                                                                               |
 |  `+0x62` | Second date range, same layout (comparison reports)                                                           |
 |  `+0x76` | Option flags (`u32`). Alert bits: `0x8000` categories, `0x10000` tags, `0x20000` securities, `0x40000` payees |
@@ -84,6 +84,7 @@ Component *i* starts at `0x78 + i × 0x15A`.
 |  `+0x92` | Start of the per-type settings block (below)                                                                  |
 |  `+0x9E` | Cents (no rounding) checkbox (most types; see below)                                                          |
 |  `+0xAE` | Budget columns (2 = per month)                                                                                |
+|  `+0xB2` | Advanced-tab transfers on types 4, 13, 14 and 29 (below)                                                      |
 |  `+0xB6` | Selected budget ID (budget reports)                                                                           |
 | `+0x112` | Filter block size                                                                                             |
 | `+0x116` | Saved expand/collapse state ID (0 or `0xFFFFFFFF` = none)                                                     |
@@ -93,7 +94,7 @@ the same type.
 
 | Type | Name                                         |   Type | Name                                              |
 | ---: | -------------------------------------------- | -----: | ------------------------------------------------- |
-|    1 | Net Worth (likely)                           |     28 | Project/Job by Project                            |
+|    1 | Net Worth                                    |     28 | Project/Job by Project                            |
 |    2 | Account Balances                             |     29 | Income and Expense by Category                    |
 |    3 | Balance Sheet                                |     30 | Investment Asset Allocation                       |
 |    4 | Transaction                                  |     31 | Portfolio Value and Cost Basis                    |
@@ -106,7 +107,7 @@ the same type.
 |   11 | Capital Gains                                |     40 | Investing Activity                                |
 |   12 | Investment Income                            |     42 | Spending by Payee                                 |
 |   13 | Cash Flow                                    |     43 | Income and Expense by Payee                       |
-|   14 | Summary                                      |     44 | Income and Expense Comparison by Payee            |
+|   14 | Summary (menu: Banking Summary)              |     44 | Income and Expense Comparison by Payee            |
 |   15 | Profit and Loss Statement                    |     45 | Current Spending vs. Average Spending by Payee    |
 |   16 | Project/Job by Business Tag                  |     46 | Current Spending vs. Average Spending by Category |
 |   17 | Payroll                                      |     47 | Itemized Payees                                   |
@@ -160,9 +161,26 @@ So `+0x9E` is not the Cents checkbox on Capital Gains or Investment
 Transactions reports, and `+0xB6` is the selected budget ID only on budget
 reports.
 
-`+0x96` and `+0x9A` values depend on the report type. For example, on
-cash-flow table reports, transfers (`+0x96`) 1 = Exclude internal, and
-subcategories (`+0x9A`) 5 = Hide all.
+Transfers (`+0xB2`) on types 4, 13, 14 and 29:
+
+| Code | Transfers              |
+| ---: | ---------------------- |
+|    0 | Include all            |
+|    1 | Exclude all            |
+|    2 | Exclude self-transfers |
+|    3 | Exclude internal       |
+
+Types 7 and 32 store transfers elsewhere.
+
+On a custom date range the interval word `+0x56` is `0xFFFF`. On types 1 and
+2 the interval is then at `+0x96`: 5 = Month, 8 = Year (likely). Value 1,
+stored by an unchanged report, has no known label.
+
+`+0x9A` depends on the report type. On type 29 it holds 5 both by default and
+with subcategories set to Hide all.
+
+An account selection is stored as the shorter list. Selecting 3 of 8 accounts
+stores "all accounts except" the other 5.
 
 ### Filter block
 
