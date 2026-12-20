@@ -108,10 +108,10 @@ Unresolved points, grouped by page. Each page links here.
 
 ## [Saved reports](saved-reports.md)
 
-- Most component words, and header words `+0x08`, `+0x0C` and `+0x20` to `+0x2C`.
-- Report type number to name mapping beyond the types seen.
-- Whether a saved report treats categories created after saving as new when
-  viewed as saved. The filter itself does not mark them.
+- Most bits of component `+0x76`, and header words `+0x34`, `+0x36` and `+0x38`.
+- Which category flags at `+0x2AB` keep a new category out of the
+  saved-report alert.
+- Names of report types 33, 41, 48 to 51, 60, 61 and 63, and confirming type 1.
 
 ## [Scheduled and memorized transactions](scheduled-transactions.md)
 
