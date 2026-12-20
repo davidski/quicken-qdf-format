@@ -81,6 +81,29 @@ item key.
 - Neither: a [string pool](strings.md) entry equal to the email is user text,
   such as a payee.
 
+## Profile names (`0x0f0`)
+
+Type `0x0f0` is one 5,312-byte record (key 1) that holds the names entered in
+Quicken's profile setup. Each is NUL-padded ASCII, and the fields start
+`0x28` bytes apart.
+
+|  Offset | Meaning                           |
+| ------: | --------------------------------- |
+| `+0x48` | First name                        |
+| `+0x70` | Last name                         |
+| `+0xC8` | Spouse's first name (unverified)  |
+| `+0xF0` | Spouse's last name (unverified)   |
+
+Byte `+0x40` changes when the first investment or credit card account is
+created. Its meaning is unknown.
+
+## Files without a Quicken ID
+
+A file in which the `0x05c` and `0x04d` email and ID fields are all zero
+opens without errors and passes Quicken's Validate. Quicken does not fill them
+in when it opens the file, and it clears the `0x04d` flags at `+0x000` on the
+first save.
+
 ## Open questions
 
 See [open questions](open-questions.md#sign-in-records).
