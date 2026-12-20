@@ -112,7 +112,7 @@ Unresolved points, grouped by page. Each page links here.
 - Which category flags at `+0x2AB` keep a new category out of the
   saved-report alert.
 - Names of report types 33, 41, 48 to 51, 60, 61 and 63.
-- Interval codes 2, 3, 4 and 7, and the values stored in the cleared-status group.
+- Interval codes 2, 3, 4 and 7.
 - What header word `+0x42` records on cash-flow reports.
 - The account list direction on report types other than 2, 4, 14, 29 and 47.
 

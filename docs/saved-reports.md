@@ -231,8 +231,8 @@ exclusion list and not selected under an inclusion list.
 
 Status checks are stored in the masks:
 
-- Bit 4 of `+0x0C` clear with group 4 holding `0` means only rows that are not
-  cleared. Bit 4 set with no list means all statuses.
+- Group 4 lists the ticked statuses: 0 = Not cleared, 1 = Newly cleared,
+  2 = Reconciled. With no list, all three are ticked.
 - Bit 7 of `+0x0C` clear with group 7 holding `0` means only rows with no
   investment action.
 - Bits 13 and 14 clear in `+0x10` mean the Businesses group and the unused
