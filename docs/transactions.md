@@ -113,8 +113,8 @@ The number at `+0x30` is stored as is, with no offset. `+0x0A` is a separate
 `i32`, the register sort key. Its value is the check number plus 1000 for a
 numeric check, and otherwise 333 for deposits and 666 for payments. A split
 row follows its total: 333 when the total is positive and 666 when it is
-negative. Opening Balance rows use 0. The value Quicken stores on an ordinary
-banking row with a zero amount is not known. It can be
+negative. Opening Balance rows use 0. An ordinary banking row with a zero amount
+gets 333, as a deposit. It can be
 stale: a row can keep 666 after a number is entered at `+0x30`. Read the check
 number from `+0x2C`, not from `+0x0A`. On investment rows `+0x0A` has a fixed
 value (see [register order](#register-order)).
@@ -173,7 +173,8 @@ file.
 
 The consistent state, which file validation rebuilds, has one row for each
 payee used by a register row with a nonzero amount. A row with zero at both
-`+0x24` and `+0xA3` does not count. Each `0x125` row is dated with that payee's
+`+0x24` and `+0xA3` does not count, although entering such a row adds a
+`0x125` row for its payee. Each `0x125` row is dated with that payee's
 latest counted register row. File validation deletes every `0x125` record and
 writes them again under new keys, assigned while walking the register from the
 highest reference down. Key order is therefore arbitrary, and a writer may
@@ -312,10 +313,8 @@ liability account always have one.
   - A deposit counterpart holds the amount at `+0x24` only. Its `0x0f8` is zero
     apart from the register reference, as on a transfer's deposit side not
     entered by the user.
-  - Which amount copies Quicken writes on a payment counterpart is not known.
-    A file whose payment counterpart holds the amount only at `+0x24`, with
-    zero at `+0x93`, `+0xA3` and `0x0f8` `+0x13E`, opens and validates
-    unchanged.
+  - A payment counterpart is the same: the amount at `+0x24` only, zero at
+    `+0x93`, `+0xA3` and `0x0f8` `+0x13E`, and a `0x0f8` that is all zero.
   - Banking targets, and liability targets such as a loan payment's principal
     ([loans](loans.md#payments-in-the-register)), use `+0x5A` = `0x12` and
     `+0x5F` = 2.
@@ -331,9 +330,8 @@ liability account always have one.
   - Lines to the same investing account get one counterpart each, XIn or XOut.
     One split of two opposite-signed lines shared one counterpart carrying the
     net amount.
-  - A file in which several lines to one banking account share one
-    counterpart, whose amount is minus their sum, opens and validates. Which
-    line's memo such a shared counterpart takes is not known.
+  - Lines to the same banking account share one counterpart whose amount is
+    minus their sum. Its memo at `+0x67` is the first such line's memo.
 
 ### Category changes
 
