@@ -30,19 +30,31 @@ saved report
 
 ### Header
 
-|  Offset | Meaning                     |
-| ------: | --------------------------- |
-| `+0x00` | Report ID                   |
-| `+0x04` | Next catalog handle at save |
-| `+0x10` | Component count *N*         |
-| `+0x14` | Full record size            |
-| `+0x3C` | Next record ID at save time |
+|  Offset | Meaning                                                |
+| ------: | ------------------------------------------------------ |
+| `+0x00` | Report ID                                              |
+| `+0x04` | Next catalog handle at save                            |
+| `+0x08` | Next tag handle at save                                |
+| `+0x0C` | Next security key at save (likely)                     |
+| `+0x10` | Component count *N*                                    |
+| `+0x14` | Full record size                                       |
+| `+0x1C` | Report group (below)                                   |
+| `+0x20` | Window rectangle: left, top, right, bottom (4 × `u32`) |
+| `+0x3C` | Next account record ID at save time                    |
 
 `+0x3C` is the record ID Quicken would have assigned next when the report was
 saved. Accounts with an ID at or above it were created later. Viewed as saved,
 an account selection never includes them. `+0x04` is the same mark for the
 account and category catalog: categories with a handle at or above it were
-created after the report was saved.
+created after the report was saved. `+0x08` and `+0x0C` are the same marks
+for tags and securities.
+
+When the report is opened, items at or above these marks are listed as new
+items in the saved-report alert. Categories carrying certain flags at `+0x2AB`
+of their record are skipped. Accounts of kind 7 are skipped. Securities are
+checked only on report types 1, 2, 4, 9, 10, 11, 12, 22, 30, 31, 38 and 40.
+When `+0x3C` is 0, Quicken resets the marks to the current values and rewrites
+the record instead of alerting.
 
 `+0x1C` is the report group the report is listed under. It is 2 on most
 reports, 3 on investing reports and 7 on net worth and balance reports
@@ -52,30 +64,66 @@ reports, 3 on investing reports and 7 on net worth and balance reports
 
 Component *i* starts at `0x78 + i × 0x15A`.
 
-|   Offset | Meaning                                              |
-| -------: | ---------------------------------------------------- |
-|  `+0x00` | Report name, NUL-terminated                          |
-|  `+0x42` | Header setting / organization code                   |
-|  `+0x46` | Report type (numeric)                                |
-|  `+0x4E` | Option word                                          |
-|  `+0x52` | Date-range code (below)                              |
-|  `+0x56` | Interval / heading-column code                       |
-|  `+0x5A` | Custom start month/day word                          |
-|  `+0x5C` | Custom start year word                               |
-|  `+0x5E` | Custom end month/day word                            |
-|  `+0x60` | Custom end year word                                 |
-|  `+0x96` | Advanced-tab transfers code                          |
-|  `+0x9A` | Advanced-tab subcategories code                      |
-|  `+0x9E` | Cents (no rounding) checkbox (most types; see below) |
-|  `+0xAE` | Budget columns (2 = per month)                       |
-|  `+0xB6` | Selected budget ID (budget reports)                  |
-| `+0x112` | Filter block size                                    |
+|   Offset | Meaning                                                                                                       |
+| -------: | ------------------------------------------------------------------------------------------------------------- |
+|  `+0x00` | Report name, NUL-terminated                                                                                   |
+|  `+0x42` | Header setting / organization code                                                                            |
+|  `+0x46` | Report type (numeric)                                                                                         |
+|  `+0x4E` | Option word                                                                                                   |
+|  `+0x52` | Date-range code (below)                                                                                       |
+|  `+0x56` | Interval / heading-column code                                                                                |
+|  `+0x5A` | Custom start month/day word                                                                                   |
+|  `+0x5C` | Custom start year word                                                                                        |
+|  `+0x5E` | Custom end month/day word                                                                                     |
+|  `+0x60` | Custom end year word                                                                                          |
+|  `+0x96` | Advanced-tab transfers code                                                                                   |
+|  `+0x9A` | Advanced-tab subcategories code                                                                               |
+|  `+0x62` | Second date range, same layout (comparison reports)                                                           |
+|  `+0x76` | Option flags (`u32`). Alert bits: `0x8000` categories, `0x10000` tags, `0x20000` securities, `0x40000` payees |
+|  `+0x7E` | Five item IDs (`u32` each, to `+0x91`); `0xFFFFFFFF` = none                                                   |
+|  `+0x92` | Start of the per-type settings block (below)                                                                  |
+|  `+0x9E` | Cents (no rounding) checkbox (most types; see below)                                                          |
+|  `+0xAE` | Budget columns (2 = per month)                                                                                |
+|  `+0xB6` | Selected budget ID (budget reports)                                                                           |
+| `+0x112` | Filter block size                                                                                             |
+| `+0x116` | Saved expand/collapse state ID (0 or `0xFFFFFFFF` = none)                                                     |
 
-Report type `9` (`0x09`) identifies Investment Transactions, report type
-`11` (`0x0b`) identifies Capital Gains, report type `22` (`0x16`) identifies
-Investment Performance and report type `40` identifies Investment Activity
-(unverified). An Investment Performance definition uses the 409-byte filter
-block with an account group and empty category and tag groups.
+Report types (`+0x46`). A second name in brackets is an alternative title for
+the same type.
+
+| Type | Name                                         |   Type | Name                                              |
+| ---: | -------------------------------------------- | -----: | ------------------------------------------------- |
+|    1 | Net Worth (likely)                           |     28 | Project/Job by Project                            |
+|    2 | Account Balances                             |     29 | Income and Expense by Category                    |
+|    3 | Balance Sheet                                |     30 | Investment Asset Allocation                       |
+|    4 | Transaction                                  |     31 | Portfolio Value and Cost Basis                    |
+|    5 | Tax Summary                                  |     32 | Spending by Category                              |
+|    6 | Tax Schedule                                 | 34, 35 | VAT Detail, VAT Summary                           |
+|    7 | Itemized Categories                          |     36 | Schedule A-Itemized Deduction                     |
+|    8 | Missing Checks                               |     37 | Schedule B-Interest and Dividends                 |
+|    9 | Investment Transactions                      |     38 | Schedule D-Capital Gains and Losses               |
+|   10 | Portfolio Value                              |     39 | GST/PST                                           |
+|   11 | Capital Gains                                |     40 | Investing Activity                                |
+|   12 | Investment Income                            |     42 | Spending by Payee                                 |
+|   13 | Cash Flow                                    |     43 | Income and Expense by Payee                       |
+|   14 | Summary                                      |     44 | Income and Expense Comparison by Payee            |
+|   15 | Profit and Loss Statement                    |     45 | Current Spending vs. Average Spending by Payee    |
+|   16 | Project/Job by Business Tag                  |     46 | Current Spending vs. Average Spending by Category |
+|   17 | Payroll                                      |     47 | Itemized Payees                                   |
+|   18 | Accounts Receivable (Uncleared transactions) |     52 | Schedule E                                        |
+|   19 | Accounts Payable (Unprinted checks)          |     53 | Cash Flow (business)                              |
+|   20 | Current Budget                               |     54 | Cash Flow Comparison (business)                   |
+|   21 | Historical Budget                            |     55 | Itemized Tags                                     |
+|   22 | Investment Performance                       |     56 | Maturity Dates for Bonds and CDs                  |
+|   23 | Cash Flow Comparison                         |     57 | Maximum Account Balances (FBAR)                   |
+|   24 | Income and Expense Comparison by Category    |     58 | Investment Partnership Report                     |
+|   25 | Profit and Loss Comparison                   |     59 | Income by Security                                |
+|   26 | Tax Schedule (for export to TurboTax)        |     62 | Tax Loss Harvesting Report                        |
+|   27 | Schedule C                                   |        |                                                   |
+
+Valid types are 1 to 63. Types 33, 41, 48 to 51, 60, 61 and 63 have no known
+name. An Investment Performance definition uses the 409-byte filter block with
+an account group and empty category and tag groups.
 
 Date-range codes:
 
@@ -97,9 +145,10 @@ code 10 is Sort by Account/Date on itemized-category reports.
 `+0x9E`: 1 = checked, 0 = unchecked on most report types. Transaction reports
 invert it: 0 = checked.
 
-The end of the settings block depends on the report type. A `u16` mask word is
-followed by words at a `u32` stride, starting at a type-dependent offset. The
-meaning of the mask and the words is unknown.
+The per-type settings block starts at `+0x92`, and its layout depends on the
+report type. It ends in a `u16` column-visibility mask followed by one `u32`
+column width per column, in character units. A clear mask bit hides that
+column: `0xDFFF` over 14 columns shows 13.
 
 | Report type               | Mask at | Words            |
 | ------------------------- | ------- | ---------------- |
