@@ -353,7 +353,11 @@ From `+0x18` the header holds one u16 per account handle group: the next
 free handle ordinal of group g (the handle's high byte) at `+0x18 + 2g`. For
 example, a file with banking handles 1 and 2 and one card `0x300` has 3 at
 `+0x18` and 1 at `+0x1E`. Quicken's Validate reports a stale slot as "fixed
-some database header records". Other header fields are unknown.
+some database header records". At `+0x25A` the header holds a u16 (3 in
+every file seen), then the data file's full path without its extension,
+NUL-terminated ASCII, in a field that ends at `+0x35C`. Quicken rewrites the
+path with the file's current location whenever it saves the file. Other header
+fields are unknown.
 
 ### Type-0 header blob
 
