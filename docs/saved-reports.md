@@ -179,7 +179,8 @@ unchanged report, has no known label.
 
 On type 4, `+0x9A` is the sort: 3 = Date/Account, 2 = Account/Date.
 
-On type 29, Hide all subcategories is likely bit `0x10` of `+0x76`.
+On types 13, 14 and 29, `+0x92` holds subcategories: 2 = Show all,
+6 = Hide all.
 
 The account list's direction depends on the report type, not on the
 selection. Types 14 and 29 store the selected accounts. Types 2, 4 and 47
