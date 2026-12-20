@@ -156,9 +156,7 @@ column: `0xDFFF` over 14 columns shows 13.
 | 9 Investment Transactions | `+0xA6` | 14, from `+0xA8` |
 | 11 Capital Gains          | `+0x9E` | 11, from `+0xA0` |
 
-So `+0x9E` is not the Cents checkbox on Capital Gains or Investment
-Transactions reports, and `+0xB6` is the selected budget ID only on budget
-reports.
+So `+0xB6` is the selected budget ID only on budget reports.
 
 Transfers (`+0xB2`) on types 4, 13, 14 and 29:
 
