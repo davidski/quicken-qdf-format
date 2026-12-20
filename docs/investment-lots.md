@@ -69,8 +69,14 @@ Whether option securities follow underlying splits the same way is unconfirmed.
 ## Average cost
 
 Bit 5 of the byte at `+0xB4` of a `0x0f2` [security](securities.md) record
-appears to indicate that the security uses average cost. This interpretation
-is probable, not confirmed. The setting is per security.
+is set when the security uses average cost (the Use Average Cost option of
+the security). The setting is per security. A closing transaction stores the
+basis of the method in force when it was entered.
+
+Example (invented): a fund is bought as 10 shares at 20.00, then 10 at 30.00,
+and 5 shares are sold with no lots chosen. With the bit clear, the sale's stored
+basis is 100.00 (first in, first out). With the bit set, it is 125.00
+(5 × the average 25.00), and no `0x0f9` entries are stored.
 
 Stored `0x0f9` entries describe explicit lot choices only. Other closing
 transactions have no stored lot assignment, so these associated records do not
