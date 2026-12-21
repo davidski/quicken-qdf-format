@@ -115,6 +115,13 @@ sum to the register amount. A line that transfers to an Investing account has a
 counterpart row there, described under
 [splits with a transfer line](transactions.md#splits-with-a-transfer-line).
 
+A 401(k) deduction with an employer match is two transfer lines into the
+401(k) account, the employee contribution and the match, plus a positive
+line in the employer-contribution category that offsets the match. Quicken's
+paycheck editor shows the deduction's account from the employee line. When
+that line's account is the paycheck's own account, the editor shows the
+account blank, even when the match line is linked.
+
 Example (invented) with a net deposit of 3,317.50:
 
 | Line | Target                                      |   Amount |
