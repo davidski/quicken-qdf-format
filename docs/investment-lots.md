@@ -81,3 +81,17 @@ basis is 100.00 (first in, first out). With the bit set, it is 125.00
 Stored `0x0f9` entries describe explicit lot choices only. Other closing
 transactions have no stored lot assignment, so these associated records do not
 represent how their lots are treated.
+
+## First in, first out
+
+A closing transaction with no `0x0f9` entries, on a security without average
+cost, takes shares first in, first out: by acquisition date, then register
+order within a date. It skips shares that stored `0x0f9` entries assign to
+any closing transaction, including one dated later than itself. A reader can
+therefore set aside every stored assignment before it matches these
+transactions.
+
+Example (invented): an account buys 10 shares at 10.00 and then 100 at 20.00
+on the same day. A sale of 10 shares on 2/23 is assigned all 10 from the
+first lot. A sale of 5 shares on 2/10 with no lots chosen then takes its 5
+from the second lot, leaving the first lot whole for the 2/23 sale.
