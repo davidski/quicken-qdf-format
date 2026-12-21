@@ -75,9 +75,10 @@ vehicle for an asset and identifies an internal account for investments.
 |      7 |       1 | Vendor invoices (accounts payable)                         |
 |      7 |       3 | Sales tax                                                  |
 
-Subtypes 1 and 7 of both families belong to the business edition. Files seen
-contain no subtype 1, 7 or 11 accounts, and use subtype 10 for FSAs. Loans
-(family 7) have a `0x0cb` record ([loans](loans.md)).
+Invoice, estimate and sales tax accounts belong to the business edition. Files
+seen contain none of them and no asset subtype 11, and use asset subtype 10 for
+FSAs. Family 7 holds every liability. Only loans have a `0x0cb` record, which
+holds the loan terms ([loans](loans.md)).
 
 ### Investments
 
