@@ -15,15 +15,15 @@ Several records below store an account as a `u16` handle, the same value as
 is the account's ordinal within its type, and the high byte is the account
 type. Types seen:
 
-| Type | Account                                                                     |
-| ---: | --------------------------------------------------------------------------- |
-|    0 | Bank                                                                        |
-|    1 | Cash                                                                        |
-|    2 | Asset                                                                       |
-|    3 | Credit card                                                                 |
-|    4 | Liability                                                                   |
-|    5 | Investment                                                                  |
-|    7 | Internal: the [bill presentment placeholder](accounts.md#internal-accounts) |
+| Type | Account                                                                                                 |
+| ---: | ------------------------------------------------------------------------------------------------------- |
+|    0 | Bank                                                                                                    |
+|    1 | Cash                                                                                                    |
+|    2 | Asset                                                                                                   |
+|    3 | Credit card                                                                                             |
+|    4 | Liability                                                                                               |
+|    5 | Investment                                                                                              |
+|    7 | Internal: the [broken transfer account and bill presentment placeholder](accounts.md#internal-accounts) |
 
 These are not the catalog family numbers in [accounts](accounts.md#account-families-and-subtypes).
 Example (invented): the second investment account has handle `0x0501`, stored as

@@ -101,17 +101,20 @@ Other values have no name. Files seen contain no designations 3 to 6.
 
 ## Internal accounts
 
-Quicken keeps two accounts for its own use. They are not accounts the user
+Quicken keeps three accounts for its own use. They are not accounts the user
 created, so leave them out of account lists. Find them by their fields. Their
 names are translated text.
 
-| Account                      | Test                                                                                                                     | Notes                                                                                                                                                                           |
-| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Bill presentment placeholder | Account type 7 in the handle's high byte ([handle bytes](state-records.md#account-handle-bytes)) and `0x0a3` `+0x66` = 2 | Catalog family 3 (banking). Named "Unspecified Bill Presentment Account" in the US edition. At most one per file. No register rows. Its handle is often `0x0700` but not always |
-| Tax impact account           | Family 8, subtype 5                                                                                                      | Holds register rows. Shown as Brokerage                                                                                                                                         |
+| Account                      | Test                                                                                                                     | Notes                                                                                                                                                                                               |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Bill presentment placeholder | Account type 7 in the handle's high byte ([handle bytes](state-records.md#account-handle-bytes)) and `0x0a3` `+0x66` = 2 | Catalog family 3 (banking). Named "Unspecified Bill Presentment Account" in the US edition. At most one per file. No register rows. Its handle is often `0x0700` but not always                     |
+| Broken transfer account      | Account type 7 in the handle's high byte and `0x0a3` `+0x66` = 1                                                         | Named "Unspecified Account" in the US edition. At most one per file. No register rows of its own. Transactions whose transfer account is missing point to it, with category `[Unspecified Account]` |
+| Tax impact account           | Family 8, subtype 5                                                                                                      | Holds register rows. Shown as Brokerage                                                                                                                                                             |
 
 Quicken creates the bill presentment placeholder when it first needs it, and
-reuses an existing account of type 7 with subtype 2.
+reuses an existing account of type 7 with subtype 2. It creates the broken
+transfer account the same way, with subtype 1. Validate and Repair is one
+thing that creates it: it points transfers whose other leg is missing at it.
 
 ## Account flags
 
