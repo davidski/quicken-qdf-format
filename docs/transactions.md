@@ -597,9 +597,14 @@ Item size 360 bytes, one per `0x0f7` record. `+0x00` is the register reference.
 `+0x150` is a link field, described in
 [paychecks](paychecks.md#register-link-0x0f8-0x150).
 
+When a row's address differs from the payee's address book entry, Quicken can
+keep both by adding a second entry with a description. The row's payee text
+then ends in that description in braces, as in `Payee{description}`.
+
 | Offset   | Width | Field                                                                                                                                                                                |
 | -------- | ----: | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `+0x04`  |    16 | ID. Its first four bytes are a Unix time near when the row was entered. Zero on rows the user did not enter: transfer sides not entered, split counterparts and Opening Balance rows |
+| `+0x14`  |    20 | Payee address: five string IDs (`u32`), lines 1–5 of the check address, in order; 0 = empty line. Stored per row, separately from the payee's address book entry                     |
 | `+0x48`  |     4 | Key of the reconciliation statement (`0x09c`) the row was marked in; 0 = none                                                                                                        |
 | `+0xB8`  |     8 | Price per share, [share64](data-types.md#share64); 0 = no price                                                                                                                      |
 | `+0x118` |     8 | Target shares, [share64](data-types.md#share64); valid when `0x0f7` flag bit 18 is set                                                                                               |
