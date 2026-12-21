@@ -193,6 +193,16 @@ Changing a row's payee also changes:
   date becomes the latest of its remaining rows, or its row is removed when
   none remain.
 
+### Rows with no account
+
+A register row can have account handle 0 (`+0x04`) and no `0x0f8`. Such a
+row holds only its reference, date and amount, with an `0x096` link and an
+`.IDX` row. It belongs to no account register, but an account's stored
+balance (`0x0a3` `+0x22`, see [accounts](accounts.md)) can still include its
+amount. A reader should skip rows whose account handle matches no `0x0a3`
+record, and recompute a balance from the account's rows rather than trust the
+stored one.
+
 ### Adding a row
 
 A new register row needs, besides its `0x0f7`:
@@ -307,7 +317,8 @@ liability account always have one.
   transfer line, `+0x4E` is its account handle.
 - **Counterpart:** an ordinary other-side row in the target account. It has the
   split's date and payee, `+0x24` = minus the line amount, `+0x4E` = the
-  split's account and `+0x56` = the split's reference. Its memo at `+0x67` is
+  split's account and `+0x56` = the split's reference. Most investment
+  counterparts follow this. A minority keep `+0x4E` = 0. Its memo at `+0x67` is
   the line's memo ID and its tag is the line's tag. It has its own `0x096`
   link, whose group may or may not match the split's.
   - A deposit counterpart holds the amount at `+0x24` only. Its `0x0f8` is zero
@@ -323,6 +334,11 @@ liability account always have one.
     [accounts](accounts.md#investments)), the counterpart is a `ContribX`
     (`0x2C`) that carries the [tax year](#contribution-tax-year-contribx).
     Its `0x0f8` `+0x12C` holds the handle of the split's account.
+- **Unlinked lines:** a nonzero transfer line can have `+0x18` = 0 while a
+  row in the target account has the split's date, minus the line amount and
+  `+0x4E` = `+0x56` = 0. Everything else about the pair matches a linked
+  one, the counterpart's `0x0f8` included. The two rows are not linked, and
+  a reader can pair them only by account, date and amount.
 - **Several lines to one account:** the target account's family seems to
   decide.
   - Lines to the same liability account (loan payments) share one counterpart
