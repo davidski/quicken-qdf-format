@@ -61,6 +61,10 @@ vehicle for an asset and identifies an internal account for investments.
 |      7 | Liability   | See below                                       |
 |      8 | Investing   | See below                                       |
 
+A family 3 account whose handle has account type 7 is an
+[internal account](#internal-accounts), not a banking account. Do not label it
+checking.
+
 ### Assets
 
 Family 6 subtypes:
