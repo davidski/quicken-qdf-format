@@ -57,9 +57,27 @@ vehicle for an asset and identifies an internal account for investments.
 |      3 | Banking     | 1 savings, any other value checking             |
 |      4 | Credit card |                                                 |
 |      5 | Cash        |                                                 |
-|      6 | Asset       | 3 house, 5 vehicle                              |
-|      7 | Liability   | Loans have a `0x0cb` record ([loans](loans.md)) |
+|      6 | Asset       | See below                                       |
+|      7 | Liability   | See below                                       |
 |      8 | Investing   | See below                                       |
+
+### Assets and liabilities
+
+| Family | Subtype | Meaning                                                    |
+| -----: | ------: | ---------------------------------------------------------- |
+|      6 |       0 | Other asset                                                |
+|      6 |       1 | Customer invoices (accounts receivable)                    |
+|      6 |       3 | House                                                      |
+|      6 |       5 | Vehicle                                                    |
+|      6 |       6 | Home inventory value tracking                              |
+|      6 |       7 | Estimates                                                  |
+|      6 |  10, 11 | Tax-advantaged spending account, such as an FSA (not 401k) |
+|      7 |       1 | Vendor invoices (accounts payable)                         |
+|      7 |       3 | Sales tax                                                  |
+
+Subtypes 1 and 7 of both families belong to the business edition. Files seen
+contain no subtype 1, 7 or 11 accounts, and use subtype 10 for FSAs. Loans
+(family 7) have a `0x0cb` record ([loans](loans.md)).
 
 ### Investments
 
