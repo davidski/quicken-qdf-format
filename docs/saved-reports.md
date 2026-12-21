@@ -242,6 +242,21 @@ Status checks are stored in the masks:
 A report whose filter has a category group selection has group 10 filled. That
 array makes the block longer than a block with only accounts and categories.
 
+## Folders (`0x11c`)
+
+Each `0x11c` record is one saved-report folder, 332 bytes.
+
+| Offset | Type    | Field                                                  |
+| -----: | ------- | ------------------------------------------------------ |
+|   `+0` | u32     | Record ID                                              |
+|   `+8` | char[]  | Folder name, NUL-terminated                            |
+|  `+52` | u32     | Flag, meaning unknown                                  |
+|  `+56` | u32     | Number of reports in the folder                        |
+| `+212` | u32[30] | Saved-report record IDs (`0x120`), the first `+56` set |
+
+A new folder holding two new reports adds one `0x11c` record listing exactly
+those two `0x120` IDs.
+
 ## Open questions
 
 See [open questions](open-questions.md#saved-reports).
