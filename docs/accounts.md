@@ -25,6 +25,8 @@ silently lose matches.
 | `0x0a3` |  278 | `+0x36` | i64  | Credit limit in cents for credit cards  |
 | `0x0a3` |  278 | `+0x66` | u8   | Subtype within the catalog family       |
 | `0x0a3` |  278 | `+0xB8` | u16  | IRA designation for investing subtype 2 |
+| `0x0a3` |  278 | `+0xBA` | u16  | Account use                             |
+| `0x0a3` |  278 | `+0xBC` | u16  | Account section (sets account intent)   |
 | `0x0a7` |  266 | `+0x8A` | u32  | Financial institution ID (BID)          |
 | `0x0ae` |  191 | `+0x06` | u32  | Financial institution ID (BID)          |
 
@@ -173,6 +175,21 @@ Positions-only (simple) tracking applies to investment accounts. The account
 still stores downloaded transactions, but its holdings come from the positions
 the institution reports, not from those transactions. The flag is clear on
 non-investment accounts and on accounts that use full tracking.
+
+## Account intent
+
+An investment account's intent, Investment or Retirement, is shown in the
+account's display options and decides where the account appears in the
+account bar. It follows the section code at `0x0a3` `+0xBC`, not the
+tax-deferred flag or the subtype. Investment accounts have use 3 at `+0xBA`.
+
+| Section | Intent     |
+| ------: | ---------- |
+|       4 | Investment |
+|       5 | Retirement |
+
+Other use and section pairs seen are (0, 0), (2, 1), (2, 2), (2, 3), (4, 6)
+and (4, 7). Their meanings are not known.
 
 ## Register dates and count
 
