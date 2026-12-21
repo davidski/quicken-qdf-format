@@ -20,6 +20,7 @@ silently lose matches.
 | `0x080` |  850 | `+0x04` | u8   | Catalog family                          |
 | `0x0a3` |  278 | `+0x00` | u32  | Account record ID for child records     |
 | `0x0a3` |  278 | `+0x04` | u16  | Catalog handle                          |
+| `0x0a3` |  278 | `+0x1E` | u32  | Description string ID; 0 = none         |
 | `0x0a3` |  278 | `+0x2A` | u32  | Register row count                      |
 | `0x0a3` |  278 | `+0x36` | i64  | Credit limit in cents for credit cards  |
 | `0x0a3` |  278 | `+0x66` | u8   | Subtype within the catalog family       |
