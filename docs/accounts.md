@@ -61,24 +61,36 @@ vehicle for an asset and identifies an internal account for investments.
 |      7 | Liability   | See below                                       |
 |      8 | Investing   | See below                                       |
 
-### Assets and liabilities
+### Assets
 
-| Family | Subtype | Meaning                                                    |
-| -----: | ------: | ---------------------------------------------------------- |
-|      6 |       0 | Other asset                                                |
-|      6 |       1 | Customer invoices (accounts receivable)                    |
-|      6 |       3 | House                                                      |
-|      6 |       5 | Vehicle                                                    |
-|      6 |       6 | Home inventory value tracking                              |
-|      6 |       7 | Estimates                                                  |
-|      6 |  10, 11 | Tax-advantaged spending account, such as an FSA (not 401k) |
-|      7 |       1 | Vendor invoices (accounts payable)                         |
-|      7 |       3 | Sales tax                                                  |
+Family 6 subtypes:
 
-Invoice, estimate and sales tax accounts belong to the business edition. Files
-seen contain none of them and no asset subtype 11, and use asset subtype 10 for
-FSAs. Family 7 holds every liability. Only loans have a `0x0cb` record, which
-holds the loan terms ([loans](loans.md)).
+| Subtype | Meaning                                                    |
+| ------: | ---------------------------------------------------------- |
+|       0 | Other asset                                                |
+|       1 | Customer invoices (accounts receivable)                    |
+|       3 | House                                                      |
+|       5 | Vehicle                                                    |
+|       6 | Home inventory value tracking                              |
+|       7 | Estimates                                                  |
+|  10, 11 | Tax-advantaged spending account, such as an FSA (not 401k) |
+
+Customer invoice and estimate accounts belong to the business edition. Files
+seen contain none of them and no subtype 11, and use subtype 10 for FSAs.
+
+### Liabilities
+
+Family 7 subtypes:
+
+| Subtype | Meaning                            |
+| ------: | ---------------------------------- |
+|       0 | Loan or other liability            |
+|       1 | Vendor invoices (accounts payable) |
+|       3 | Sales tax                          |
+
+A subtype 0 account is a loan when it has a `0x0cb` record, which holds the
+loan terms ([loans](loans.md)). Other liabilities have none. Vendor invoice and
+sales tax accounts belong to the business edition, and files seen contain none.
 
 ### Investments
 
