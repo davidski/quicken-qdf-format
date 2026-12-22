@@ -66,19 +66,19 @@ Resolve the handle through [accounts](accounts.md) or [categories](categories.md
 
 `+0x5F` is a `u32` bit field.
 
-| Bits | Meaning                                                                                                                                                          |
-| ---: | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-|    0 | Has split lines: a `0x0b3` record exists for the row                                                                                                             |
-|    1 | Set by Quicken on the rows it writes as a transfer side. Other rows also have it, and some transfer sides lack it, so it is not a transfer test                  |
-|  2–3 | Cleared status: `0` uncleared, `1` cleared, `2` reconciled                                                                                                       |
-|   15 | Paycheck deposit ([paychecks](paychecks.md#register-link-0x0f8-0x150))                                                                                           |
-|   16 | Has lot assignments in `0x0f9` ([investment lots](investment-lots.md))                                                                                           |
-|   17 | Voided; the amount of a voided register row is 0                                                                                                                 |
-|   18 | Placeholder entry; the target shares are in the companion body at `+0x118`                                                                                       |
-|   19 | Backfill shares row; its pair is in the companion body at `+0x128`                                                                                               |
-|   20 | Backfill cash row; its pair is in the companion body at `+0x128`                                                                                                 |
-|   24 | Row created by accepting a downloaded transaction as new ([downloaded transactions](#downloaded-transactions-0x13c)). A typed row matched to a download lacks it |
-|   25 | Shares transferred out; see [share transfers](#share-transfers)                                                                                                  |
+| Bits | Meaning                                                                                                                                                                                                                                          |
+| ---: | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+|    0 | Has split lines: a `0x0b3` record exists for the row                                                                                                                                                                                             |
+|    1 | Set by Quicken on the rows it writes as a transfer side. Other rows also have it, and some transfer sides lack it, so it is not a transfer test                                                                                                  |
+|  2–3 | Cleared status: `0` uncleared, `1` cleared, `2` reconciled                                                                                                                                                                                       |
+|   15 | Paycheck deposit ([paychecks](paychecks.md#register-link-0x0f8-0x150))                                                                                                                                                                           |
+|   16 | Has lot assignments in `0x0f9` ([investment lots](investment-lots.md))                                                                                                                                                                           |
+|   17 | Voided; the amount of a voided register row is 0                                                                                                                                                                                                 |
+|   18 | Placeholder entry; the target shares are in the companion body at `+0x118`                                                                                                                                                                       |
+|   19 | Backfill shares row; its pair is in the companion body at `+0x128`                                                                                                                                                                               |
+|   20 | Backfill cash row; its pair is in the companion body at `+0x128`                                                                                                                                                                                 |
+|   24 | Row created by accepting a downloaded transaction as new ([downloaded transactions](#downloaded-transactions-0x13c)). A typed row matched to a download lacks it. Older versions did not set it, so rows from before about late 2010 lack it too |
+|   25 | Shares transferred out; see [share transfers](#share-transfers)                                                                                                                                                                                  |
 
 Other bits are unknown.
 
@@ -715,13 +715,13 @@ institution. `0x134` (211 bytes) is its account-scoped index. A download stays
 in the file after the user accepts or deletes it in Quicken's Downloaded
 Transactions tab. Two fields give its review state:
 
-| `+0x5F` (`u8`) | `+0x3A8` (`u8`) | State                                |
-| -------------- | --------------- | ------------------------------------ |
-| 0              | 0               | Pending: still in the tab            |
-| 1              | `0x99`          | Accepted as a new register row       |
-| 1              | `0x19`          | Accepted, matched to an existing row |
-| 1              | `0x20`          | Deleted without entering it          |
-| 1              | 0               | Reviewed, method unknown (rare)      |
+| `+0x5F` (`u8`) | `+0x3A8` (`u8`) | State                                     |
+| -------------- | --------------- | ----------------------------------------- |
+| 0              | 0               | Pending: still in the tab                 |
+| 1              | `0x99`          | Accepted as a new register row            |
+| 1              | `0x19`          | Accepted, matched to an existing row      |
+| 1              | `0x20`          | Deleted without entering it               |
+| 1              | 0               | Reviewed, method not stored (older files) |
 
 Reviewing a download also sets these fields:
 
