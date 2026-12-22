@@ -42,6 +42,25 @@ Other bytes are unknown, including `+0x104`, `+0x116`, the 8 bytes from
 `+0x126` to `+0x12D` and the bytes from `+0x146` to `+0x165`. The bytes from `+0x166` to `+0x16D` and at `+0x184`
 and `+0x185` are zero in every file seen. A security need not have a ticker. No face value is stored.
 
+### A new security
+
+A security added in Quicken's dialog is one `0x0f2` record and one `0x096`
+[identity link](record-index.md#identity-links-0x096-50-bytes) whose target
+type is `0x0f2`. No string records are added, and neither the `.IDX` nor the
+`.QPH` stream changes until the security gets a price. Its key is the highest
+security reference plus one. The type's next-key field stays 0.
+
+It differs from the built-in index securities (Dow Jones Industrials and
+others) in these bytes besides key, name, ticker and type index:
+
+|   Offset | Built-in index | Added in Quicken                                           |
+| -------: | -------------- | ---------------------------------------------------------- |
+|  `+0xB4` | `0xC0`         | `0x80` (Download Quotes)                                   |
+| `+0x146` | the text `0`   | 4 nonzero bytes that differ per security, no known meaning |
+
+A file whose new securities hold zero in `+0x146` to `+0x14F` opens and
+passes Validate.
+
 ### Bond fields
 
 The bond fields are bond type `+0x10E`, coupon frequency `+0x112`, rating
