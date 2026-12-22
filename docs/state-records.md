@@ -33,7 +33,9 @@ the bytes `01 05`.
 
 A typed key-value store keyed by tax year, period and code. The type is
 rewritten on every save. The records are 26, 30 or 34 bytes, depending on the
-value type.
+value type. These records are in the `.QDF` stream. Whether the scenarios in the
+[`.QTX`](container.md#tax-planner-qtx) stream use the same values is not
+established.
 
 | Offset  | Width | Field                                                                                                                           |
 | ------- | ----: | ------------------------------------------------------------------------------------------------------------------------------- |

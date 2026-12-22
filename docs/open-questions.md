@@ -4,8 +4,14 @@ Unresolved points, grouped by page. Each page links here.
 
 ## [Container](container.md)
 
-- `.QTX`: the stamp's leading digits, cell value scaling, the remaining
-  rate-struct fields, and a file with user-entered scenarios.
+- `.QTX`: the meaning of the stamp's leading digits, scaling of percent cells,
+  and the meaning of the cell kinds that mark dollar cells.
+- `.QTX`: the label of each cell. No cell is linked to a label yet.
+- `.QTX`: the identities of the unlabeled rate-struct fields, and the zero
+  block at `+0x0B0`.
+- `.QTX`: whether the 283-cell build used the same cell order, what the 34 spare
+  positions hold, and what Tax Planner shows after a `0x20242501` stream is
+  discarded. No file with user-entered scenarios has been checked.
 - `.QEL` page layout, field order after the key, the header counters, and the
   names of the sync request tags.
 - What the register record's bytes `+0x10` to `+0x23` hold beyond the cloud
