@@ -393,6 +393,42 @@ record keyed by the account record key. The name string starts with 6 uses.
 
 A new loan is described in [loans](loans.md#a-new-loan).
 
+### Fields of a new account
+
+Each record of a new account is zero except for the fields below, for every
+kind seen. `0x080`: the key (the handle), the family at `+0x04` and again at
+`+0x2A9`, the name at `+0x05`, and u32 7 at `+0x32A` and `+0x32E`. `0x0a7`:
+the key, the creation time, 10 random bytes and u16 `0xABCD` at `+0x12`.
+`0x0a3` holds its key, handle, name string ID and totals, and these:
+
+| Offset   | Width | Savings  | Changed for other kinds                                                                     |
+| -------- | ----- | -------- | ------------------------------------------------------------------------------------------- |
+| `+0x2E`  | u16   | 1001     |                                                                                             |
+| `+0x32`  | u8    | 100      |                                                                                             |
+| `+0x3E`  | u8    | 1        | 0 brokerage and IRA                                                                         |
+| `+0x40`  | u8    | 1        | 0 asset and loan                                                                            |
+| `+0x42`  | u8    | 0        | `0x40` IRA                                                                                  |
+| `+0x66`  | u16   | `0x0401` | `0x0400` checking, card, brokerage and loan, `0x0402` IRA, `0x0403` house, `0x0405` vehicle |
+| `+0x71`  | u8    | 0        | `0x20` brokerage and IRA                                                                    |
+| `+0xB8`  | u8    | 0        | IRA designation                                                                             |
+| `+0xBA`  | u8    | 2        | 3 brokerage and IRA, 0 asset, 4 loan                                                        |
+| `+0xBC`  | u8    | 2        | 1 checking, 3 card, 4 brokerage, 5 IRA, 0 asset, 7 loan                                     |
+| `+0xBE`  | u16   | `0xFFFF` | 0 asset                                                                                     |
+| `+0xC0`  | u16   | `0xFFFF` |                                                                                             |
+| `+0xE4`  | u16   | 0        | Loan type: `0x190` mortgage, `0x191` other loan                                             |
+| `+0x108` | u8    | 5        |                                                                                             |
+
+An IRA's `0x0a7` also has u16 `0x1DD0` at `+0x2E` (meaning unknown). A
+loan's has the rate text's string ID at `+0x28` and, for a mortgage, 2 at
+`+0x89`.
+
+Each new catalog entry, account or category, uses up one value of the `0x080`
+next key ([record index](record-index.md)). A category takes that value as its
+handle. An account's handle comes from its group, so its value goes unused.
+
+The first investing account in a file also adds Quicken's investment
+categories ([internal categories](categories.md#internal-categories)).
+
 A new IRA is the same as a brokerage, with subtype 2 at `+0x66`, the IRA
 designation at `+0xB8` (1 Traditional, 2 Roth), and 9 name uses.
 
