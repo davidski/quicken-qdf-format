@@ -46,6 +46,16 @@ Example (invented): a category `Travel:Ferry` has `+0x04` = 1 (expense, from
 `Travel`), `+0x2A9` = `0x02` and `+0x2AA` = 1. A tax-related top-level income
 category has `+0x04` = 0 and `+0x2A9` = `0x20`.
 
+## New sub-categories
+
+A new sub-category takes `+0x04` and the group key from its parent, `+0x2A9`
+2 (`0x22` with a tax line), `+0x2AA` its depth and a description string. When
+a category gets its first sub-categories, its `+0x2AC` becomes 2 and Quicken
+adds a hidden placeholder sub-category named `ZZZZZ` after them, with `+0x2AC`
+4 and the parent's description. Every category with sub-categories in the
+files seen has one. Bytes `+0x336` to `+0x33A` vary, and are zero on some new
+categories (meaning unknown).
+
 ## Internal categories
 
 The catalog also holds the categories that Quicken uses for investment income,
@@ -54,6 +64,14 @@ gains and charges, such as `_DivInc`, `_IntInc`, `_RlzdGain`, `_UnrlzdGain`,
 category records with IDs at or above `0x1000`. Investment register rows refer
 to them at `+0x4E` (see
 [investment row fields by action](transactions.md#investment-row-fields-by-action)).
+
+Quicken creates all 17 with a file's first investment account, in this
+order: `_IntInc`, `_DivInc`, `_UnrlzdGain`, `_RlzdGain`, `_IntExp`,
+`_LT CapGnDst`, `_ST CapGnDst`, `_Accrued Int`, `_Accrued Int TaxFree`,
+`_IntIncTaxFree`, `_DivIncTaxFree`, `_MT CapGnDst`, `_EmpStkOptInc`,
+`_EmpStkOptIncSpouse`, `_QualDivInc`, `_ESPP Self Income` and
+`_ESPP Spouse Income`. `_IntExp` and the two `_Accrued Int` categories are
+expense categories, and the rest are income.
 
 Quicken creates them hidden (`+0x2AB` mask `0x80`) with bits `0x01` and `0x02`
 of `+0x2AB` set. The two bits occur together and only on these categories.
