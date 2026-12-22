@@ -10,6 +10,7 @@ Integers are little-endian. Amounts are signed 64-bit cents.
 | `0x096` | Generic link; one row links a new budget to `0x144` |
 | `0x080` | Account/category catalog; resolves category targets |
 | `0x146` | Category groups; names group rows                   |
+| `0x178` | Budget name record; see [new budget](#new-budget)   |
 
 ## Header (`0x144`)
 
@@ -202,6 +203,59 @@ dropped, and the new list's items are added. Retained items keep their flags,
 and nearly all keep their amounts. Which action triggers the rewrite is
 unknown. The new lists alone cannot establish whether Quicken preserved the
 amounts under other targets.
+
+## New budget
+
+Creating a budget adds these records. Only `0x14b` uses linked slots.
+
+| Type    | Records          | Content                                                       |
+| ------- | ---------------- | ------------------------------------------------------------- |
+| `0x144` | One              | Header; see below                                             |
+| `0x14b` | One per year     | The full item table, linked slots of 4,056 bytes plus a tail  |
+| `0x178` | One, 57 bytes    | Budget name record; see below                                 |
+| `0x156` | One              | Client ID, class 9, reference = budget ID                     |
+| `0x096` | One              | Link to the `0x144` record                                    |
+
+For a type with no records, the first key is 1 and the type's next key becomes 2.
+
+Header fields after the name: `+0x6E` `u16` (`0x0C84` in the one sample,
+meaning unknown), `+0x76` date of January 1 of the earliest year, `+0x7A` byte 1
+(meaning unknown).
+
+Year header `+0x0E`: save date (4 bytes, as `+0x08`) then second, minute and
+hour bytes.
+
+`0x178`:
+
+|  Offset | Width | Meaning                            |
+| ------: | ----: | ---------------------------------- |
+| `+0x00` |     4 | Record ID                          |
+| `+0x04` |     4 | Budget ID                          |
+| `+0x08` |    41 | Name, Windows-1252, NUL-terminated |
+| `+0x31` |     8 | Save time, Unix milliseconds       |
+
+### Item table order
+
+Every year of a new budget holds the same list, in this order:
+
+1. Income categories (catalog family 0), then expense categories (family 1),
+   each sorted by path, case-insensitively, compared one path component at a
+   time. A category with subcategories gets three rows: parent (`0x0120`),
+   Other (`0x0300`) and remainder (`0x8100`). Others get flags 0. Income rows
+   add `0x1000`. Group ID: the category's group.
+2. Two rows per account, sorted by account family then name: transfer in
+   (kind 1, flags `0x1002`) and transfer out (kind 2, flags 0). The hidden
+   bill-presentment account is left out.
+3. One kind-`0x11` row per loan account (target = account record ID, group =
+   the loan group).
+4. One group row per `0x146` group, sorted by name: flags `0x1201` if the group
+   holds income-side rows, otherwise `0x0201`. Then the loan (`0x11`, flags
+   `0x0201`), paycheck (`0x10`, `0x1201`) and savings-goal (`0x12`, `0x0201`)
+   groups.
+
+A budgeted line gets flag `0x0010` and its monthly amounts. Byte `+0x08` was 2
+on the budgeted lines of the first year created and 0 in a year added later.
+Its meaning is unknown.
 
 ## Example
 
