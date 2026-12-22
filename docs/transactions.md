@@ -707,6 +707,33 @@ from, or 0 for none (see
 transaction (`0x13c`, also 961 bytes) has the same field at the same offset.
 An account's rows can switch BID over time when the institution changes.
 
+## Downloaded transactions (`0x13c`)
+
+Item size 961 bytes, one record per transaction downloaded from an
+institution. `0x134` (211 bytes) is its account-scoped index. A download stays
+in the file after the user accepts or deletes it in Quicken's Downloaded
+Transactions tab. Two fields give its review state:
+
+| `+0x5F` (`u8`) | `+0x3A8` (`u8`)  | State                              |
+| -------------- | ---------------- | ---------------------------------- |
+| 0              | 0                | Pending: still in the tab          |
+| 1              | `0x19` or `0x99` | Accepted into the register         |
+| 1              | `0x20`           | Deleted without entering it        |
+| 1              | 0                | Reviewed, method unknown (rare)    |
+
+Reviewing a download also sets these fields:
+
+- `+0x79` (Date) takes the transaction date. It is zero while pending.
+- `+0x15` (Text) payee is replaced by the payee after renaming rules.
+- In `0x134`, `+0xB7` (Date) takes the review date, `+0xBB` becomes 1 and
+  `+0x4E`–`+0x55` become `0xFF`. These are the same for accepted and deleted
+  rows, and older reviewed rows often have `+0xBB` = 0.
+
+An accepted download also has a register row (`0x0f7`) and a FITID record
+(`0x086`). A deleted one has neither. A bank can send the same transaction
+more than once: each copy is its own `0x13c` record with the same FITID, so
+a pending copy can share its FITID with an accepted one.
+
 ## Open questions
 
 See [open questions](open-questions.md#transactions).

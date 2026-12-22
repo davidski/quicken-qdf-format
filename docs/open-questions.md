@@ -44,6 +44,8 @@ Unresolved points, grouped by page. Each page links here.
 - What Quicken shows as the amount of a `Sold` or `SoldX` row whose `+0x93`
   is 0.
 - Whether placeholder entries (flag bit 18) relate to lot assignments.
+- In `0x13c` `+0x3A8`, what bit `0x80` means (`0x99` against `0x19`), and
+  how a reviewed download ends up with `+0x3A8` = 0.
 
 ## [Accounts](accounts.md)
 
