@@ -37,7 +37,7 @@ Unresolved points, grouped by page. Each page links here.
   including reinvested dividends dated earlier than the row.
 - Whether a split line out of an IRA, or into an account with another
   subtype, uses `WithdrwX` or `XOut` for its counterpart.
-- What the target shares in `0x0f8` `+0x118` mean, and bits 7 and 24 of the
+- What the target shares in `0x0f8` `+0x118` mean, and bit 7 of the
   `0x0f7` flags (both common).
 - Names of investment action codes not seen in files.
 - Who writes check-number codes −2 and −10.
