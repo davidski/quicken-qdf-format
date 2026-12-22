@@ -37,15 +37,14 @@ Unresolved points, grouped by page. Each page links here.
   including reinvested dividends dated earlier than the row.
 - Whether a split line out of an IRA, or into an account with another
   subtype, uses `WithdrwX` or `XOut` for its counterpart.
-- What the target shares in `0x0f8` `+0x118` mean, and bits 7 and 24 of the
+- What the target shares in `0x0f8` `+0x118` mean, and bit 7 of the
   `0x0f7` flags (both common).
 - Names of investment action codes not seen in files.
 - Who writes check-number codes −2 and −10.
 - What Quicken shows as the amount of a `Sold` or `SoldX` row whose `+0x93`
   is 0.
 - Whether placeholder entries (flag bit 18) relate to lot assignments.
-- In `0x13c` `+0x3A8`, what bit `0x80` means (`0x99` against `0x19`), and
-  how a reviewed download ends up with `+0x3A8` = 0.
+- In `0x13c`, how a reviewed download ends up with `+0x3A8` = 0.
 
 ## [Accounts](accounts.md)
 
