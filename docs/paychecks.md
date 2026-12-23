@@ -13,7 +13,8 @@ signed 64-bit cents.
 
 ## Definition (`0x0c6`)
 
-Item size 2,561 bytes.
+Item size 2,561 bytes. A stored record can be shorter: in files seen it is
+`0x61` bytes plus a whole number of 77-byte lines.
 
 |  Offset | Width | Meaning                                                      |
 | ------: | ----: | ------------------------------------------------------------ |
@@ -60,6 +61,24 @@ seen.
 Targets of other types resolve through the `0x080` catalog as categories,
 except where noted. This layout was observed with build 27.1.69.53. Other
 builds are unverified.
+
+## Year-to-date amounts (`0x0ee`)
+
+An associated record of `0x0c6`, keyed by the definition's record ID (`+0x00`,
+not the paycheck ID). It holds the year-to-date amounts entered for the
+paycheck. Item size 2,478 bytes, stored at full size. Status: **confirmed**.
+
+|   Offset | Width | Meaning                                                         |
+| -------: | ----: | --------------------------------------------------------------- |
+|  `+0x00` |     4 | `0x0c6` record ID                                               |
+|  `+0x04` |     4 | As-of [date](data-types.md). Its year is the year of the totals |
+|  `+0x08` |     2 | Line count                                                      |
+|  `+0x0A` |   n/a | Up to 32 lines of 77 bytes, in the definition's line layout     |
+| `+0x9AA` |     4 | Unknown, nonzero and not a date                                 |
+
+The year-to-date gross is the sum of the amounts at line `+0x0C` of the type-1
+lines, counted only when the as-of year is the current year. The lines repeat
+the definition's targets and types.
 
 ## Register link (`0x0f8` `+0x150`)
 

@@ -19,9 +19,16 @@ Unresolved points, grouped by page. Each page links here.
 - How Quicken treats a list that has a dead slot inside its used range.
   No file seen has one.
 
+## [Directory](directory.md)
+
+- Which reports use the `0x162`, `0x164`, `0x166` and `0x17d` column sets.
+- What the `0x119` names (`SXD<n>`) stand for.
+- The roles of `0x0f4` and `0x11a`, and which list `0x181` belongs to.
+
 ## [Record index](record-index.md)
 
-- Contents of `0x0cd` records with `seq` ≥ 1, and what the `0x0cd` type is.
+- Contents of `0x0cd` records with `seq` ≥ 1.
+- The names of the `0x14a` edition codes.
 - Whether files with freed leaf pages need the chain walk rather than a scan
   of all kind-8 pages.
 - How a non-empty free-page list behaves. No file seen has one.
@@ -58,6 +65,8 @@ Unresolved points, grouped by page. Each page links here.
 - Whether `0x09c` `+0x08` on an online account is the statement ending date, as
   expected.
 - Whether Account Details shows a stored credit limit of 0 as 0 or as blank.
+- The `0x0a4` CheckFree fields, and the `0x0ab` fields at `+0x10`, `+0x1C`,
+  `+0x20` and `+0x28`.
 
 ## [Categories](categories.md)
 
@@ -105,6 +114,7 @@ Unresolved points, grouped by page. Each page links here.
   seen has a tagged line.
 - Whether layouts and `+0x150` are stable across builds.
 - The `u16` at `+0x45` of the definition.
+- The `u32` at `+0x9AA` of `0x0ee`.
 
 ## [Saved reports](saved-reports.md)
 
@@ -118,8 +128,8 @@ Unresolved points, grouped by page. Each page links here.
 
 ## [Scheduled and memorized transactions](scheduled-transactions.md)
 
-- The contents of the `0x0fe` body and the `0x101` line extensions. All are zero
-  in files seen, apart from the `0x101` line count.
+- What the 74 bytes of `0x0fe` and the 30-byte `0x101` lines held in the older
+  format. They are zero in files seen.
 - What sets `0x105` `+0x20` to 1 (it behaves as 0), the `+0xF4` status byte,
   the online bill flag bits, and the unnamed bytes of the frequency block.
 - Which `0x105` `+0x66` bits other than 6 to 10, 12, 13 and 14 are used.
@@ -156,7 +166,12 @@ Unresolved points, grouped by page. Each page links here.
   banking interest feeds code 251.
 - The entry layout of `0x0e9` and the role of its first field.
 - Which `0x147` fields besides column ID and width hold state.
-- What `0x16e` is used for, and why internal accounts have none.
+- Why internal accounts have no `0x16e` record, and why its refresh time is in
+  seconds in some records and milliseconds in others.
+- The labels of the `0x05a` field codes, and what the `0x05b` member IDs refer
+  to.
+- Why the first `0x069` entry of a topic stores some fields with a different
+  control type than later entries.
 - The `0x116` bytes outside the filter block and the name, and which
   snapshot panels own which records.
 
@@ -169,3 +184,6 @@ Unresolved points, grouped by page. Each page links here.
 - Whether the `0x062` list is exactly the accounts with cloud sync enabled.
 - The `0x0f5` bytes from `+0x4A`.
 - Behavior after signing out of the Quicken ID or changing its email.
+- Where `0x0f0` stores the married answer, and bits `0x10` and `0x80` of its
+  `+0x40` flags.
+- Which `0x05d` tag holds which answer.

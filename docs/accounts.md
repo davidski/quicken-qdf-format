@@ -357,6 +357,65 @@ it whenever it exists, but in an account without one it picks a different row.
 Treat the result as a best guess, and treat an account without such a row as
 having no recorded opening balance.
 
+## Account extensions
+
+These associated records of `0x0a3` are keyed by the account record key at
+`+0x00`. Text fields hold [string pool](strings.md) IDs.
+
+### CheckFree setup (`0x0a4`)
+
+52 bytes. String IDs from `+0x04` hold CheckFree bill-pay setup text. Reading
+an account's CheckFree data creates an empty record, zero apart from the key,
+so most records are empty. The field meanings are not known. Status:
+**probable**.
+
+### Vehicle details (`0x0a9`)
+
+22 bytes, on vehicle asset accounts. Status: **confirmed** for the positions,
+**probable** for the names.
+
+|  Offset | Width | Meaning                  |
+| ------: | ----: | ------------------------ |
+| `+0x00` |     4 | Account record key       |
+| `+0x04` |     4 | Make, string ID          |
+| `+0x08` |     4 | Model, string ID         |
+| `+0x0C` |     2 | Model year               |
+| `+0x0E` |     4 | Unknown, 0 in files seen |
+
+### House details (`0x0ab`)
+
+44 bytes, on house asset accounts. Status: **confirmed** unless marked.
+
+|  Offset | Width | Meaning                                                                        |
+| ------: | ----: | ------------------------------------------------------------------------------ |
+| `+0x00` |     4 | Account record key                                                             |
+| `+0x04` |     4 | Flags. Bit `0x02`: the home-value banner was closed                            |
+| `+0x08` |     4 | Street, string ID                                                              |
+| `+0x0C` |     4 | ZIP code, string ID                                                            |
+| `+0x10` |     4 | Unknown                                                                        |
+| `+0x14` |     4 | City, string ID                                                                |
+| `+0x18` |     4 | State, string ID                                                               |
+| `+0x1C` |     4 | String ID, empty in files seen. Cleared when Quicken saves a copy of the file  |
+| `+0x20` |     4 | String ID, short code-like text (unknown)                                      |
+| `+0x24` |     4 | String ID, a date written as text (probable)                                   |
+| `+0x28` |     4 | Unknown small integer                                                          |
+
+Closing the banner on an account with no record adds one holding only the key
+and the flag.
+
+### Web pages (`0x0cd`)
+
+The financial institution's web pages for an account. The record is variable
+length: the 1,031-byte item size is the maximum. Status: **confirmed**.
+
+|  Offset | Width | Meaning                                       |
+| ------: | ----: | --------------------------------------------- |
+| `+0x00` |     4 | Account record key                            |
+| `+0x04` |     2 | Page slot: 0 home, 1 activity, 2 extra        |
+| `+0x06` |   n/a | URL, NUL-terminated, at most 1,025 bytes      |
+
+A missing slot means no URL is set.
+
 ## Records of a new account
 
 A banking account created in Quicken has these records. Each record is new
@@ -389,7 +448,8 @@ Opening Balance row whose amount is at `+0x24` only, and gets no `0x09c`. A
 current value different from the price adds a balance-update row on the setup
 day: no payee, category the account itself, flags `0x04`, status R and every
 amount copy set. The model year is a u16 at `+0x0C` of a 22-byte `0x0a9`
-record keyed by the account record key. The name string starts with 6 uses.
+record keyed by the account record key (see
+[vehicle details](#vehicle-details-0x0a9)). The name string starts with 6 uses.
 
 A new loan is described in [loans](loans.md#a-new-loan).
 
