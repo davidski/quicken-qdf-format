@@ -1,9 +1,7 @@
 # Categories
 
 Category names and metadata are stored in the type `0x080` catalog, whose
-item size is 850 bytes. Multibyte values are little-endian, and text
-references point to the type `0x000` string pool. These layouts were observed
-in Quicken Classic for Windows 27.1.69.53. Other builds may differ.
+item size is 850 bytes. Text references point to the type `0x000` string pool.
 
 | Record  |   Offset |           Width | Meaning                                                                                                                                                           |
 | ------- | -------: | --------------: | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |

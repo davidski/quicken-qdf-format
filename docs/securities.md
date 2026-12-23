@@ -2,7 +2,6 @@
 
 A security is one `0x0f2` record. Investment register rows refer to it by
 its security reference, and the `.QPH` stream holds its price history.
-Integers are little-endian. Layouts observed with build 27.1.69.53.
 
 ```text
 0x0f2 security (+0x00 security reference)
