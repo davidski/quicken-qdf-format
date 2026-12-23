@@ -24,8 +24,12 @@ These are the encodings shared by the record pages. A page that uses a different
 
 ## Handles and string IDs
 
-A handle names a record in a catalog type. To resolve it, match it against
-that type's `+0x00` field. The widths can differ: some records carry an
+A catalog is a record type whose entries other records refer to by handle.
+Type `0x080` has one entry for each account and category, with its name and
+family. Type `0x07f` holds tags. "The catalog" on its own means `0x080`.
+
+To resolve a handle, match it against the `+0x00` field of its catalog type.
+The widths can differ: some records carry an
 account handle as a `u16`, while the catalog stores it as a `u32` (see
 [accounts](accounts.md#joining-the-records)).
 
