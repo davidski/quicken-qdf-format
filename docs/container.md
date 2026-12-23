@@ -11,7 +11,7 @@ The CFB container holds these streams and storages:
 | ----------- | ------- | ---------------------------------------------------------------------------------------------- |
 | `.QDF`      | stream  | Paged datastore. [Directory](directory.md) lists its record types                              |
 | `.IDX`      | stream  | Register index and register display order. See [below](#register-index-idx)                    |
-| `.QEL`      | stream  | Online-services and downloaded-transaction data                                                |
+| `.QEL`      | stream  | Online-services data, including the IDs of downloaded investment transactions                  |
 | `.QPH`      | stream  | Security price history. See [securities](securities.md#price-history-qph)                      |
 | `.QTX`      | stream  | Tax Planner data                                                                               |
 | `Attach`    | storage | Attachment files. See [transaction annotations](transaction-annotations.md#attachment-streams) |
@@ -269,13 +269,13 @@ Three layouts are known. The stamp at `+0x00` identifies each one:
 | ------------ | -------------: | ------------------- | ------------: | ---------------------- | ------------------------------------------- | ---------- |
 | `0x20252602` |            291 | 760 bytes (`0x2F8`) |         8,056 | Current writer         | Accepted, stored rates kept                 | Confirmed  |
 | `0x20242502` |            291 | 692 bytes (`0x2B4`) |         7,648 | Not seen               | Accepted, stored rates replaced by defaults | Confirmed  |
-| `0x20242501` |            283 | 656 bytes (`0x290`) |         7,336 | Both files in real use | Rejected, stream discarded                  | Confirmed  |
+| `0x20242501` |            283 | 656 bytes (`0x290`) |         7,336 | Older files in use     | Rejected, stream discarded                  | Confirmed  |
 
 Quicken writes `0x20252602` and reads the stream as follows:
 
 1. It rejects any stamp other than `0x20252602` and `0x20242502` and loads none
-   of the stored cells or rates. This is why Quicken discards the stream
-   in both files from real use. After a rejection, Tax Planner probably starts
+   of the stored cells or rates. This is why Quicken discards the older
+   stream in files from real use. After a rejection, Tax Planner probably starts
    with empty scenarios and the built-in rates. This has not been confirmed on
    a real file.
 2. For `0x20252602`, it reads three 291-cell arrays and six 760-byte rate
@@ -283,10 +283,12 @@ Quicken writes `0x20252602` and reads the stream as follows:
 3. For `0x20242502`, it reads three 291-cell arrays and six 692-byte rate
    structs. After a successful read, it replaces the year A and year B rates of
    all three cases with the built-in defaults, so the stored rates are dropped.
-4. If a 291-cell read fails, it retries with the 283-cell layout: three arrays
-   of 283 cells (1,132 bytes each) and six 692-byte rate structs. A failed retry
-   is an error. The full order of these fallbacks, including when the defaults
-   are copied, is unknown.
+4. If the read in step 2 fails, it reads the stream again as in step 3, from
+   offset 4, and copies the built-in default rates whether or not that read
+   succeeds. If that read also fails, it retries with the 283-cell layout:
+   three arrays of 283 cells (1,132 bytes each) and six 692-byte rate structs.
+   A failed retry is an error. Only an accepted stamp reaches these retries.
+   A `0x20242501` stream never does, because step 1 rejects it.
 
 **Version stamp.** The stamp is a plain `u32`, not a date, but it reads as
 hexadecimal digits: `2024 25 01` in the files from real use, `2025 26 02` in
@@ -303,8 +305,10 @@ new file doesn't need a `.QTX` stream: files without Tax Planner data have none.
 
 ### Where the stream appears
 
-- The two files from real use each carry a 7,336-byte stream with identical
-  bytes. Opening a file and running Validate and Repair doesn't rewrite it.
+- Files from real use carried a 7,336-byte `0x20242501` stream. Opening a file
+  and running Validate and Repair doesn't rewrite it.
+- Opening Tax Planner rewrites the stream in the current layout. One file
+  seen held the 8,056-byte `0x20252602` stream after Tax Planner was used.
 - Synthetic test files have no `.QTX` stream.
 - The stream occupies two 4,096-byte sectors, so it is above the mini-stream
   cutoff.
@@ -349,15 +353,21 @@ Each case holds two rate structs, year A then year B. Within one file, the
 three year A structs are identical, and so are the three year B structs. The
 built-in defaults hold the published 2024 federal tables in year A and the 2025
 tables in year B, and their values match those tables. The field identities in
-the table below rest on that match, so most are probable.
+the table below rest on that match, so most are probable. A stream rewritten by
+Tax Planner can hold later tables. One file seen holds the 2025 tables in year A
+and the 2026 tables in year B. Where its values differ from the table below in
+more than the tax year, the table says so.
 
 - Each struct is a flat run of `u32` and `f64` fields with no padding, so
   doubles are 4-byte aligned.
 - Dollar amounts are whole cents in a `u32`. Rates stored as `u32` are
   percent × 100.
 - The struct grew from `0x290` to `0x2B4` to `0x2F8` bytes across the three
-  layouts. The files from real use have `0x290`-byte structs, which end at
-  `+0x28F`, so they lack the standard-deduction table at `+0x290`.
+  layouts. The older files from real use have `0x290`-byte structs, which end
+  at `+0x28F`, so they lack the standard-deduction table at `+0x290`.
+- The layouts agree up to `+0x27B`. From `+0x27C` the `0x290` struct holds
+  different fields from the `0x2F8` struct, so the newer layout does not only
+  add fields at the end.
 
 Offsets in the table below are from the start of the struct. In the Confidence
 column, **Probable order** means the values are confirmed but the order of
@@ -379,21 +389,24 @@ filing statuses is probable.
 | `+0x174`                               | `f64`        | 0.25, the unrecaptured section 1250 gain rate                                                                                                                                                                                                                                                                         | Probable         |
 | `+0x17C`, `+0x184`                     | `f64`, `f64` | 0.15 and 0.20, the long-term capital gain rates                                                                                                                                                                                                                                                                       | Probable         |
 | `+0x18C`                               | `f64`        | 0.15, a second 15 percent rate. Which tax uses it is not established                                                                                                                                                                                                                                                  | Unknown          |
-| `+0x194` to `+0x1A8`                   | zero         | Zero in both years                                                                                                                                                                                                                                                                                                    | Unknown          |
+| `+0x194` to `+0x1AB`                   | zero         | Zero in both years                                                                                                                                                                                                                                                                                                    | Unknown          |
 | `+0x1AC`                               | `f64`        | 0.124, the Social Security tax rate                                                                                                                                                                                                                                                                                   | Probable         |
 | `+0x1B4`                               | `f64`        | 0.029, the Medicare tax rate                                                                                                                                                                                                                                                                                          | Probable         |
 | `+0x1BC`                               | `f64`        | 0.075, the medical-expense floor                                                                                                                                                                                                                                                                                      | Probable         |
 | `+0x1C4`, `+0x1CC`, `+0x1DC`, `+0x1E4` | `f64`        | 0.8, 0.03, 0.025 and 0.025. Identities not established                                                                                                                                                                                                                                                                | Unknown          |
 | `+0x1D4`                               | `f64`        | 0.02, the 2 percent floor on miscellaneous itemized deductions                                                                                                                                                                                                                                                        | Probable         |
 | `+0x1EC`                               | `f64`        | 0.9235, the self-employment factor                                                                                                                                                                                                                                                                                    | Probable         |
-| `+0x1F4` to `+0x1FC`                   | `u32`        | Zero, zero and 4                                                                                                                                                                                                                                                                                                      | Unknown          |
+| `+0x1F4` to `+0x1FC`                   | `u32`        | Zero, zero and 4. Year B of the 2025 and 2026 tables holds 2 at `+0x1FC`                                                                                                                                                                                                                                              | Unknown          |
 | `+0x200`                               | `u32`        | 250,000 in both years (2,500 dollars). Identity not established                                                                                                                                                                                                                                                       | Unknown          |
-| `+0x204`                               | `f64`        | 1.03. Identity not established                                                                                                                                                                                                                                                                                        | Unknown          |
+| `+0x204`                               | `f64`        | 1.03 (1.0 in the 2025 and 2026 tables). Identity not established                                                                                                                                                                                                                                                      | Unknown          |
+| `+0x20C`, `+0x210`                     | `i32`        | −300,000 and −150,000 in both years. Identities not established                                                                                                                                                                                                                                                       | Unknown          |
 | `+0x214` to `+0x228`                   | `u32` values | Dollar thresholds that differ by year. 130,000 and 135,000, then 45,000, then 75,280,000 and 77,610,000, then 5,730,000 and 5,905,000, then 40,000, then 16,860,000 and 17,610,000                                                                                                                                    | Unknown          |
 | `+0x22C`                               | `f64`        | 0.009, the additional Medicare tax rate                                                                                                                                                                                                                                                                               | Probable         |
-| `+0x234` to `+0x260`                   | `u32` values | 20,000,000, 25,000,000 and 12,500,000 in a repeating pattern, the same in both years. Identities not established                                                                                                                                                                                                      | Unknown          |
+| `+0x234` to `+0x244`                   | 5 × `u32`    | 20,000,000, 25,000,000, 12,500,000, 20,000,000 and 20,000,000, the same in both years. Identities not established                                                                                                                                                                                                     | Unknown          |
 | `+0x248`                               | `f64`        | 0.038, the net investment income tax rate                                                                                                                                                                                                                                                                             | Probable         |
+| `+0x250` to `+0x260`                   | 5 × `u32`    | 20,000,000, 25,000,000, 12,500,000, 20,000,000 and 25,000,000, the same in both years. Identities not established                                                                                                                                                                                                     | Unknown          |
 | `+0x264`, `+0x26C`, `+0x274`           | `f64`        | 0.6, 0.02 and 0.005. Identities not established                                                                                                                                                                                                                                                                       | Unknown          |
+| `+0x27C` to `+0x28F`                   | mixed        | Differs by layout. In the `0x290` struct: a `u32` (2,920,000 in year A, 3,000,000 in year B), a zero `u32`, an `f64` 0.025 at `+0x284` and a `u32` 300 at `+0x28C`. In the `0x2F8` struct: five `u32`, 100,000, 200,000, 100,000, 100,000 and 100,000. Identities not established                                     | Unknown          |
 | `+0x290` to `+0x2A0`                   | 5 × `u32`    | Standard deduction in cents, in the order single, joint, separate, head of household, widow(er). 2024: 1,460,000, 2,920,000, 1,460,000, 2,190,000, 2,920,000. 2025: 1,575,000, 3,150,000, 1,575,000, 2,362,500, 3,150,000                                                                                             | Probable order   |
 | `+0x2A4` to `+0x2B8`                   | mixed        | Zero, an `f64` 0.025 at `+0x2A8`, 300 at `+0x2B0`, then 1,000,000 at `+0x2B4` (4,000,000 in year B) and 1,000,000 at `+0x2B8`. Identities not established                                                                                                                                                             | Unknown          |
 | `+0x2BC` to `+0x2F7`                   | mixed        | Zero in year A. Year B holds an `f64` 0.6 at `+0x2C0` and dollar amounts, including 6,000 and 12,000, then 75,000 and 150,000. Those are published 2025 senior-deduction figures, so the identities are a guess                                                                                                       | Unknown (year B) |
@@ -404,7 +417,8 @@ so that block differs in kind.
 
 ### What the files from real use contain
 
-Counts only, no values.
+Counts only, no values. These describe the older files, before Tax Planner was
+used.
 
 - Stamp `0x20242501`.
 - Cases 0, 1 and 2: 283 cells each, 279 zero and 4 nonzero (the next-pay

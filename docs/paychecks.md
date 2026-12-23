@@ -59,8 +59,9 @@ The same type field appears on the split lines of paycheck register rows
 type is neither 0 nor 5. Lines sort by type, then target. Types 7 to 15 are not
 seen.
 
-Targets of other types resolve through the `0x080` catalog as categories,
-except where noted.
+A line's target at `+0x00` is a handle in the `0x080` catalog. It names a
+category, except on the line types whose Target column includes an account,
+where it can name an account instead.
 
 ## Year-to-date amounts (`0x0ee`)
 

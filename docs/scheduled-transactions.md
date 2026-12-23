@@ -84,7 +84,7 @@ transaction date field holds the next due date. The row has these fields:
 | `+0x5F` |     4 | Flags. Bit 0 means the schedule has split lines, but it is not set on stored schedules. Use the `0x100` line count instead |
 | `+0x63` |     4 | Payee string ID ([string pool](strings.md))                                                                                |
 | `+0x67` |     4 | Memo string ID, 0 = none                                                                                                   |
-| `+0x85` |     2 | `0xFFFF` on schedules with no security                                                                                     |
+| `+0x85` |     2 | `0xFFFF` on schedules with no security. The low half of the 4-byte security reference on register rows                     |
 | `+0x91` |     2 | Investment action code, nonzero on investment schedules                                                                    |
 
 Other register-row fields are not mapped for schedules.
