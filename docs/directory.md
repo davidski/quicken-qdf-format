@@ -16,7 +16,7 @@ to the page that covers it.
 | `.QPH`      | stream  | Security price history                                  | [securities](securities.md#price-history-qph)                            |
 | `.QTX`      | stream  | Tax Planner scenarios: cell arrays and tax-rate structs | [container](container.md#tax-planner-qtx)                                |
 | `Attach`    | storage | Attachment files under `Attach/Txn/<%08X ref>/`         | [transaction annotations](transaction-annotations.md#attachment-streams) |
-| `KMS`       | storage | Sign-in storage, named after AWS KMS                    | [container](container.md#streams)                                        |
+| `KMS`       | storage | AWS KMS-related key-management section                  | [container](container.md#streams)                                        |
 | `KMS/KRBDP` | stream  | AWS KMS metadata, including the Quicken Cloud user ID   | [sign-in](sign-in.md)                                                    |
 | `KMS/KUN`   | stream  | Quicken ID sign-in email                                | [sign-in](sign-in.md)                                                    |
 
