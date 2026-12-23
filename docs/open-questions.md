@@ -1,6 +1,6 @@
 # Open questions
 
-Unresolved points, grouped by page. Each page links here.
+Unresolved points, grouped by page. Each page links to its heading here.
 
 ## [Container](container.md)
 
@@ -80,8 +80,7 @@ Unresolved points, grouped by page. Each page links here.
 ## [Securities](securities.md)
 
 - Unknown `0x0f2` bytes: `+0x104`, `+0x116`, `+0x126` to `+0x12D` and
-  `+0x146` to `+0x165`.
-  Whether the older asset mix at `+0xF4` is ever
+  `+0x146` to `+0x165`. Whether the older asset mix at `+0xF4` is ever
   rewritten, and what it holds on an option.
 - Coupon rate, yield and back load: no file seen has a nonzero value.
 - Where the `.QPH` price types 0, 30, 40 and 50 at `+0x08` come from, and which
@@ -129,7 +128,7 @@ Unresolved points, grouped by page. Each page links here.
 ## [Scheduled and memorized transactions](scheduled-transactions.md)
 
 - What the 74 bytes of `0x0fe` and the 30-byte `0x101` lines held in the older
-  format. They are zero in files seen.
+  format. Those bytes are zero in files seen.
 - What sets `0x105` `+0x20` to 1 (it behaves as 0), the `+0xF4` status byte,
   the online bill flag bits, and the unnamed bytes of the frequency block.
 - Which `0x105` `+0x66` bits other than 6 to 10, 12, 13 and 14 are used.

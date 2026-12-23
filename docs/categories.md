@@ -29,12 +29,12 @@ Zero means no group. The layout and the group names used by budgets are in
 
 ## Category type
 
-The type at `+0x04` (its catalog family) is 0 for income and 1 for expense. Quicken's default
-income categories, such as Salary and Interest Inc, hold 0, and the expense
-defaults hold 1. On a top-level category it always equals the low nibble of
-`+0x2A9`. A sub-category repeats its top-level category's type at `+0x04`,
-while its `+0x2A9` low nibble is 2. So `+0x04` alone gives the type of every
-category.
+The type at `+0x04` (its catalog family) is 0 for income and 1 for expense.
+Quicken's default income categories, such as Salary and Interest Inc, hold 0,
+and the expense defaults hold 1. On a top-level category it always equals the
+low nibble of `+0x2A9`. A sub-category repeats its top-level category's type at
+`+0x04`, while its `+0x2A9` low nibble is 2. So `+0x04` alone gives the type of
+every category.
 
 Value 2 is also valid but has not been seen. Other values are invalid. One
 file seen had a single record with type 3 and a generated name of the form
@@ -46,13 +46,13 @@ category has `+0x04` = 0 and `+0x2A9` = `0x20`.
 
 ## New sub-categories
 
-A new sub-category takes `+0x04` and the group key from its parent, `+0x2A9`
-2 (`0x22` with a tax line), `+0x2AA` its depth and a description string. When
-a category gets its first sub-categories, its `+0x2AC` becomes 2 and Quicken
-adds a hidden placeholder sub-category named `ZZZZZ` after them, with `+0x2AC`
-4 and the parent's description. Every category with sub-categories in the
-files seen has one. Bytes `+0x336` to `+0x33A` vary, and are zero on some new
-categories (meaning unknown).
+A new sub-category copies `+0x04` and the group key from its parent. Its
+`+0x2A9` is 2 (`0x22` with a tax line), its `+0x2AA` is its depth, and it gets a
+description string. When a category gets its first sub-categories, its `+0x2AC`
+becomes 2 and Quicken adds a hidden placeholder sub-category named `ZZZZZ` after
+them, with `+0x2AC` 4 and the parent's description. Every category with
+sub-categories in the files seen has one. Bytes `+0x336` to `+0x33A` vary, and
+are zero on some new categories (meaning unknown).
 
 ## Internal categories
 

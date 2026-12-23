@@ -3,6 +3,8 @@
 A budget is one `0x144` header plus one `0x14b` record for each budget year.
 Integers are little-endian. Amounts are signed 64-bit cents.
 
+These record types make up a budget:
+
 | Type    | Role                                                |
 | ------- | --------------------------------------------------- |
 | `0x144` | Budget header                                       |
@@ -15,7 +17,7 @@ Integers are little-endian. Amounts are signed 64-bit cents.
 
 ## Header (`0x144`)
 
-Base size 256 bytes.
+The base size is 256 bytes. The header holds these fields:
 
 |  Offset | Width | Meaning                            |
 | ------: | ----: | ---------------------------------- |
@@ -24,15 +26,15 @@ Base size 256 bytes.
 
 ## Budget year (`0x14b`)
 
-Variable length. The 512-byte item size in the [directory](directory.md) is the
-year header plus one item, the shortest a record with any items can be. The
-full record is:
+The record length varies. The 512-byte item size in the
+[directory](directory.md) is the year header plus one item, which is the
+shortest a record with any items can be. The full record is:
 
 ```text
 256-byte year header + item_count × 256-byte items
 ```
 
-Year header:
+The year header has these fields:
 
 |  Offset | Width | Meaning                                                              |
 | ------: | ----: | -------------------------------------------------------------------- |
@@ -41,7 +43,7 @@ Year header:
 | `+0x08` |     4 | Date: day `u8`, month `u8`, year − 1900 `u16`; January 1 of the year |
 | `+0x0C` |     2 | Item count                                                           |
 
-Item *i* starts at `0x100 + i × 0x100`:
+Item *i* starts at `0x100 + i × 0x100`. Each item has these fields:
 
 |  Offset | Width | Meaning                                                               |
 | ------: | ----: | --------------------------------------------------------------------- |
@@ -52,9 +54,9 @@ Item *i* starts at `0x100 + i × 0x100`:
 | `+0xE0` |     1 | Target kind (below)                                                   |
 | `+0xE1` |     4 | Group ID: own ID on group rows, else the parent group                 |
 
-Flags:
+The flags are:
 
-| Bit      | Meaning                                                                                                                        |
+| Value    | Meaning                                                                                                                        |
 | -------- | ------------------------------------------------------------------------------------------------------------------------------ |
 | `0x0001` | Group row                                                                                                                      |
 | `0x0002` | Income-direction marker on an account target: set on every kind `0x01` (transfer in) item, clear on kind `0x02` (transfer out) |
@@ -68,11 +70,11 @@ Flags:
 | `0x2000` | Seen only with `0x0800`; meaning unknown                                                                                       |
 | `0x8000` | Parent's own remainder row ("Everything Else")                                                                                 |
 
-Bit `0x0008` is unknown. It is seen on parent rows. Parent and child category
-rows can both be present, so do not sum every row.
+Bit `0x0008` is unknown. It appears on parent rows. Parent and child category
+rows can both be present, so don't sum every row.
 
 Group rows hold zero in both monthly arrays in every file seen. They carry no
-budget of their own: a group's total comes from its items, following the parent
+budget of their own. A group's total comes from its items, under the parent
 rules below.
 
 Amounts carry the cash-flow sign. Outflows (expense categories, transfers out,
@@ -93,6 +95,8 @@ A parent category's rows share its target ID and group ID:
 The Other and remainder rows are separate budget lines, and either can be
 budgeted. Match the remainder by both target ID and group ID, because a
 category can have rows in more than one group.
+
+Use the set bits of the parent and remainder rows to find the parent's budget:
 
 | Parent `0x0010` | Remainder `0x0010` | Parent's budget                                                                                                      |
 | --------------- | ------------------ | -------------------------------------------------------------------------------------------------------------------- |
@@ -130,8 +134,8 @@ for the paycheck, loan and savings-goal groups, else 0. Loan targets are
 described in [loans](loans.md).
 
 A row written before the target-kind byte existed can carry `0x10` for a
-category that has since been deleted. Kind `0x10` alone does not prove a
-paycheck target: check that a `0x0c6` record has that ID.
+category that has since been deleted. Kind `0x10` alone doesn't prove a
+paycheck target. Check that a `0x0c6` record has that ID.
 
 ## Group names
 
@@ -157,10 +161,10 @@ A kind-0 group ID with no `0x146` record is a deleted category group. Its
 name was not found anywhere in the files seen.
 
 To name a non-group item's group, find the group row with the same `+0xE1` in
-the same budget year and use that row's kind. Within a year each group ID has
-one group row. Do not look the ID up in `0x146` first: because the built-in
-groups' IDs move, an older year's paycheck or loan group can have the ID of a
-category group created later. An item with group ID 0 has no group.
+the same budget year and use that row's kind. Within a year, each group ID has
+one group row. Don't look the ID up in `0x146` first. The built-in groups' IDs
+move, so an older year's paycheck or loan group can have the ID of a category
+group created later. An item with group ID 0 has no group.
 
 Group membership is stored per year. A category item's `+0xE1` is normally
 its category's current group (`0x080 +0x32A`, see
@@ -172,9 +176,9 @@ Group rows appear to be stored in alphabetical order of their names
 
 ### Category group (`0x146`)
 
-Item size 84 bytes. One record per user-defined category group. Type `0x07f`
-is the [tag catalog](tags.md), not category groups. The two ID ranges
-overlap only by numbering.
+Each record is 84 bytes and holds one user-defined category group. Type
+`0x07f` is the [tag catalog](tags.md), not category groups, so the two ID
+ranges share numbers only by coincidence.
 
 |  Offset | Width | Meaning                                                          |
 | ------: | ----: | ---------------------------------------------------------------- |
@@ -183,50 +187,49 @@ overlap only by numbering.
 | `+0x08` |    41 | Name, Windows-1252, NUL-terminated                               |
 | `+0x31` |     4 | Flags; bits 0–1 give the group's income/expense mix (unverified) |
 
-IDs are not dense: deleted groups leave gaps.
+IDs are not dense. Deleted groups leave gaps.
 
 ## Historical budget maintenance
 
-A budget year (`0x14b`) can retain items whose targets are missing from the
+A budget year (`0x14b`) can keep items whose targets are missing from the
 current catalog or paycheck definitions. Those items can still carry nonzero
 monthly amounts.
 
-Quicken can rewrite the item lists of
-historical years. In files seen, several years had different item lists after
-the user viewed budgets and closed the file without editing the budgets. The
-unmatched items were gone, and some of their monthly amount patterns had no
-exact match in the new lists.
+Quicken can rewrite the item lists of historical years. In the files seen,
+several years had different item lists after budgets were viewed and the file
+was closed without edits. The unmatched items were gone, and some of their
+monthly amount patterns had no exact match in the new lists.
 
-Comparing earlier and later copies of a data file showed that most year records
-in both budgets had been rewritten to one shared item list, and every year in
-the later copy held the same list. Items missing from the current list are
-dropped, and the new list's items are added. Retained items keep their flags,
-and nearly all keep their amounts. Which action triggers the rewrite is
-unknown. The new lists alone cannot establish whether Quicken preserved the
-amounts under other targets.
+In both budgets seen, most year records had been rewritten to one shared item
+list, and every year in the later copy held that same list. Items missing from
+the current list are dropped, and the new list's items are added. Retained
+items keep their flags, and nearly all keep their amounts. The action that
+triggers the rewrite is unknown. The item lists alone can't show whether
+Quicken kept the amounts under other targets.
 
 ## New budget
 
 Creating a budget adds these records. Only `0x14b` uses linked slots.
 
-| Type    | Records          | Content                                                       |
-| ------- | ---------------- | ------------------------------------------------------------- |
-| `0x144` | One              | Header; see below                                             |
-| `0x14b` | One per year     | The full item table, linked slots of 4,056 bytes plus a tail  |
-| `0x178` | One, 57 bytes    | Budget name record; see below                                 |
-| `0x156` | One              | Client ID, class 9, reference = budget ID                     |
-| `0x096` | One              | Link to the `0x144` record                                    |
+| Type    | Records       | Content                                                      |
+| ------- | ------------- | ------------------------------------------------------------ |
+| `0x144` | One           | Header; see below                                            |
+| `0x14b` | One per year  | The full item table, linked slots of 4,056 bytes plus a tail |
+| `0x178` | One, 57 bytes | Budget name record; see below                                |
+| `0x156` | One           | Client ID, class 9, reference = budget ID                    |
+| `0x096` | One           | Link to the `0x144` record                                   |
 
-For a type with no records, the first key is 1 and the type's next key becomes 2.
+For a type with no records, the first key is 1, and the type's next key becomes
+2.
 
-Header fields after the name: `+0x6E` `u16` (`0x0C84` in the one sample,
-meaning unknown), `+0x76` date of January 1 of the earliest year, `+0x7A` byte 1
-(meaning unknown).
+After the name, the header holds these fields: `+0x6E` `u16` (`0x0C84` in the
+one sample, meaning unknown), `+0x76` date of January 1 of the earliest year,
+and `+0x7A` byte 1 (meaning unknown).
 
-Year header `+0x0E`: save date (4 bytes, as `+0x08`) then second, minute and
-hour bytes.
+The year header at `+0x0E` holds the save date (4 bytes, in the same format as
+`+0x08`), then the second, minute and hour bytes.
 
-`0x178`:
+The budget name record (`0x178`) has these fields:
 
 |  Offset | Width | Meaning                            |
 | ------: | ----: | ---------------------------------- |
@@ -242,8 +245,8 @@ Every year of a new budget holds the same list, in this order:
 1. Income categories (catalog family 0), then expense categories (family 1),
    each sorted by path, case-insensitively, compared one path component at a
    time. A category with subcategories gets three rows: parent (`0x0120`),
-   Other (`0x0300`) and remainder (`0x8100`). Others get flags 0. Income rows
-   add `0x1000`. Group ID: the category's group.
+   Other (`0x0300`) and remainder (`0x8100`). Every other category row
+   gets flags 0. Income rows add `0x1000`. Group ID: the category's group.
 2. Two rows per account, sorted by account family then name: transfer in
    (kind 1, flags `0x1002`) and transfer out (kind 2, flags 0). The hidden
    bill-presentment account is left out.
@@ -260,8 +263,8 @@ Its meaning is unknown.
 
 ## Notes (`0x172`)
 
-One 70-byte record per budget note, attached to one category cell of one
-budget month. Status: **confirmed**.
+Each record is 70 bytes and holds one budget note, attached to one category
+cell of one budget month. Status: **confirmed**.
 
 |  Offset | Width | Meaning                                              |
 | ------: | ----: | ---------------------------------------------------- |
@@ -273,8 +276,8 @@ budget month. Status: **confirmed**.
 | `+0x14` |    50 | Zero in every record seen                            |
 
 The budget year gives both the budget (its `+0x04` budget ID) and the calendar
-year, so a note needs no budget ID of its own. In the [example](#example) below, a
-note on category 4210 in the January 2025 cell has `+0x04` = 4210, `+0x08` =
+year, so a note needs no budget ID of its own. In the [example](#example) below,
+a note on category 4210 in the January 2025 cell has `+0x04` = 4210, `+0x08` =
 120 and `+0x0C` = 0.
 
 ## Example

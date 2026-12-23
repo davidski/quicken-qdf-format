@@ -83,9 +83,12 @@ walkthrough, see
 
 ## Behavior and data integrity
 
-- [Historical budget items](docs/budgets.md#historical-budget-maintenance) can disappear without an explicit budget edit.
-- [Scheduled transactions](docs/scheduled-transactions.md#schedule-link-maintenance) can lose their link to an entered transaction during a read.
-- [Budget target IDs](docs/budgets.md#target-kind) can identify different objects depending on the target kind.
+- [Historical budget items](docs/budgets.md#historical-budget-maintenance)
+  can disappear without an explicit budget edit.
+- [Scheduled transactions](docs/scheduled-transactions.md#schedule-link-maintenance)
+  can lose their link to an entered transaction during a read.
+- [Budget target IDs](docs/budgets.md#target-kind) can identify different
+  objects depending on the target kind.
 
 ## License
 

@@ -17,7 +17,8 @@ and `0x14e` records. In a `0x14d` record, `+0x00` holds the attachment ID and
 `+0x008` holds the transaction ref.
 
 Integers are little-endian. Text is Windows-1252, NUL-terminated. A date is
-4 bytes: day `u8`, month `u8`, year − 1900 `u16` (see [data types](data-types.md)).
+4 bytes: day `u8`, month `u8`, year − 1900 `u16` (see
+[data types](data-types.md)).
 
 Follow-up alerts set in the notes-and-flags dialog are stored outside the
 `.QDF` file.
@@ -55,6 +56,8 @@ which is Red.
 
 ### Flag color
 
+The `+0x0C` field holds one of these colors:
+
 | Value | Color  | Status     |
 | ----: | ------ | ---------- |
 |     0 | Red    | unverified |
@@ -75,7 +78,7 @@ One record per transaction with attachments, in 128-byte (`0x80`) slots. Types
 | `+0x04`     | 4    | Attachment count *n*         |
 | `+0x80 × i` | 128  | Entry *i*, for *i* = 1..*n*  |
 
-Entry:
+Each entry has these fields:
 
 | Offset  | Size | Field                                                                                            |
 | ------- | ---- | ------------------------------------------------------------------------------------------------ |
@@ -104,7 +107,7 @@ Fixed size 1,536 bytes (`0x600`).
 
 There is no MIME type field, only the extension string.
 
-Attach type values. Each value also selects the stored file-name prefix:
+Each attach type value also selects the stored file-name prefix:
 
 | Value | Prefix    | Meaning      |
 | ----: | --------- | ------------ |
@@ -118,9 +121,9 @@ Attach type values. Each value also selects the stored file-name prefix:
 
 ## Attachment streams
 
-Attachment bytes are inside the data file, one [CFB](container.md) stream per
-attachment under the `Attach` storage. The stored path's leading `...\` is the
-container root, so the stream path is:
+Attachment bytes are inside the data file, one stream per attachment under
+the `Attach` storage of the CFB container (see [container](container.md)). The
+stored path's leading `...\` is the container root, so the stream path is:
 
 ```text
 Attach/Txn/<%08X ref>/<prefix><MMDDYYYY>_<n>.<ext>

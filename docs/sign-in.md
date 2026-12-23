@@ -7,7 +7,8 @@ classify a record by where it is stored, not by its value.
 ## Quicken ID
 
 The Quicken ID is the sign-in email. A numeric Quicken Cloud user ID
-(`qcsUserId`, a decimal number that fits 64 bits) is stored with it.
+(`qcsUserId`, a decimal number that fits 64 bits) is stored with it. The
+table below shows where each field is stored.
 
 | Where                                  | Fields                                                                                                                                                                   | Encoding                                          |
 | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------- |
@@ -86,10 +87,11 @@ Build 27.1.68.31 stored institution login items as type `0x16a`. Build
 
 ## Profile names (`0x0f0`)
 
-Type `0x0f0` is one 5,312-byte record (key 1) that holds the answers to
+Type `0x0f0` is one 5,312-byte record (key 1). It holds the answers to
 Quicken's setup questions: the user's and spouse's names and birth dates, the
-number of children and whether the user owns a home, rental property or
-business. Text is NUL-padded ASCII. Status: **confirmed** for the fields below.
+number of children, and whether the user owns a home, rental property or
+business. Text is NUL-padded ASCII. Confidence: **Confirmed** for the fields
+below.
 
 |   Offset | Meaning                                                                         |
 | -------: | ------------------------------------------------------------------------------- |
@@ -110,8 +112,8 @@ answer is stored.
 ## Customer profile (`0x05d`)
 
 A tagged property store, one value per record. The item size, 270 bytes, is
-the maximum: records are 14 bytes plus the value. Status: **confirmed** for the
-layout, **probable** for the tag meanings.
+the maximum: records are 14 bytes plus the value. Confidence: **Confirmed** for
+the layout and **Probable** for the tag meanings.
 
 |  Offset | Width | Meaning                                                |
 | ------: | ----: | ------------------------------------------------------ |
@@ -138,8 +140,8 @@ The values are personal data.
 
 ## Sign-in token (`0x097`)
 
-One record holding a copy of the Quicken.com sign-in token. Status:
-**probable**. The 9-byte item size covers the header only.
+One record holding a copy of the Quicken.com sign-in token. Confidence:
+**Probable**. The 9-byte item size covers the header only.
 
 |  Offset | Width | Meaning                       |
 | ------: | ----: | ----------------------------- |

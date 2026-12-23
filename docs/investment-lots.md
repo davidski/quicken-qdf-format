@@ -10,7 +10,7 @@ transactions and are calculated as needed.
 Type `0x0f9` is a 248-byte associated record of an acquisition transaction
 in `0x0f7`. Its key is the acquisition register reference and a sequence
 number. A `0x0f7` acquisition record has lot assignments when the `u32` at
-`+0x5F` has bit `0x10000` set.
+`+0x5F` has bit `0x10000` set. The `0x0f9` record has this layout:
 
 | Offset  | Width         | Meaning                                            |
 | ------- | ------------- | -------------------------------------------------- |

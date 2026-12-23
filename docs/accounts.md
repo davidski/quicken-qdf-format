@@ -52,8 +52,10 @@ see [categories](categories.md).
 
 Interpret the subtype only within its family. For example, subtype 5 means
 vehicle for an asset and identifies an internal account for investments.
+The Value column is the family number. Families 6 to 8 have their subtypes in
+the sections that follow.
 
-| Family | Meaning     | Selected subtypes                               |
+|  Value | Meaning     | Selected subtypes                               |
 | -----: | ----------- | ----------------------------------------------- |
 |      3 | Banking     | 1 savings, any other value checking             |
 |      4 | Credit card |                                                 |
@@ -70,7 +72,7 @@ checking.
 
 Family 6 subtypes:
 
-| Subtype | Meaning                                                    |
+|   Value | Meaning                                                    |
 | ------: | ---------------------------------------------------------- |
 |       0 | Other asset                                                |
 |       1 | Customer invoices (accounts receivable)                    |
@@ -81,13 +83,14 @@ Family 6 subtypes:
 |  10, 11 | Tax-advantaged spending account, such as an FSA (not 401k) |
 
 Customer invoice and estimate accounts belong to the business edition. Files
-seen contain none of them and no subtype 11, and use subtype 10 for FSAs.
+seen contain none of those accounts, have no subtype 11, and use subtype 10
+for FSAs.
 
 ### Liabilities
 
 Family 7 subtypes:
 
-| Subtype | Meaning                            |
+|   Value | Meaning                            |
 | ------: | ---------------------------------- |
 |       0 | Loan or other liability            |
 |       1 | Vendor invoices (accounts payable) |
@@ -100,7 +103,9 @@ and files seen contain none.
 
 ### Investments
 
-| Subtype | Meaning                                                   |
+Family 8 subtypes:
+
+|   Value | Meaning                                                   |
 | ------: | --------------------------------------------------------- |
 |       0 | Brokerage (also shown for 4 to 7 and for values above 12) |
 |       1 | 401(k), Roth 401(k) or 403(b)                             |
@@ -114,9 +119,9 @@ Files seen contain no DRIP, 529 or subtype 9 to 12 accounts.
 
 Single mutual fund status is an independent flag. An account can have
 subtype 2 and this flag set (see [account flags](#account-flags)). Preserve
-both fields. To match Quicken's IRA test, require family 8, subtype 2 and the
-single mutual fund flag not set (`+0x42` bit `0x10` is 0). The 401(k) test
-requires family 8 and subtype 1.
+both fields. To identify an IRA the way Quicken does, require family 8,
+subtype 2 and the single mutual fund flag not set (`+0x42` bit `0x10` is 0).
+To identify a 401(k), require family 8 and subtype 1.
 
 ### IRA designation
 
@@ -149,8 +154,8 @@ names are translated text.
 
 Quicken creates the bill presentment placeholder when it first needs it, and
 reuses an existing account of type 7 with subtype 2. It creates the broken
-transfer account the same way, with subtype 1. Validate and Repair is one
-thing that creates it: it points transfers whose other leg is missing at it.
+transfer account the same way, with subtype 1. Validate and Repair also
+creates it: it points transfers whose other leg is missing at it.
 
 ## Account flags
 
@@ -181,7 +186,7 @@ account's display options and decides where the account appears in the
 account bar. It follows the section code at `0x0a3` `+0xBC`, not the
 tax-deferred flag or the subtype. Investment accounts have use 3 at `+0xBA`.
 
-| Section | Intent     |
+|   Value | Intent     |
 | ------: | ---------- |
 |       4 | Investment |
 |       5 | Retirement |
@@ -259,7 +264,8 @@ still in progress.
 | `+0x78` |     8 | Investment accounts only; 0 in files seen                                                                                      |
 
 After the user finishes a reconciliation (Finish), `+0x60` and `+0x64` each
-move forward one calendar month and the two amounts reset to 0. Until then they
+move forward one calendar month. The two amounts (`+0x28` and `+0x38`)
+reset to 0. Until then they
 hold the day of the reconcile. With nothing entered, both default to the
 statement ending date. Credit cards leave both at 0. The category and option
 fields at `+0x30` to `+0x5A` are likely readings. Bytes from `+0x80` are
@@ -455,13 +461,18 @@ A new loan is described in [loans](loans.md#a-new-loan).
 ### Fields of a new account
 
 Each record of a new account is zero except for the fields below, for every
-kind seen. `0x080`: the key (the handle), the family at `+0x04` and again at
-`+0x2A9`, the name at `+0x05`, and u32 7 at `+0x32A` and `+0x32E`. `0x0a7`:
-the key, the creation time, 10 random bytes and u16 `0xABCD` at `+0x12`.
-`0x0a3` holds its key, handle, name string ID and totals, and the fields in
-the table. Values are as Quicken writes them when it creates the account. The
-table gives a new savings account's values, and the last column lists the kinds
-that start with a different value. A blank cell means all kinds match.
+kind seen:
+
+- `0x080`: the key (the handle), the family at `+0x04` and again at `+0x2A9`,
+  the name at `+0x05`, and u32 7 at `+0x32A` and `+0x32E`.
+- `0x0a7`: the key, the creation time, 10 random bytes and u16 `0xABCD` at
+  `+0x12`.
+- `0x0a3`: its key, handle, name string ID and totals, and the fields in the
+  table below.
+
+Values are as Quicken writes them when it creates the account. The table gives
+a new savings account's values. Its last column lists the kinds that start with
+a different value. A blank cell means all kinds match.
 
 | Offset   | Width | Initial value (savings) | Other kinds, where different                                    |
 | -------- | ----- | ----------------------- | --------------------------------------------------------------- |
@@ -498,7 +509,7 @@ designation at `+0xB8` (1 Traditional, 2 Roth), and 9 name uses.
 Clicking OK in Account Details sets `0x0a3` `+0x41` to 1, clears `+0x67`,
 writes the current date to `+0xCE` and `+0xD2`, and creates an `0x0a8` record
 for the account, zero apart from its key. A brokerage gets no `0x0a8`. Account
-Details there also clears `0x0a3` `+0x108`. On an IRA, viewing Account Details
+Details also clears `0x0a3` `+0x108`. On an IRA, viewing Account Details
 creates the `0x0a8`.
 
 ## Open questions

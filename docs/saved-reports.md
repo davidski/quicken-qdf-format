@@ -5,8 +5,8 @@ little-endian, and fields marked "word" are `u16`.
 
 ## Record
 
-Variable length. The 466-byte (`0x1d2`) item size is a minimum, and `+0x14` holds
-the full size.
+The record length varies. The 466-byte (`0x1d2`) item size is a minimum, and
+`+0x14` holds the full size.
 
 ### Storage
 
@@ -16,7 +16,7 @@ the full size.
   entry length equals `+0x14`.
 - The type's [index leaves](record-index.md#index-leaves-kind-8) use 12-byte
   entries, so there are no sequence versions. No other record type is keyed to
-  `0x120`. The filters are inline.
+  `0x120`. The filters are stored inline.
 - Reports are listed in ascending report ID (`+0x00`). IDs are sparse. A
   report that is deleted and saved again gets a new ID, and the old ID is not
   reused.
@@ -30,6 +30,8 @@ saved report
 
 ### Header
 
+The header is 120 bytes (`0x78`). Its fields are:
+
 |  Offset | Meaning                                                |
 | ------: | ------------------------------------------------------ |
 | `+0x00` | Report ID                                              |
@@ -42,12 +44,12 @@ saved report
 | `+0x20` | Window rectangle: left, top, right, bottom (4 × `u32`) |
 | `+0x3C` | Next account record ID at save time                    |
 
-`+0x3C` is the record ID Quicken would have assigned next when the report was
-saved. Accounts with an ID at or above it were created later. Viewed as saved,
-an account selection never includes them. `+0x04` is the same mark for the
-account and category catalog: categories with a handle at or above it were
-created after the report was saved. `+0x08` and `+0x0C` are the same marks
-for tags and securities.
+`+0x3C` is the record ID that Quicken would have assigned next when the report
+was saved. Accounts with an ID at or above it were created later. Viewed as
+saved, an account selection never includes them. `+0x04` holds the same kind of
+mark for the account and category catalog: categories with a handle at or above
+it were created after the report was saved. `+0x08` and `+0x0C` hold the same
+marks for tags and securities.
 
 When the report is opened, items at or above these marks are listed as new
 items in the saved-report alert. Categories carrying certain flags at `+0x2AB`
@@ -62,7 +64,7 @@ reports, 3 on investing reports and 7 on net worth and balance reports
 
 ### Component
 
-Component *i* starts at `0x78 + i × 0x15A`.
+Component *i* starts at `0x78 + i × 0x15A`. Each component has these fields:
 
 |   Offset | Meaning                                                                                                                                   |
 | -------: | ----------------------------------------------------------------------------------------------------------------------------------------- |
@@ -89,44 +91,44 @@ Component *i* starts at `0x78 + i × 0x15A`.
 | `+0x112` | Filter block size                                                                                                                         |
 | `+0x116` | Saved expand/collapse state ID (0 or `0xFFFFFFFF` = none)                                                                                 |
 
-Report types (`+0x46`). A second name in brackets is an alternative title for
-the same type.
+Report types (`+0x46`) are listed below. A name in parentheses is an
+alternative title for the same type.
 
-| Type | Name                                         |   Type | Name                                              |
-| ---: | -------------------------------------------- | -----: | ------------------------------------------------- |
-|    1 | Net Worth                                    |     28 | Project/Job by Project                            |
-|    2 | Account Balances                             |     29 | Income and Expense by Category                    |
-|    3 | Balance Sheet                                |     30 | Investment Asset Allocation                       |
-|    4 | Transaction                                  |     31 | Portfolio Value and Cost Basis                    |
-|    5 | Tax Summary                                  |     32 | Spending by Category                              |
-|    6 | Tax Schedule                                 | 34, 35 | VAT Detail, VAT Summary                           |
-|    7 | Itemized Categories                          |     36 | Schedule A-Itemized Deduction                     |
-|    8 | Missing Checks                               |     37 | Schedule B-Interest and Dividends                 |
-|    9 | Investment Transactions                      |     38 | Schedule D-Capital Gains and Losses               |
-|   10 | Portfolio Value                              |     39 | GST/PST                                           |
-|   11 | Capital Gains                                |     40 | Investing Activity                                |
-|   12 | Investment Income                            |     42 | Spending by Payee                                 |
-|   13 | Cash Flow                                    |     43 | Income and Expense by Payee                       |
-|   14 | Summary (menu: Banking Summary)              |     44 | Income and Expense Comparison by Payee            |
-|   15 | Profit and Loss Statement                    |     45 | Current Spending vs. Average Spending by Payee    |
-|   16 | Project/Job by Business Tag                  |     46 | Current Spending vs. Average Spending by Category |
-|   17 | Payroll                                      |     47 | Itemized Payees                                   |
-|   18 | Accounts Receivable (Uncleared transactions) |     52 | Schedule E                                        |
-|   19 | Accounts Payable (Unprinted checks)          |     53 | Cash Flow (business)                              |
-|   20 | Current Budget                               |     54 | Cash Flow Comparison (business)                   |
-|   21 | Historical Budget                            |     55 | Itemized Tags                                     |
-|   22 | Investment Performance                       |     56 | Maturity Dates for Bonds and CDs                  |
-|   23 | Cash Flow Comparison                         |     57 | Maximum Account Balances (FBAR)                   |
-|   24 | Income and Expense Comparison by Category    |     58 | Investment Partnership Report                     |
-|   25 | Profit and Loss Comparison                   |     59 | Income by Security                                |
-|   26 | Tax Schedule (for export to TurboTax)        |     62 | Tax Loss Harvesting Report                        |
-|   27 | Schedule C                                   |        |                                                   |
+| Value | Name                                         |  Value | Name                                              |
+| ----: | -------------------------------------------- | -----: | ------------------------------------------------- |
+|     1 | Net Worth                                    |     28 | Project/Job by Project                            |
+|     2 | Account Balances                             |     29 | Income and Expense by Category                    |
+|     3 | Balance Sheet                                |     30 | Investment Asset Allocation                       |
+|     4 | Transaction                                  |     31 | Portfolio Value and Cost Basis                    |
+|     5 | Tax Summary                                  |     32 | Spending by Category                              |
+|     6 | Tax Schedule                                 | 34, 35 | VAT Detail, VAT Summary                           |
+|     7 | Itemized Categories                          |     36 | Schedule A-Itemized Deduction                     |
+|     8 | Missing Checks                               |     37 | Schedule B-Interest and Dividends                 |
+|     9 | Investment Transactions                      |     38 | Schedule D-Capital Gains and Losses               |
+|    10 | Portfolio Value                              |     39 | GST/PST                                           |
+|    11 | Capital Gains                                |     40 | Investing Activity                                |
+|    12 | Investment Income                            |     42 | Spending by Payee                                 |
+|    13 | Cash Flow                                    |     43 | Income and Expense by Payee                       |
+|    14 | Summary (menu: Banking Summary)              |     44 | Income and Expense Comparison by Payee            |
+|    15 | Profit and Loss Statement                    |     45 | Current Spending vs. Average Spending by Payee    |
+|    16 | Project/Job by Business Tag                  |     46 | Current Spending vs. Average Spending by Category |
+|    17 | Payroll                                      |     47 | Itemized Payees                                   |
+|    18 | Accounts Receivable (Uncleared transactions) |     52 | Schedule E                                        |
+|    19 | Accounts Payable (Unprinted checks)          |     53 | Cash Flow (business)                              |
+|    20 | Current Budget                               |     54 | Cash Flow Comparison (business)                   |
+|    21 | Historical Budget                            |     55 | Itemized Tags                                     |
+|    22 | Investment Performance                       |     56 | Maturity Dates for Bonds and CDs                  |
+|    23 | Cash Flow Comparison                         |     57 | Maximum Account Balances (FBAR)                   |
+|    24 | Income and Expense Comparison by Category    |     58 | Investment Partnership Report                     |
+|    25 | Profit and Loss Comparison                   |     59 | Income by Security                                |
+|    26 | Tax Schedule (for export to TurboTax)        |     62 | Tax Loss Harvesting Report                        |
+|    27 | Schedule C                                   |        |                                                   |
 
 Valid types are 1 to 63. Types 33, 41, 48 to 51, 60, 61 and 63 have no known
 name. An Investment Performance definition uses the 409-byte filter block with
 an account group and empty category and tag groups.
 
-Date-range codes:
+Date-range codes (`+0x52`) are:
 
 |    Value | Range                            |
 | -------: | -------------------------------- |
@@ -148,7 +150,9 @@ The Cents (no rounding) checkbox is bit 0 of `+0x76` on every report type.
 The per-type settings block starts at `+0x92`, and its layout depends on the
 report type. It ends in a `u16` column-visibility mask followed by one `u32`
 column width per column, in character units. A clear mask bit hides that
-column: `0xDFFF` over 14 columns shows 13.
+column. For example, `0xDFFF` over 14 columns shows 13.
+
+The column mask is at these offsets:
 
 | Report type               | Mask at | Words            |
 | ------------------------- | ------- | ---------------- |
@@ -169,7 +173,7 @@ Transfers (`+0xB2`) on types 4, 13, 14 and 29:
 
 Types 7 and 32 store transfers elsewhere.
 
-On a custom date range the interval word `+0x56` is `0xFFFF`, and the
+On a custom date range, the interval word `+0x56` is `0xFFFF`, and the
 interval is in the settings block: `+0x96` on types 1 and 2, `+0x9A` on
 type 29. Codes: 1 = None, 5 = Month, 6 = Quarter, 8 = Year.
 
@@ -185,8 +189,8 @@ selections are always stored as exclusions.
 
 ### Filter block
 
-Size is 153 bytes (`0x99`) plus twice the sum of the 16 group capacities. The
-last byte is a zero pad.
+The block is 153 bytes (`0x99`) plus twice the sum of the 16 group capacities.
+The last byte is a zero pad. Its fields are:
 
 |  Offset | Meaning                                                                    |
 | ------: | -------------------------------------------------------------------------- |
@@ -197,14 +201,14 @@ last byte is a zero pad.
 | `+0x98` | Group entity arrays in group order, `u16` entries, 2 × capacity bytes each |
 
 A group with no entries has capacity 0. Within a group's used slots, `0xffff`
-marks a removed entry and 0 is a real value (cleared status 0 = not cleared,
+marks a removed entry, and 0 is a real value (cleared status 0 = not cleared,
 investment action 0 = none). Slots beyond the used count hold 0. The used count
 is the highest filled slot plus one, not the number of selected entities,
-since removed entries can sit below it.
+because removed entries can sit below it.
 
-Group numbers:
+Groups are numbered as follows:
 
-| Group | Contents                           | Group | Contents            |
+| Value | Contents                           | Value | Contents            |
 | ----: | ---------------------------------- | ----: | ------------------- |
 |     0 | Account handles                    |     8 | Security types      |
 |     1 | Category handles (`0x080` catalog) |     9 | Security groups     |
@@ -215,7 +219,7 @@ Group numbers:
 |     6 | Tag sub-classes                    |    14 | Unused              |
 |     7 | Investment actions                 |    15 | Unused              |
 
-Groups 0, 1 and 3 are seen in files. Group 4 holds status values and group 7
+Groups 0, 1 and 3 are seen in files. Group 4 holds status values, and group 7
 holds investment action codes. Group 10 holds category group IDs. The
 remaining groups are not seen.
 
@@ -244,7 +248,7 @@ array makes the block longer than a block with only accounts and categories.
 
 ## Folders (`0x11c`)
 
-Each `0x11c` record is one saved-report folder, 332 bytes.
+Each `0x11c` record is one saved-report folder, 332 bytes. Its fields are:
 
 | Offset | Type    | Field                                                  |
 | -----: | ------- | ------------------------------------------------------ |

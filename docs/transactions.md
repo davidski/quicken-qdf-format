@@ -1,8 +1,8 @@
 # Transactions
 
 Each register transaction is one `0x0f7` record. Associated records keyed by
-its register reference carry the rest: split lines (`0x0b3`), a companion
-body (`0x0f8`), investment lot assignments (`0x0f9`) and notes and flags
+its register reference hold the rest: split lines (`0x0b3`), a companion
+body (`0x0f8`), investment lot assignments (`0x0f9`), and notes and flags
 (`0x113`). Amounts are signed 64-bit cents.
 
 ```text
@@ -21,7 +21,7 @@ body (`0x0f8`), investment lot assignments (`0x0f9`) and notes and flags
 
 ## Register row (`0x0f7`)
 
-Item size 211 bytes.
+Item size 211 bytes. The fields are:
 
 |  Offset | Width | Meaning                                                                                                                                                                                                                       |
 | ------: | ----: | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -94,17 +94,17 @@ it holds:
 - **Zero: number.** `+0x30` is an `i32`. Positive is the check number,
   0 means none, and negative values are codes:
 
-  | Code | Shown as                                               |
-  | ---: | ------------------------------------------------------ |
-  |   −1 | `Print`                                                |
-  |   −3 | `Sent` in the payment list, blank in the main register |
-  |   −4 | `FIXED`                                                |
-  |   −5 | `Send`                                                 |
-  |   −6 | `DEP`                                                  |
-  |   −7 | `TXFR`                                                 |
-  |   −8 | `ATM`                                                  |
-  |   −9 | `EFT`                                                  |
-  |  −11 | `OXfr` (online transfer)                               |
+  | Value | Shown as                                               |
+  | ----: | ------------------------------------------------------ |
+  |    −1 | `Print`                                                |
+  |    −3 | `Sent` in the payment list, blank in the main register |
+  |    −4 | `FIXED`                                                |
+  |    −5 | `Send`                                                 |
+  |    −6 | `DEP`                                                  |
+  |    −7 | `TXFR`                                                 |
+  |    −8 | `ATM`                                                  |
+  |    −9 | `EFT`                                                  |
+  |   −11 | `OXfr` (online transfer)                               |
 
   −2 and −10 show nothing, and no writer for them is known. Only −6 and −8
   have been seen in files.
@@ -114,7 +114,7 @@ The number at `+0x30` is stored as is, with no offset. `+0x0A` is a separate
 numeric check, and otherwise 333 for deposits and 666 for payments. A split
 row follows its total: 333 when the total is positive and 666 when it is
 negative. Opening Balance rows use 0. An ordinary banking row with a zero amount
-gets 333, as a deposit. It can be
+gets 333, as a deposit. The value can be
 stale: a row can keep 666 after a number is entered at `+0x30`. Read the check
 number from `+0x2C`, not from `+0x0A`. On investment rows `+0x0A` has a fixed
 value (see [register order](#register-order)).
@@ -151,8 +151,8 @@ Because `+0x0A` is usually 0, the register reference breaks most ties. See
 
 A row's date at `+0x06` is repeated in other places, and the copies must agree:
 
-- `.IDX` row `+0x0A`, `+0x32` and `+0x40`, with `.IDX` lists 1 and 3 in
-  register order ([register index](container.md#register-index-idx)).
+- The `.IDX` row at `+0x0A`, `+0x32` and `+0x40`, and the `.IDX` lists 1 and
+  3 in register order ([register index](container.md#register-index-idx)).
 - The account's last register date at `0x0a3 +0x50`
   ([accounts](accounts.md#register-dates-and-count)).
 - The payee's latest date at `0x125 +0x08` (below).
@@ -216,8 +216,9 @@ A new register row needs, besides its `0x0f7`:
 - A `.IDX` row and list entries ([register index](container.md#register-index-idx)).
 
 `0x0f7` `+0xC3` is a 16-byte version-4 GUID unique to the row, stored as
-little-endian GUID bytes. A full `.IDX`
-table, with every row slot used, is valid.
+little-endian GUID bytes.
+
+A full `.IDX` table, with every row slot used, is valid.
 
 An ordinary banking row that the user typed has these values:
 
@@ -431,8 +432,8 @@ investment amount is then 0, and their transaction amount falls back to
 proceeds of such a row, use its companion's `+0x136` plus `+0x13E`. Codes
 `0x29` and `0x2A` were not seen.
 
-Neither amount, nor `+0x24`, is always the row's effect on cash. That is the
-sum of the companion's [cash legs](#companion-body-0x0f8).
+Neither amount nor `+0x24` always equals the row's effect on cash. That effect
+is the sum of the companion's [cash legs](#companion-body-0x0f8).
 
 **Transfer amount.** The amount one side of a [transfer](#transfers) moves is
 `+0x24` on a row that is not an investment row, and minus `+0x9B` on an
@@ -473,6 +474,8 @@ account and three `Added` rows (10 each) in the destination, each with its
 own acquired date and basis.
 
 ### Investment actions
+
+`+0x91` holds one of these action codes:
 
 |  Value | Action   |  Value | Action   |  Value | Action   |
 | -----: | -------- | -----: | -------- | -----: | -------- |
@@ -570,6 +573,8 @@ is in the [companion body](#companion-body-0x0f8) at `+0xB8`.
 Item size 778 bytes. A split transaction has one `0x0b3` record holding up to
 10 lines. A transaction that is not split has no `0x0b3` record.
 
+Each record starts with this header:
+
 | Offset           | Width | Meaning                                  |
 | ---------------- | ----: | ---------------------------------------- |
 | `+0x00`          |     4 | Register reference (`0x0f7` `+0x00`)     |
@@ -616,6 +621,8 @@ Item size 360 bytes, one per `0x0f7` record. `+0x00` is the register reference.
 When a row's address differs from the payee's address book entry, Quicken can
 keep both by adding a second entry with a description. The row's payee text
 then ends in that description in braces, as in `Payee{description}`.
+
+The fields are:
 
 | Offset   | Width | Field                                                                                                                                                                                |
 | -------- | ----: | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -672,8 +679,8 @@ rows it is the [tax year](#contribution-tax-year-contribx).
 
 On other actions the field is zero on banking rows and on many trades. When it
 is set on a trade, it is the row date or the later date the row was written
-(a Unix time in the ID at `+0x04` of this companion body). On the source row of a share transfer it is the
-oldest acquired date among the lots moved.
+(a Unix time in the ID at `+0x04` of this companion body). On the source row
+of a share transfer, it is the oldest acquired date among the lots moved.
 
 ### Contribution tax year (ContribX)
 
