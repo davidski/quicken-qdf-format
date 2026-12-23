@@ -207,23 +207,23 @@ the user's schedules until accepted.
 The frequency is a `u32` code at `+0x6A`. The interval *n* is the `i16` at
 `+0x84`.
 
-| Code | Frequency                              |
-| ---: | -------------------------------------- |
-|    0 | Only Once                              |
-|    1 | Weekly. *n* > 1: every *n* weeks       |
-|    2 | Every 2 weeks                          |
-|    3 | Twice a month                          |
-|    4 | Every 4 weeks                          |
-|    5 | Monthly. *n* > 1: every *n* months     |
-|    6 | Quarterly                              |
-|    7 | Twice a year                           |
-|    8 | Yearly. *n* > 1: every *n* years       |
-|    9 | No frequency text                      |
-|   10 | Every 2 months                         |
-|   11 | Estimated Tax                          |
-|   12 | No frequency text                      |
-|   13 | Daily. *n* > 1: every *n* days         |
-|  14+ | No frequency text                      |
+| Value | Frequency                          |
+| ----: | ---------------------------------- |
+|     0 | Only Once                          |
+|     1 | Weekly. *n* > 1: every *n* weeks   |
+|     2 | Every 2 weeks                      |
+|     3 | Twice a month                      |
+|     4 | Every 4 weeks                      |
+|     5 | Monthly. *n* > 1: every *n* months |
+|     6 | Quarterly                          |
+|     7 | Twice a year                       |
+|     8 | Yearly. *n* > 1: every *n* years   |
+|     9 | No frequency text                  |
+|    10 | Every 2 months                     |
+|    11 | Estimated Tax                      |
+|    12 | No frequency text                  |
+|    13 | Daily. *n* > 1: every *n* days     |
+|   14+ | No frequency text                  |
 
 ### Transaction type
 

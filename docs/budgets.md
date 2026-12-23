@@ -116,14 +116,14 @@ order:
    `+0x00`.
 2. Otherwise `+0xE0` is the target kind:
 
-| `+0xE0` | Target       | `+0x00` resolves through                                 | Status     |
-| ------: | ------------ | -------------------------------------------------------- | ---------- |
-|  `0x00` | Category     | `0x080` category catalog                                 | confirmed  |
-|  `0x01` | Account      | Account handle, transfer in                              | confirmed  |
-|  `0x02` | Account      | Account handle, transfer out                             | confirmed  |
-|  `0x10` | Paycheck     | Paycheck ID, `0x0c6` `+0x53` ([paychecks](paychecks.md)) | confirmed  |
-|  `0x11` | Loan account | Account record ID at [`0x0a3` `+0x00`](accounts.md)      | confirmed  |
-|  `0x12` | Savings goal | Account handle                                           | unverified |
+|  Value | Target       | `+0x00` resolves through                                 | Confidence |
+| -----: | ------------ | -------------------------------------------------------- | ---------- |
+| `0x00` | Category     | `0x080` category catalog                                 | Confirmed  |
+| `0x01` | Account      | Account handle, transfer in                              | Confirmed  |
+| `0x02` | Account      | Account handle, transfer out                             | Confirmed  |
+| `0x10` | Paycheck     | Paycheck ID, `0x0c6` `+0x53` ([paychecks](paychecks.md)) | Confirmed  |
+| `0x11` | Loan account | Account record ID at [`0x0a3` `+0x00`](accounts.md)      | Confirmed  |
+| `0x12` | Savings goal | Account handle                                           | Probable   |
 
 On group rows, `+0xE0` is the kind the group holds: `0x10`, `0x11` or `0x12`
 for the paycheck, loan and savings-goal groups, else 0. Loan targets are
@@ -138,12 +138,12 @@ paycheck target: check that a `0x0c6` record has that ID.
 Every item carries a group ID at `+0xE1`. On a group row, `+0xE0` says where
 the name comes from:
 
-| Group row `+0xE0` | Group          | Name                                            |
-| ----------------: | -------------- | ----------------------------------------------- |
-|            `0x00` | Category group | `0x146` record whose `+0x00` equals `+0xE1`     |
-|            `0x10` | Paychecks      | Fixed label `Paychecks`, no record              |
-|            `0x11` | Loan payments  | Fixed label `Detailed Loan Payments`, no record |
-|            `0x12` | Savings goals  | Fixed label `Savings Goals`, no record          |
+|  Value | Group          | Name                                            |
+| -----: | -------------- | ----------------------------------------------- |
+| `0x00` | Category group | `0x146` record whose `+0x00` equals `+0xE1`     |
+| `0x10` | Paychecks      | Fixed label `Paychecks`, no record              |
+| `0x11` | Loan payments  | Fixed label `Detailed Loan Payments`, no record |
+| `0x12` | Savings goals  | Fixed label `Savings Goals`, no record          |
 
 The three labels are the English text Quicken uses for these groups (probable).
 The file stores no name for them.

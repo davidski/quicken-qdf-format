@@ -65,12 +65,12 @@ type 2 with value 1234 is 30 bytes.
 Amounts are in cents (probable). Codes seen with a meaning that fits the Tax
 Planner's investment income lines:
 
-| Code | Meaning (probable)                                                             |
-| ---: | ------------------------------------------------------------------------------ |
-|  251 | Interest                                                                       |
-|  252 | Dividends, including short-term capital-gain distributions                     |
-|  351 | Short-term realized gain                                                       |
-|  354 | Long-term realized gain                                                        |
+| Value | Meaning (probable)                                         |
+| ----: | ---------------------------------------------------------- |
+|   251 | Interest                                                   |
+|   252 | Dividends, including short-term capital-gain distributions |
+|   351 | Short-term realized gain                                   |
+|   354 | Long-term realized gain                                    |
 
 Codes 358, 360 and 361 are zero in every file seen and are probably other gain
 lines. Codes 200, 1200 (`f32`, for example 0.075), 1201 and 1202 look like

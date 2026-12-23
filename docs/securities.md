@@ -95,11 +95,11 @@ fallback for an institution with no entry there.
 When `+0xC0` is `0xFFFF`, the security is a mixture: byte `+0x16E + code` is
 the percentage held in that asset class. Observed codes include:
 
-| Code | Asset class      |
-| ---: | ---------------- |
-|    1 | Domestic Bonds   |
-|    2 | Large Cap Stocks |
-|   10 | Cash             |
+| Value | Asset class      |
+| ----: | ---------------- |
+|     1 | Domestic Bonds   |
+|     2 | Large Cap Stocks |
+|    10 | Cash             |
 
 For example (invented), a fund that is 30% Domestic Bonds, 60% Large Cap
 Stocks and 10% Cash stores 30 at `+0x16F`, 60 at `+0x170` and 10 at `+0x178`.
@@ -126,7 +126,7 @@ Item size 73 bytes. The names of the asset classes are stored in records of
 type `0x16c`. `+0x04` is a `u32` asset-class code from the table above, and
 `+0x08` is the NUL-padded name. A file seen has 18 records:
 
-|  Code | Name                 |
+| Value | Name                 |
 | ----: | -------------------- |
 |     0 | Unclassified         |
 |     1 | Domestic Bonds       |
