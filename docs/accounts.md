@@ -399,8 +399,8 @@ so most records are empty. The field meanings are not known. Status:
 | `+0x24` |     4 | String ID, a date written as text (probable)                                   |
 | `+0x28` |     4 | Unknown small integer                                                          |
 
-Closing the banner on an account with no record adds one holding only the key
-and the flag.
+Closing the home-value banner on a house account that has no `0x0ab` record
+adds one, holding only the account key and flag bit `0x02`.
 
 ### Web pages (`0x0cd`)
 
