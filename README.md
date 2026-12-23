@@ -49,15 +49,17 @@ walkthrough, see
 
 ### Structure
 
-| Page                                     | Covers                                                       |
-| ---------------------------------------- | ------------------------------------------------------------ |
-| [Container](docs/container.md)           | CFB streams, `.QDF` page framing, `.IDX`, `.QEL`, `.QTX`     |
-| [Directory](docs/directory.md)           | Every stream and record type: item size, parent, purpose     |
-| [Record index](docs/record-index.md)     | Page kinds, slots, record pointers, index leaves, type table |
-| [String pool](docs/strings.md)           | Type `0x000` text records                                    |
-| [Data types](docs/data-types.md)         | Dates, amounts, share64, text, handles, pointers             |
-| [Coverage](docs/coverage.md)             | How well each area is understood                             |
-| [Open questions](docs/open-questions.md) | Unresolved points, by page                                   |
+| Page                                     | Covers                                                             |
+| ---------------------------------------- | ------------------------------------------------------------------ |
+| [Container](docs/container.md)           | [CFB][ms-cfb] streams, `.QDF` page framing, `.IDX`, `.QEL`, `.QTX` |
+| [Directory](docs/directory.md)           | Every stream and record type: item size, parent, purpose           |
+| [Record index](docs/record-index.md)     | Page kinds, slots, record pointers, index leaves, type table       |
+| [String pool](docs/strings.md)           | Type `0x000` text records                                          |
+| [Data types](docs/data-types.md)         | Dates, amounts, share64, text, handles, pointers                   |
+| [Coverage](docs/coverage.md)             | How well each area is understood                                   |
+| [Open questions](docs/open-questions.md) | Unresolved points, by page                                         |
+
+[ms-cfb]: https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cfb/53989ce4-7b05-4f8d-829b-d08d6148375b
 
 ### Records
 
