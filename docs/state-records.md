@@ -32,7 +32,8 @@ type. The account types seen are:
 |     5 | Investment                                                                                              |
 |     7 | Internal: the [broken transfer account and bill presentment placeholder](accounts.md#internal-accounts) |
 
-These are not the catalog family numbers in [accounts](accounts.md#account-families-and-subtypes).
+These are not the catalog family numbers in
+[accounts](accounts.md#account-families-and-subtypes).
 
 Example (invented): the second investment account has handle `0x0501`, stored as
 the bytes `01 05`.
