@@ -114,9 +114,9 @@ Files seen contain no DRIP, 529 or subtype 9 to 12 accounts.
 
 Single mutual fund status is an independent flag. An account can have
 subtype 2 and this flag set (see [account flags](#account-flags)). Preserve
-both fields. To match Quicken's IRA test, require family 8, subtype 2 and a
-**clear** single mutual fund flag. The 401(k) test requires family 8 and
-subtype 1.
+both fields. To match Quicken's IRA test, require family 8, subtype 2 and the
+single mutual fund flag not set (`+0x42` bit `0x10` is 0). The 401(k) test
+requires family 8 and subtype 1.
 
 ### IRA designation
 
