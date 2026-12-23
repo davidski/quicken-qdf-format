@@ -5,17 +5,17 @@ covers each.
 
 ## Container entries
 
-| Entry       | Kind    | Contents                                              | Page                                                                     |
-| ----------- | ------- | ----------------------------------------------------- | ------------------------------------------------------------------------ |
-| `.QDF`      | stream  | Paged datastore holding the record types below        | [container](container.md), [record index](record-index.md)               |
-| `.IDX`      | stream  | Index with pointers to `0x0f7` register slots         | [container](container.md)                                                |
-| `.QEL`      | stream  | Online-services and downloaded-transaction data       | [container](container.md)                                                |
-| `.QPH`      | stream  | Security price history                                | [securities](securities.md#price-history-qph)                            |
-| `.QTX`      | stream  | Tax Planner data                                      | [container](container.md)                                                |
-| `Attach`    | storage | Attachment files under `Attach/Txn/<%08X ref>/`       | [transaction annotations](transaction-annotations.md#attachment-streams) |
-| `KMS`       | storage | AWS KMS-related key-management section                | [container](container.md#streams)                                        |
-| `KMS/KRBDP` | stream  | AWS KMS metadata, including the Quicken Cloud user ID | [sign-in](sign-in.md)                                                    |
-| `KMS/KUN`   | stream  | Quicken ID sign-in email                              | [sign-in](sign-in.md)                                                    |
+| Entry       | Kind    | Contents                                                | Page                                                                     |
+| ----------- | ------- | ------------------------------------------------------- | ------------------------------------------------------------------------ |
+| `.QDF`      | stream  | Paged datastore holding the record types below          | [container](container.md), [record index](record-index.md)               |
+| `.IDX`      | stream  | Index with pointers to `0x0f7` register slots           | [container](container.md)                                                |
+| `.QEL`      | stream  | Online-services and downloaded-transaction data         | [container](container.md)                                                |
+| `.QPH`      | stream  | Security price history                                  | [securities](securities.md#price-history-qph)                            |
+| `.QTX`      | stream  | Tax Planner scenarios: cell arrays and tax-rate structs | [container](container.md#tax-planner-qtx)                                |
+| `Attach`    | storage | Attachment files under `Attach/Txn/<%08X ref>/`         | [transaction annotations](transaction-annotations.md#attachment-streams) |
+| `KMS`       | storage | AWS KMS-related key-management section                  | [container](container.md#streams)                                        |
+| `KMS/KRBDP` | stream  | AWS KMS metadata, including the Quicken Cloud user ID   | [sign-in](sign-in.md)                                                    |
+| `KMS/KUN`   | stream  | Quicken ID sign-in email                                | [sign-in](sign-in.md)                                                    |
 
 ## Record types (`.QDF` stream)
 

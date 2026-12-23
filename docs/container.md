@@ -234,52 +234,164 @@ tags 170, 480, 540 and 560, which give codes 170, 473, 533 and 553.
 
 ## Tax Planner (`.QTX`)
 
-`.QTX` holds Tax Planner scenarios. It is plaintext and is not a paged
-datastore. It is a flat little-endian dump with no per-record headers:
+`.QTX` holds the Tax Planner scenarios. It is a CFB stream in the `.QDF` file.
+Before Quicken combined its files, the same bytes lived in a separate `<name>.QTX`
+file beside the data file. The stream is not paged. It is a flat little-endian
+dump with no per-record headers. Marks: ✅ confirmed, 🟡 probable, ❓ unknown.
 
-| Offset  | Size                 | Content                                              |
-| ------- | -------------------- | ---------------------------------------------------- |
-| `0x00`  | 4                    | Version stamp                                        |
-| `0x04`  | 3 × *cells* × 4      | Cell arrays for scenarios 0, 1 and 2                 |
-| next    | 6 × *rate struct*    | Tax-rate structs: year A then year B, per scenario   |
+### Layout
 
-The last two hex digits of the stamp change with the layout. The meaning of the
-leading digits is not documented.
+| Offset | Size             | Content                                                                      |
+| ------ | ---------------- | ---------------------------------------------------------------------------- |
+| `0x00` | 4                | Magic and version stamp                                                      |
+| `0x04` | 3 × *cells* × 4  | Cell arrays for cases 0, 1 and 2, in that order                              |
+| next   | 6 × *rate size*  | Tax-rate structs: case 0 year A and year B, then case 1, then case 2         |
 
-| Stamp        | Cells per scenario | Rate struct | Stream length |
-| ------------ | -----------------: | ----------: | ------------: |
-| `0x20252602` |                291 |   760 bytes |         8,056 |
-| `0x20242502` |                291 |   692 bytes |         7,648 |
-| `0x20242501` |                283 |   656 bytes |         7,336 |
+The stream length is exact: 4 + 3 × *cells* × 4 + 6 × *rate size* bytes. ✅
 
-Quicken for Windows 27.1 writes `0x20252602`. Quicken also reads `0x20242502`
-but replaces that layout's rate structs with its defaults. Any other stamp
-probably makes Quicken discard the stream and start from defaults
-(unverified).
+| Magic        | Cells per case | Rate struct           | Stream length | Found in            | Read by Quicken 27.1                             | Conf. |
+| ------------ | -------------: | --------------------- | ------------: | ------------------- | ------------------------------------------------ | ----- |
+| `0x20252602` |            291 | 760 bytes (`0x2F8`)   |         8,056 | Written by 27.1     | Accepted, stored rates kept                      | ✅    |
+| `0x20242502` |            291 | 692 bytes (`0x2B4`)   |         7,648 | Not seen            | Accepted, stored rates replaced by defaults      | ✅    |
+| `0x20242501` |            283 | 656 bytes (`0x290`)   |         7,336 | Both real files     | Rejected, stream discarded                       | ✅    |
 
-**Cells.** One `u32` per Tax Planner cell, in a fixed table order. Cell names
-have forms such as `F1040_FilingStatus`, `SchedC_…`, `SLTax_SelfNextPay`,
-`W4Allow_SelfNextPay` and `TaxPmt_EstTaxApril`. A date cell uses the usual
-4-byte date: day `u8`, month `u8`, year − 1900 `u16`. The 8 cells added after
-the 283-cell layout are the estimated-tax payments and their paid flags (cells
-283 to 290). The three scenarios are probably Base, Alt 1 and Alt 2. The
-scaling of other cell values is not documented.
+Quicken for Windows 27.1 writes `0x20252602`. Its reader reads the stream as
+follows.
 
-**Rate struct.** The table shows the 656-byte layout. Later layouts add fields.
+1. A stamp other than `0x20252602` and `0x20242502` is rejected. The stored
+   cells and rates are not loaded. This is why Quicken 27.1 discards the stream
+   in both real files. ✅ After a rejection, Tax Planner probably starts with
+   empty scenarios and the built-in rates (🟡, not yet tested on a real file).
+2. `0x20252602` reads three 291-cell arrays and six 760-byte rate structs. The
+   stored rates are kept. ✅
+3. `0x20242502` reads three 291-cell arrays and six 692-byte rate structs. A
+   successful read replaces the year A and year B rates of all three cases with
+   the built-in defaults, so the stored rates are dropped. ✅
+4. If a 291-cell read fails, the reader retries with the 283-cell layout: three
+   arrays of 283 cells (1,132 bytes each) and six 692-byte rate structs. A
+   failed retry is an error. The full order of these fallbacks, including when
+   the defaults are copied, is ❓.
 
-| Offset   | Type               | Content                                                           |
-| -------- | ------------------ | ----------------------------------------------------------------- |
-| `+0x000` | `u32`              | Bracket count (7)                                                 |
-| `+0x004` | `u32[7]`           | Marginal rates as percent × 100                                   |
-| `+0x024` | 5 × `u32[7]`       | Bracket limits in cents (six limits, then 0), per filing status   |
-| `+0x138` | `u32`, `u32[2]`    | Count, then the two alternative minimum tax rates (percent × 100) |
-| `+0x174` | `f64[…]`, `u32[…]` | Rate factors (4-byte aligned), then dollar limits in cents        |
+**Version stamp.** The stamp reads as hexadecimal digits: `2024 25 01` in the
+real files, `2025 26 02` in the current writer and `2024 25 02` in the older
+revision that the reader still accepts. The last two digits step with the
+layout (01 has 283 cells, 02 has 291), so they look like a format revision. 🟡
+The leading digits and the middle `25` or `26` look like a year pair. The
+writer stamps `2025 26`, while the built-in tables hold the 2024 and 2025
+federal tables, so the pair is not simply the two table years. ❓ The stamp is a
+plain `u32`, not a date.
 
-Year A and year B hold two consecutive tax years of federal tables. The filing
-status order is probably single, married filing jointly, married filing
-separately, head of household and qualifying widow(er) (unverified). When
-Tax Planner has never been used, every cell is zero except the next-pay dates,
-and the structs hold the default tables.
+**Writing.** Quicken opens the stream read-write, creates it when it is missing,
+and writes the whole layout in one pass. It does not truncate the stream first.
+✅ A new file does not need a `.QTX` stream. Files without Tax Planner data have
+none. ✅
+
+### Where the stream appears
+
+- The two real files each carry a 7,336-byte stream with identical bytes. Opening
+  a file and running Validate and Repair does not rewrite it. ✅
+- Synthetic test files have no `.QTX` stream. ✅
+- The stream occupies two 4,096-byte sectors, so it is above the mini-stream
+  cutoff. ✅
+- Quicken's upgrade message says that all data now lives in one `.QDF`, instead
+  of the `.QEL`, `.QPH` and `.QTX` files of earlier versions. ✅
+
+### Scenario cell arrays
+
+Each case holds one `u32` per cell, in the fixed order of Tax Planner's cell
+table. The stream stores no cell names or IDs, so a cell's position is its only
+key. ✅
+
+- Cases 0, 1 and 2 are the saved scenarios. They are probably named Base, Alt 1
+  and Alt 2. 🟡 Cases 3, 4 and 5 (a working copy and temporary copies used by the
+  interface) exist only while Quicken runs and are never saved. ✅
+- The current layout has 291 cells. The 283-cell layout has the same first 283
+  positions and no cells 283 to 290. ✅ Whether the older build used the same
+  order is ❓. Only the next-pay cells support it.
+- Cells 283 to 290 are the estimated-tax payments for April, June, September and
+  January, followed by four paid flags for the same months. 🟡
+- The cell table names 257 positions. Positions 212 to 235 and 272 to 281 have
+  no name (34 spare positions). Whether they are always zero is ❓.
+- Name prefixes: `F1040`, `SchedB` to `SchedF`, `AMT`, `Exempt`, `Deduct`,
+  `OthInc`, `Adjust`, `TaxCalc` (calculated tax), `TaxPmt` (payments and
+  estimated tax), `SLTax` (state and local tax withholding), `W4Allow` (W-4
+  allowance planning) and `Rates`. 🟡
+- Next-pay dates are at positions 139, 140, 162 and 163. Each is the usual 4-byte
+  date: day `u8`, month `u8`, year − 1900 as `u16`. ✅ In the real files all four
+  hold the same date in every case. ✅
+- Dollar cells hold cents. 🟡 Input keeps at most two decimal places, and amounts
+  are capped at 19,999,999 dollars. Display divides by 100 and rounds to whole
+  dollars. ✅ The cell kinds that mark dollar cells are not decoded, and percent
+  cells have no scaling found. ❓
+- A new file has every cell at zero except position 109, `SchedC_UnspecifiedExp`,
+  which starts at 1. ✅
+- The interface has 61 line labels, such as `Wages` and `Federal Withholdings-Self`.
+  No cell is linked to a label. ❓
+
+### Tax-rate structs
+
+Each case holds two rate structs, in the order year A then year B. ✅ Within one
+file the three year A structs are identical, and so are the three year B
+structs. ✅ The built-in defaults hold the published 2024 federal tables in year A
+and the 2025 tables in year B. The values match those tables. ✅ The field
+identities rest on matching those figures. 🟡
+
+- Each struct is a flat run of `u32` and `f64` fields with no padding, so
+  doubles are 4-byte aligned. ✅
+- Dollar amounts are whole cents in a `u32`. Rates in `u32` form are percent × 100. ✅
+- The struct grew from `0x290` to `0x2B4` to `0x2F8` bytes across the three
+  layouts. The real files use `0x290`, which ends at `+0x28F`, so the
+  standard-deduction table at `+0x290` is not in the real files. ✅
+
+| Offset                                 | Type         | Content (year A 2024, year B 2025)                                                                                                                                                                                                                                                                                    | Conf.    |
+| -------------------------------------- | ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| `+0x000`                               | `u32`        | Number of tax brackets (7)                                                                                                                                                                                                                                                                                            | ✅       |
+| `+0x004`                               | `u32[7]`     | Marginal rates as percent × 100: 1000, 1200, 2200, 2400, 3200, 3500, 3700                                                                                                                                                                                                                                             | ✅       |
+| `+0x020`                               | `u32`        | Zero in both years                                                                                                                                                                                                                                                                                                    | 🟡       |
+| `+0x024`                               | 5 × `u32[7]` | Bracket upper limits in cents: six limits and a zero terminator per row. Rows in order single, married filing jointly, married filing separately, head of household and qualifying widow(er), 28 bytes apart. The single row starts at 1,160,000 (2024) and 1,192,500 (2025). The widow(er) row repeats the joint row | 🟡 order |
+| `+0x0B0`                               | 0x88 bytes   | Zero in both years. Which field reads it is ❓                                                                                                                                                                                                                                                                        | ❓       |
+| `+0x138`                               | `u32`        | Count of AMT rates: 2                                                                                                                                                                                                                                                                                                 | ✅       |
+| `+0x13C`, `+0x140`                     | `u32`, `u32` | Alternative-minimum-tax rates as percent × 100: 2600 and 2800                                                                                                                                                                                                                                                         | ✅       |
+| `+0x144`                               | `u32`        | Zero in both years                                                                                                                                                                                                                                                                                                    | ❓       |
+| `+0x148`                               | `u32`        | AMT rate breakpoint in cents: 23,260,000 (2024) and 23,910,000 (2025)                                                                                                                                                                                                                                                 | 🟡       |
+| `+0x14C` to `+0x15C`                   | 5 × `u32`    | AMT exemptions in cents, in the order single, joint, separate, head of household, widow(er). 2024: 8,570,000, 13,330,000, 6,665,000, 8,570,000, 13,330,000. 2025: 8,810,000, 13,700,000, 6,850,000, 8,810,000, 13,700,000                                                                                             | 🟡 order |
+| `+0x160` to `+0x170`                   | 5 × `u32`    | AMT phase-out thresholds in cents, in the same order. 2024: 60,935,000, 121,870,000, 60,935,000, 60,935,000, 121,870,000. 2025: 62,635,000, 125,270,000, 62,635,000, 62,635,000, 125,270,000                                                                                                                          | 🟡 order |
+| `+0x174`                               | `f64`        | 0.25, the unrecaptured section 1250 gain rate                                                                                                                                                                                                                                                                         | 🟡       |
+| `+0x17C`, `+0x184`                     | `f64`, `f64` | 0.15 and 0.20, the long-term capital gain rates                                                                                                                                                                                                                                                                       | 🟡       |
+| `+0x18C`                               | `f64`        | 0.15, a second 15 percent rate. Which tax uses it is not established                                                                                                                                                                                                                                                  | ❓       |
+| `+0x194` to `+0x1A8`                   | zero         | Zero in both years                                                                                                                                                                                                                                                                                                    | ❓       |
+| `+0x1AC`                               | `f64`        | 0.124, the Social Security tax rate                                                                                                                                                                                                                                                                                   | 🟡       |
+| `+0x1B4`                               | `f64`        | 0.029, the Medicare tax rate                                                                                                                                                                                                                                                                                          | 🟡       |
+| `+0x1BC`                               | `f64`        | 0.075, the medical-expense floor                                                                                                                                                                                                                                                                                      | 🟡       |
+| `+0x1C4`, `+0x1CC`, `+0x1DC`, `+0x1E4` | `f64`        | 0.8, 0.03, 0.025 and 0.025. Identities not established                                                                                                                                                                                                                                                                | ❓       |
+| `+0x1D4`                               | `f64`        | 0.02, the 2 percent floor on miscellaneous itemized deductions                                                                                                                                                                                                                                                        | 🟡       |
+| `+0x1EC`                               | `f64`        | 0.9235, the self-employment factor                                                                                                                                                                                                                                                                                    | 🟡       |
+| `+0x1F4` to `+0x1FC`                   | `u32`        | Zero, zero and 4                                                                                                                                                                                                                                                                                                      | ❓       |
+| `+0x200`                               | `u32`        | 250,000 in both years (2,500 dollars). Identity not established                                                                                                                                                                                                                                                       | ❓       |
+| `+0x204`                               | `f64`        | 1.03. Identity not established                                                                                                                                                                                                                                                                                        | ❓       |
+| `+0x214` to `+0x228`                   | `u32` values | Dollar thresholds that differ by year. 130,000 and 135,000, then 45,000, then 75,280,000 and 77,610,000, then 5,730,000 and 5,905,000, then 40,000, then 16,860,000 and 17,610,000                                                                                                                                    | ❓       |
+| `+0x22C`                               | `f64`        | 0.009, the additional Medicare tax rate                                                                                                                                                                                                                                                                               | 🟡       |
+| `+0x234` to `+0x260`                   | `u32` values | 20,000,000, 25,000,000 and 12,500,000 in a repeating pattern, the same in both years. Identities not established                                                                                                                                                                                                      | ❓       |
+| `+0x248`                               | `f64`        | 0.038, the net investment income tax rate                                                                                                                                                                                                                                                                             | 🟡       |
+| `+0x264`, `+0x26C`, `+0x274`           | `f64`        | 0.6, 0.02 and 0.005. Identities not established                                                                                                                                                                                                                                                                       | ❓       |
+| `+0x290` to `+0x2A0`                   | 5 × `u32`    | Standard deduction in cents, in the order single, joint, separate, head of household, widow(er). 2024: 1,460,000, 2,920,000, 1,460,000, 2,190,000, 2,920,000. 2025: 1,575,000, 3,150,000, 1,575,000, 2,362,500, 3,150,000                                                                                             | 🟡 order |
+| `+0x2A4` to `+0x2B8`                   | mixed        | Zero, an `f64` 0.025 at `+0x2A8`, 300 at `+0x2B0`, then 1,000,000 at `+0x2B4` (4,000,000 in year B) and 1,000,000 at `+0x2B8`. Identities not established                                                                                                                                                             | ❓       |
+| `+0x2BC` to `+0x2F7`                   | mixed        | Zero in year A. Year B holds an `f64` 0.6 at `+0x2C0` and dollar amounts, including 6,000 and 12,000, then 75,000 and 150,000. Those are published 2025 senior-deduction figures, so the identities are a guess                                                                                                       | ❓ (B)   |
+
+Apart from the `+0x2BC` block, the two years differ in amount, not in layout.
+Year B holds values from `+0x2BC` to `+0x2F7` where year A has zeros, so that
+block differs in kind. ✅
+
+### What the real files contain
+
+Counts only, no values.
+
+- Stamp `0x20242501`.
+- Cases 0, 1 and 2: 283 cells each, 279 zero and 4 non-zero (the next-pay dates).
+- Rate structs: six, in the pattern A, B, A, B, A, B, with seven brackets each.
+- 4 + 3 × 1,132 + 6 × 656 = 7,336 bytes. About 68 % of the bytes are zero.
+- No user scenario data. Tax Planner does not appear to have been used for these
+  files. ✅
 
 ## QPH price history
 
