@@ -273,16 +273,16 @@ budget month. Status: **confirmed**.
 | `+0x14` |    50 | Zero in every record seen                            |
 
 The budget year gives both the budget (its `+0x04` budget ID) and the calendar
-year, so a note needs no budget ID of its own. A note on category 4163 in the
-January cell of year record 122 (budget 15, year 2026) has `+0x04` = 4163,
-`+0x08` = 122 and `+0x0C` = 0.
+year, so a note needs no budget ID of its own. In the [example](#example) below, a
+note on category 4210 in the January 2025 cell has `+0x04` = 4210, `+0x08` =
+120 and `+0x0C` = 0.
 
 ## Example
 
-Invented budget `Household`, ID 7, year 2025:
+Invented budget `Everyday`, ID 7, year 2025:
 
 ```text
-0x144  +0x00 = 7      +0x04 = "Household"
+0x144  +0x00 = 7      +0x04 = "Everyday"
 0x14b  +0x00 = 120    +0x04 = 7    +0x08 = 01 01 7d 00 (2025-01-01)   +0x0C = 2
   item 0: +0x00 = 4210  flags 0x0000  kind 0x00  monthly −25000 (−250.00) × 12
   item 1: +0x00 = 4     flags 0x1201  kind 0x10  group 4  (paycheck group)
