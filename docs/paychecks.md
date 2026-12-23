@@ -37,7 +37,9 @@ Line *i* starts at `0x61 + i × 0x4D`:
 | `+0x0C` |     8 | Amount                                   |
 | `+0x14` |     2 | Flags. Line type is `(flags >> 6) & 0xf` |
 
-| Line type | Meaning                                                                                                                                  | Target              |
+Each line has one of these types:
+
+|     Value | Meaning                                                                                                                                  | Target              |
 | --------: | ---------------------------------------------------------------------------------------------------------------------------------------- | ------------------- |
 |         0 | Not a paycheck line (an ordinary split line)                                                                                             | any                 |
 |         1 | Gross pay. Gross is the sum of type-1 lines                                                                                              | category            |
@@ -49,7 +51,7 @@ Line *i* starts at `0x61 + i × 0x4D`:
 
 The line has the shape of a register split line
 ([transactions](transactions.md#split-lines-0x0b3)). Each paycheck entered from
-the definition copies the line's memo to its split line: in files seen those
+the definition copies the line's memo to its split line. In files seen, those
 split lines hold the same memo string IDs as the definition.
 
 The same type field appears on the split lines of paycheck register rows
@@ -64,7 +66,7 @@ except where noted.
 
 An associated record of `0x0c6`, keyed by the definition's record ID (`+0x00`,
 not the paycheck ID). It holds the year-to-date amounts entered for the
-paycheck. Item size 2,478 bytes, stored at full size. Status: **confirmed**.
+paycheck. Item size 2,478 bytes, stored at full size. Confidence: **Confirmed**.
 
 |   Offset | Width | Meaning                                                         |
 | -------: | ----: | --------------------------------------------------------------- |
