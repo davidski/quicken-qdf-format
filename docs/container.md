@@ -15,7 +15,7 @@ The CFB container holds these streams and storages:
 | `.QPH`      | stream  | Security price history. See [securities](securities.md#price-history-qph)                      |
 | `.QTX`      | stream  | Tax Planner data                                                                               |
 | `Attach`    | storage | Attachment files. See [transaction annotations](transaction-annotations.md#attachment-streams) |
-| `KMS`       | storage | AWS KMS-related section                                                                        |
+| `KMS`       | storage | AWS KMS-related key-management section                                                         |
 | `KMS/KRBDP` | stream  | AWS KMS metadata, including the Quicken Cloud user ID. See [sign-in](sign-in.md)               |
 | `KMS/KUN`   | stream  | Quicken ID sign-in email. See [sign-in](sign-in.md)                                            |
 
