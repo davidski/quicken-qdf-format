@@ -72,6 +72,9 @@ superseded, so a BID can have many items.
 The cloud login ID is assigned by the server. It does not increase with the
 item key.
 
+Build 27.1.68.31 stored institution login items as type `0x16a`. Build
+27.1.69.53 stores them as `0x187` and does not write `0x16a`.
+
 ## Telling them apart
 
 - Quicken ID: the `KMS` streams and types `0x05c`, `0x04d` and `0x062`.
@@ -83,19 +86,70 @@ item key.
 
 ## Profile names (`0x0f0`)
 
-Type `0x0f0` is one 5,312-byte record (key 1) that holds the names entered in
-Quicken's profile setup. Each is NUL-padded ASCII, and the fields start
-`0x28` bytes apart.
+Type `0x0f0` is one 5,312-byte record (key 1) that holds the answers to
+Quicken's setup questions: the user's and spouse's names and birth dates, the
+number of children and whether the user owns a home, rental property or
+business. Text is NUL-padded ASCII. Status: **confirmed** for the fields below.
 
-|  Offset | Meaning                           |
-| ------: | --------------------------------- |
-| `+0x48` | First name                        |
-| `+0x70` | Last name                         |
-| `+0xC8` | Spouse's first name (unverified)  |
-| `+0xF0` | Spouse's last name (unverified)   |
+|   Offset | Meaning                                                                         |
+| -------: | ------------------------------------------------------------------------------- |
+|  `+0x40` | Flags. `0x02` owns a home, `0x04` owns rental property, `0x08` owns a business  |
+|  `+0x48` | First name                                                                      |
+|  `+0x70` | Last name                                                                       |
+|  `+0x98` | Birth date, a [date](data-types.md)                                             |
+|  `+0xC8` | Spouse's first name                                                             |
+|  `+0xF0` | Spouse's last name                                                              |
+| `+0x118` | Spouse's birth date                                                             |
+| `+0x144` | u16 number of children                                                          |
+| `+0x146` | Business name, used when flag `0x08` is set                                     |
 
-Byte `+0x40` changes when the first investment or credit card account is
-created. Its meaning is unknown.
+Bits `0x80` and `0x10` of `+0x40` change when the first investment or credit
+card account is created. Their meaning is unknown, as is where the married
+answer is stored.
+
+## Customer profile (`0x05d`)
+
+A tagged property store, one value per record. The item size, 270 bytes, is
+the maximum: records are 14 bytes plus the value. Status: **confirmed** for the
+layout, **probable** for the tag meanings.
+
+|  Offset | Width | Meaning                                                |
+| ------: | ----: | ------------------------------------------------------ |
+| `+0x00` |     4 | Record ID                                              |
+| `+0x04` |     2 | 1 in files seen                                        |
+| `+0x06` |     2 | Tag, first word                                        |
+| `+0x08` |     2 | Tag, second word                                       |
+| `+0x0A` |     2 | Zero                                                   |
+| `+0x0C` |     2 | Value type: 3 integer, 6 text, 7 [date](data-types.md) |
+| `+0x0E` |   n/a | Value                                                  |
+
+`+0x04` to `+0x0B` together identify the property, so a file has at most one
+record per tag. Tags seen:
+
+| Tag                                            | Value type | Meaning (probable)                                                                            |
+| ---------------------------------------------- | ---------: | --------------------------------------------------------------------------------------------- |
+| `0x32`, 1                                      |          6 | Name part                                                                                     |
+| `0x33`, 1                                      |          6 | Name part                                                                                     |
+| `0x35`, 1                                      |          7 | A date                                                                                        |
+| `0x64`, `0x65`, `0x67`, `0x68` (second word 0) |          3 | Household answers: married, children, owns a home, owns a business. The order is not verified |
+| `0x66`, `0x69` (second word 0)                 |          3 | Integer answers used by the tax estimate. `0x66` is also used by the mortgage reminder        |
+
+The values are personal data.
+
+## Sign-in token (`0x097`)
+
+One record holding a copy of the Quicken.com sign-in token. Status:
+**probable**. The 9-byte item size covers the header only.
+
+|  Offset | Width | Meaning                       |
+| ------: | ----: | ----------------------------- |
+| `+0x00` |     4 | Record ID                     |
+| `+0x04` |     2 | 1                             |
+| `+0x06` |     2 | Zero                          |
+| `+0x08` |   n/a | Token text, NUL-terminated    |
+
+The text is a base64-style string. Treat it as a credential: never print or
+export it.
 
 ## Files without a Quicken ID
 

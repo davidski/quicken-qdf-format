@@ -13,23 +13,48 @@ their own page: [memorized transactions](memorized-transactions.md).
 | `0x105`                                     |       280 | Schedule body: recurrence, amount rule, entry mode                                          |
 | `0x100`                                     |       778 | Schedule split lines. Only schedules with splits                                            |
 | `0x0fd`                                     |       360 | Schedule companion. Only some schedules                                                     |
-| `0x0fe`                                     |        78 | One per schedule. Key only, the rest zero in files seen                                     |
-| `0x101`                                     |       308 | Line extension: key, line count at `+0x06`, ten 30-byte entries. Entries zero in files seen |
+| `0x0fe`                                     |        78 | Schedule data from an older file format. Only in converted files                            |
+| `0x101`                                     |       308 | Schedule lines from an older file format, ten per record. Only in converted files           |
 | `0x121`                                     |  92 + 52n | Per-occurrence adjustments of a schedule                                                    |
 | `0x110`                                     |  variable | Payments recorded for a schedule, see [payments](#payments-0x110)                           |
 | `0x158`                                     |    12,340 | Skipped occurrences of a schedule, at most 100 entries                                      |
 | `0x175`                                     |    20,845 | Adjusted split data for per-occurrence adjustments                                          |
-| `0x0c2`, `0x12b`, `0x12d`                   |           | Other associated records of `0x0fc`                                                         |
+| `0x0c2`                                     |     2,059 | Scheduled transaction in the older format, replaced by `0x0fc`                              |
+| `0x0ff`, `0x102`–`0x104`, `0x12b`, `0x12d`  |           | Other associated records of `0x0fc`, no records seen                                        |
 | `0x106`                                     |       211 | Memorized transactions                                                                      |
 | `0x107`, `0x10f`                            |           | Memorized-transaction companions, one per `0x106` record (unverified)                       |
 | `0x079`, `0x0f1`, `0x10a`, `0x12c`, `0x12e` |           | Other associated records of `0x106`, including the memorized split lines `0x10a`            |
 
 `0x0fc`, `0x105`, `0x100`, `0x0fd`, `0x0fe`, `0x101`, `0x121`, `0x158` and
 `0x175` all start with the `u32` schedule ID and share it as their key.
-Schedules are listed in ascending ID order. The `0x101` line count at `+0x06`
-equals the line count of the matching `0x100` record. Entries of `0x121`, `0x158`
-and `0x175` can remain for deleted schedules. The contents of the `0x0fe` body
-and the `0x101` entries are not known.
+Schedules are listed in ascending ID order. Entries of `0x121`, `0x158`
+and `0x175` can remain for deleted schedules.
+
+### Converted schedules (`0x0fe`, `0x101`)
+
+Files converted from an older format contain `0x0fe` and `0x101`. Conversion
+moves each older schedule extension into them, so every schedule that existed
+before the conversion has one `0x0fe`. A schedule created in the current format
+gets neither. Status: **probable**.
+
+- `0x0fe`: the schedule ID at `+0x00`, then 74 bytes carried over unchanged.
+  Their meaning is not known. They are zero in files seen.
+- `0x101`: the schedule's older line list, ten lines per record.
+
+|  Offset | Width | Meaning                                    |
+| ------: | ----: | ------------------------------------------ |
+| `+0x00` |     4 | Schedule ID                                |
+| `+0x04` |     2 | Sequence of this record, from 0            |
+| `+0x06` |     2 | Lines in this record                       |
+| `+0x08` |   300 | Ten 30-byte lines                          |
+
+In files seen the `0x101` line count equals the line count of the matching
+`0x100` record, and the 30-byte lines are zero. Neither record is needed to
+read a schedule.
+
+Each `0x0fc` and `0x106` associated record type has a counterpart in the
+register family at the same position and size: see
+[family counterparts](record-index.md#family-counterparts).
 
 ```text
 0x0fc schedule row  (+0x00 = schedule ID)

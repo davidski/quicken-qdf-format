@@ -2,9 +2,10 @@
 
 This page describes record types that hold derived values or saved screen
 layout: the Tax Planner cache (`0x067`), the window layout (`0x0e9`), the
-register column layout (`0x147`), the per-account record (`0x16e`) and the
-named saved filters (`0x116`). A reader that only needs transactions can ignore
-them. A writer that creates accounts needs to know which of them to add.
+register column layout (`0x147`), the per-account record (`0x16e`), the
+named saved filters (`0x116`), the toolbar (`0x0a0`), the Address Book views
+and groups (`0x05a`, `0x05b`) and the Emergency Records Organizer (`0x069`). A
+reader that only needs transactions can ignore them. A writer that creates accounts needs to know which of them to add.
 
 Roles are **probable** unless stated. Offsets are from the start of the record.
 
@@ -114,11 +115,92 @@ appears when the account's register is first displayed.
 ## Per-account record (`0x16e`)
 
 One 2,048-byte record per account created through Quicken, with its own key
-sequence. It is not keyed by the `0x0a3` key, and internal accounts have none.
-The body is zero except for the key at `+0x00`, the account's ordinal within
-its type at `+0x04` and the account type at `+0x05`. These are the two bytes of
-the [account handle](#account-handle-bytes). The purpose is not known. A writer
-that creates an account adds one of these records.
+sequence. It holds the account's online-services state. It is not keyed by the
+`0x0a3` key, and internal accounts have none. Quicken finds the record by the
+[account handle](#account-handle-bytes) at `+0x04`. A new account's record is
+zero apart from the key and the handle. A writer that creates an account adds
+one of these records. Status: **confirmed**.
+
+|  Offset | Width | Meaning                                                                            |
+| ------: | ----: | ---------------------------------------------------------------------------------- |
+| `+0x00` |     4 | Record ID                                                                          |
+| `+0x04` |     2 | Account handle: ordinal at `+0x04`, account type at `+0x05`                        |
+| `+0x06` |    20 | Cloud sync ID (QSID) of an investment account                                      |
+| `+0x1A` |     1 | 1 when downloaded transactions need a duplicate check                              |
+| `+0x1B` |     8 | Last refresh time, Unix seconds or Unix milliseconds (both seen)                   |
+| `+0x23` |     4 | Investment data quality code                                                       |
+| `+0x27` |     8 | Previous login ID                                                                  |
+| `+0x2F` |     8 | Correlation ID, 0 in files seen                                                    |
+| `+0x37` |     4 | Aggregator type, 0 or 1 in files seen                                              |
+| `+0x3B` |     4 | String ID of the account name at the financial institution, 0 in files seen        |
+| `+0x3F` |   n/a | Zero                                                                               |
+
+## Toolbar buttons (`0x0a0`)
+
+One 39-byte record per button on the main toolbar. Status: **confirmed**.
+
+|  Offset | Width | Meaning                                                                  |
+| ------: | ----: | ------------------------------------------------------------------------ |
+| `+0x00` |     4 | Record ID                                                                |
+| `+0x04` |     2 | Position on the toolbar, from 0 (probable)                               |
+| `+0x06` |     2 | Command ID. 0, `0x5FF` and `0x600` are skipped. `0x5DD` is a user button |
+| `+0x08` |     4 | Macro record ID of a user button, else 0                                 |
+| `+0x0C` |    26 | Label, NUL-terminated                                                    |
+| `+0x26` |     1 | Unknown                                                                  |
+
+A new file holds four default buttons.
+
+## Address Book views (`0x05a`)
+
+One 30-byte record per Address Book column view. Status: **confirmed**.
+
+|  Offset | Width | Meaning                                                    |
+| ------: | ----: | ---------------------------------------------------------- |
+| `+0x00` |     4 | Record ID                                                  |
+| `+0x04` |     4 | View name, a [string pool](strings.md) ID                  |
+| `+0x08` |     1 | 2 in files seen                                            |
+| `+0x09` |     1 | Field count, at most 12                                    |
+| `+0x0A` |    12 | One-byte Address Book field codes, the first `+0x09` used  |
+| `+0x16` |     8 | Not written. Bytes past the count can repeat another view  |
+
+Quicken creates six default views the first time the Address Book is used:
+Payee, Contact, Secondary, Personal, Miscellaneous and Phones. The labels of
+the field codes are not stored in the file.
+
+## Address Book groups (`0x05b`)
+
+One record per Address Book group, 14 bytes plus 4 per member. The item size,
+18, is one member long. Status: **confirmed**.
+
+|  Offset | Width | Meaning                                         |
+| ------: | ----: | ----------------------------------------------- |
+| `+0x00` |     4 | Record ID                                       |
+| `+0x04` |     4 | Group name, a [string pool](strings.md) ID      |
+| `+0x08` |     4 | Zero                                            |
+| `+0x0C` |     2 | Member count *n*                                |
+| `+0x0E` |    4n | Member IDs (probable)                           |
+
+A new file holds four default groups: Family, Friends, Work and Christmas list.
+
+## Emergency Records Organizer (`0x069`)
+
+The entries saved in the Emergency Records Organizer, one record per entry.
+The item size, 38 bytes, is the base: records are longer and grow with the
+number of fields. Status: **confirmed**.
+
+- `+0x04` is the four-character topic code of the form the entry belongs to.
+  Examples: `$QBA` bank accounts, `$QCA` credit accounts, `$QAA` asset
+  accounts, `$QLA` liability accounts, `RQIA` investment accounts, `ISAL`
+  salary.
+- `+0x0C` is the field count, and 22-byte controls start at `+0x14`.
+- Each control is named by eight characters: a four-character field code and a
+  four-character control type. Control types are `LEDT` (one-line text), `MEDT`
+  (multi-line text), `RCMB` (list) and `BUTA` (button). For example, `QACT`
+  is the Quicken account field of the account topics, and `GROS` the gross
+  amount of `ISAL`.
+- On the account topics, the `QACT` field names a Quicken account.
+
+The organizer's fields can hold account numbers, PINs and contact details.
 
 ## Named filters (`0x116`)
 

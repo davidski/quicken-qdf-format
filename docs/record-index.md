@@ -57,7 +57,8 @@ The stored length can differ from the type's item size in the
   and `0x0f9`.
 - **Longer:** for variable-length types the item size is only a base or
   minimum. Records of `0x113` (note text), `0x120`, `0x14b`, `0x0e9`, `0x0eb`,
-  `0x0ef`, `0x0f3`, `0x0f4` and `0x069` were seen longer than their item size.
+  `0x0ef`, `0x0f3`, `0x0f4`, `0x069` and `0x097` were seen longer than their
+  item size.
 
 A reader takes `length` bytes, following links, and pads a shorter record with
 zeros up to the item size. It never cuts a record down to the item size. A
@@ -119,8 +120,8 @@ Entry forms:
     the next lines. The sequence also appears in the record body at `+0x04`.
   - The `0x128` records use `seq` 1 for the splits that continue in `0x0b3`.
     Past its 8-byte header, a `0x128` record is all zero.
-  - The meaning of sequences on `0x0cd` (the type itself is unidentified) is
-    unknown.
+  - The meaning of sequences on `0x0cd`
+    ([web pages](accounts.md#web-pages-0x0cd)) is unknown.
 
 To find a type's chain, look at kind-8 heads (flags `1`) and check the slot
 tag reached by an entry. Once the tag identifies the type, follow the next
@@ -415,6 +416,42 @@ A file with no digest, or a zero one, is also valid. Quicken then rebuilds
 | `+0x08` |    16 | MD5 of the index sections (see [cache digest](container.md#cache-digest)) |
 | `+0x18` |    32 | Zero                                                                      |
 
+### Record ID remap (`0x0a2`, 14 bytes)
+
+Written when Validate gives a record a new ID, so that references to the old
+ID can be resolved. Status: **confirmed**.
+
+|  Offset | Width | Meaning           |
+| ------: | ----: | ----------------- |
+| `+0x00` |     4 | Own record ID     |
+| `+0x04` |     2 | Record type       |
+| `+0x06` |     4 | Old record ID     |
+| `+0x0A` |     4 | New record ID     |
+
+Files seen hold remaps of type `0x0f1` records whose new IDs are `0x106`
+family keys.
+
+### File version history (`0x14a`, 64 bytes)
+
+One record per day on which Quicken opened the file with a different data
+version or edition than the file had. The date is a secondary key, and records
+ascend by date. Status: **confirmed**.
+
+|  Offset | Width | Meaning                                     |
+| ------: | ----: | ------------------------------------------- |
+| `+0x00` |     4 | Own record ID                               |
+| `+0x04` |     4 | Date of the change, a [date](data-types.md) |
+| `+0x08` |     2 | Earlier major data version                  |
+| `+0x0A` |     2 | Earlier edition code                        |
+| `+0x0C` |     2 | New major data version, 14 in files seen    |
+| `+0x0E` |     2 | New edition code                            |
+| `+0x10` |    48 | Zero                                        |
+
+A second change on the same day updates `+0x0C` and `+0x0E` of that day's
+record. The minor data version is not stored, so a minor upgrade leaves a
+record with equal major versions and editions. The names of the edition codes
+are not known.
+
 ## Type table
 
 Each type has an item size, a parent type and its own leaf chain.
@@ -426,16 +463,42 @@ Each type has an item size, a parent type and its own leaf chain.
 - Sizes and parents per type are in [directory](directory.md). Tag fields in
   type `0x07f` are listed in [tags](tags.md).
 
-| Parent  | Associated record types                                                                           |
-| ------- | ------------------------------------------------------------------------------------------------- |
-| `0x0f7` | `0x0b1`–`0x0b6`, `0x0f8`, `0x0f9`, `0x113`, `0x123`, `0x127`, `0x128`                             |
-| `0x134` | `0x135`–`0x13b`                                                                                   |
-| `0x0a3` | `0x0a4`–`0x0ae`, `0x0cd`, `0x0e5`, `0x0e7`                                                        |
-| `0x106` | `0x079`, `0x0f1`, `0x107`, `0x10a`, `0x10f`, `0x12c`, `0x12e`                                     |
-| `0x0fc` | `0x0c2`, `0x0fd`, `0x0fe`, `0x100`, `0x101`, `0x105`, `0x121`, `0x12b`, `0x12d`, `0x158`, `0x175` |
-| `0x0f2` | `0x0f3`                                                                                           |
-| `0x0b7` | `0x0b8`–`0x0be`                                                                                   |
-| `0x0c6` | `0x0ee`                                                                                           |
+| Parent  | Associated record types                                                        |
+| ------- | ------------------------------------------------------------------------------ |
+| `0x0f7` | `0x0b1`–`0x0b6`, `0x0f8`, `0x0f9`, `0x113`, `0x123`, `0x127`, `0x128`, `0x14e` |
+| `0x134` | `0x135`–`0x13b`, `0x150`                                                       |
+| `0x0a3` | `0x0a4`–`0x0ae`, `0x0cd`, `0x0e5`, `0x0e7`, `0x147`, `0x148`                   |
+| `0x106` | `0x079`, `0x0f1`, `0x107`–`0x10f`, `0x12c`, `0x12e`                            |
+| `0x0fc` | `0x0c2`, `0x0fd`–`0x105`, `0x121`, `0x12b`, `0x12d`, `0x158`, `0x175`          |
+| `0x0f2` | `0x0f3`                                                                        |
+| `0x0b7` | `0x0b8`–`0x0be`, `0x14f`                                                       |
+| `0x0c6` | `0x0ee`                                                                        |
+
+### Family counterparts
+
+The register, unaccepted, `0x134`, schedule and memorized families are built
+from the same parts. Types in one row have the same item size and the same
+position in their family. Sizes and membership are **confirmed**. That the
+types in a row play the same role is **probable**.
+
+| `0x0f7` | `0x0b7` | `0x134` | `0x0fc` | `0x106` | Item size | Role                            |
+| ------- | ------- | ------- | ------- | ------- | --------: | ------------------------------- |
+| `0x0f7` | `0x0b7` | `0x134` | `0x0fc` | `0x106` |       211 | Row                             |
+| `0x0f8` | `0x0b8` | `0x135` | `0x0fd` | `0x107` |       360 | Companion body                  |
+| `0x0b1` | `0x0b9` | `0x136` | `0x0fe` | `0x108` |        78 | Business extension              |
+| `0x0b2` | `0x0ba` | `0x137` | `0x0ff` | `0x109` |        16 | Sync or source tag              |
+| `0x0b3` | `0x0bb` | `0x138` | `0x100` | `0x10a` |       778 | Split lines                     |
+| `0x0b4` | `0x0bc` | `0x139` | `0x101` | `0x10b` |       308 | Split-line business extension   |
+| `0x0b5` | `0x0bd` | `0x13a` | `0x102` | `0x10c` |       188 | Payment                         |
+| `0x0b6` | `0x0be` | `0x13b` | `0x103` | `0x10d` |       110 | Finance charge                  |
+| `0x0f9` |         |         | `0x104` | `0x10e` |       248 | Investment lots                 |
+| `0x128` |         |         | `0x12b` | `0x12c` |     2,546 | Split miscellaneous information |
+| `0x127` |         |         | `0x12d` | `0x12e` |       256 | Register associated record      |
+| `0x14e` | `0x14f` | `0x150` |         |         |           | Attachment list                 |
+
+`0x105` (280 bytes) and `0x10f` (190 bytes) have no register counterpart.
+`0x0fe` and `0x101` hold data carried over from an older format, see
+[converted schedules](scheduled-transactions.md#converted-schedules-0x0fe-0x101).
 
 Sizes and parents were observed with build 27.1.69.53. Whether they differ
 in other builds is unverified.

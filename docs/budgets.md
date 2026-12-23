@@ -11,6 +11,7 @@ Integers are little-endian. Amounts are signed 64-bit cents.
 | `0x080` | Account/category catalog; resolves category targets |
 | `0x146` | Category groups; names group rows                   |
 | `0x178` | Budget name record; see [new budget](#new-budget)   |
+| `0x172` | Budget notes, see [notes](#notes-0x172)             |
 
 ## Header (`0x144`)
 
@@ -256,6 +257,18 @@ Every year of a new budget holds the same list, in this order:
 A budgeted line gets flag `0x0010` and its monthly amounts. Byte `+0x08` was 2
 on the budgeted lines of the first year created and 0 in a year added later.
 Its meaning is unknown.
+
+## Notes (`0x172`)
+
+One 70-byte record per budget note. Status: **confirmed** unless marked.
+
+|  Offset | Width | Meaning                                   |
+| ------: | ----: | ----------------------------------------- |
+| `+0x00` |     4 | Record ID                                 |
+| `+0x04` |     4 | Category, a `0x080` key                   |
+| `+0x08` |     4 | Year minus 1900 (probable)                |
+| `+0x0C` |     4 | Month (probable)                          |
+| `+0x10` |     4 | Note text, a [string pool](strings.md) ID |
 
 ## Example
 
