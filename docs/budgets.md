@@ -245,8 +245,8 @@ Every year of a new budget holds the same list, in this order:
 1. Income categories (catalog family 0), then expense categories (family 1),
    each sorted by path, case-insensitively, compared one path component at a
    time. A category with subcategories gets three rows: parent (`0x0120`),
-   Other (`0x0300`) and remainder (`0x8100`). Categories without subcategories
-   get flags 0. Income rows add `0x1000`. Group ID: the category's group.
+   Other (`0x0300`) and remainder (`0x8100`). Every other category row
+   gets flags 0. Income rows add `0x1000`. Group ID: the category's group.
 2. Two rows per account, sorted by account family then name: transfer in
    (kind 1, flags `0x1002`) and transfer out (kind 2, flags 0). The hidden
    bill-presentment account is left out.
