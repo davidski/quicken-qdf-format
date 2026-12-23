@@ -11,7 +11,7 @@ The CFB container holds these streams and storages:
 | ----------- | ------- | ---------------------------------------------------------------------------------------------- |
 | `.QDF`      | stream  | Paged datastore. [Directory](directory.md) lists its record types                              |
 | `.IDX`      | stream  | Register index and register display order. See [below](#register-index-idx)                    |
-| `.QEL`      | stream  | Online-services and downloaded-transaction data                                                |
+| `.QEL`      | stream  | Online-services data, including the IDs of downloaded investment transactions                  |
 | `.QPH`      | stream  | Security price history. See [securities](securities.md#price-history-qph)                      |
 | `.QTX`      | stream  | Tax Planner data                                                                               |
 | `Attach`    | storage | Attachment files. See [transaction annotations](transaction-annotations.md#attachment-streams) |
