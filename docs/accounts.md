@@ -39,7 +39,7 @@ succeeds, and keep missing metadata distinct from zero-valued fields.
 A credit limit of 0 means no limit. A new card starts at 0, and Quicken applies
 its credit-limit checks only to a limit above 0. There is no separate "unset"
 state, so a limit entered as 0 cannot be told apart from no limit
-(**probable**). Example (invented): a limit of 7,654.32 stores 765432.
+(**probable**). Example (invented): a limit of 7,654.32 is stored as `765432`.
 
 A credit card's register rows have the same layout as a banking account's:
 charges are negative, and refunds and payments are positive. The card's
@@ -203,9 +203,10 @@ For an investment account, the balance is the market value. It is the cash
 (the sum of every row's [cash legs](transactions.md#companion-body-0x0f8))
 plus each holding's shares times the security's
 [latest price](securities.md#latest-price). For example
-(invented), cash 500.00 and 6 shares last priced at 20.00 store 62000. A new price, from a transaction or a
-quote, changes this value in every investment account holding the security,
-not only the one with the row.
+(invented), cash 500.00 and 6 shares last priced at 20.00 are stored as a
+total of `62000`. A new price, from a transaction or a quote, changes this
+value in every investment account holding the security, not only the one with
+the row.
 
 ## Financial institution ID (BID)
 
