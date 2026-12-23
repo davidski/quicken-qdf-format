@@ -12,7 +12,7 @@ its security reference, and the `.QPH` stream holds its price history.
 
 ## Security (`0x0f2`)
 
-Item size 390 bytes.
+Item size 390 bytes. The record has these fields:
 
 |   Offset | Width | Meaning                                                                                                                                                                                                      |
 | -------: | ----: | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -38,8 +38,9 @@ Item size 390 bytes.
 | `+0x16E` |    22 | Asset-class mix: one `u8` percentage per asset-class code 0–21                                                                                                                                               |
 
 Other bytes are unknown, including `+0x104`, `+0x116`, the 8 bytes from
-`+0x126` to `+0x12D` and the bytes from `+0x146` to `+0x165`. The bytes from `+0x166` to `+0x16D` and at `+0x184`
-and `+0x185` are zero in every file seen. A security need not have a ticker. No face value is stored.
+`+0x126` to `+0x12D` and the bytes from `+0x146` to `+0x165`. The bytes from
+`+0x166` to `+0x16D`, and at `+0x184` and `+0x185`, are zero in every file seen.
+A security need not have a ticker. No face value is stored.
 
 ### A new security
 
@@ -50,7 +51,7 @@ type is `0x0f2`. No string records are added, and neither the `.IDX` nor the
 security reference plus one. The type's next-key field stays 0.
 
 It differs from the built-in index securities (Dow Jones Industrials and
-others) in these bytes besides key, name, ticker and type index:
+others) in these bytes, besides the key, name, ticker and type index:
 
 |   Offset | Built-in index | Added in Quicken                                           |
 | -------: | -------------- | ---------------------------------------------------------- |
@@ -68,23 +69,24 @@ belong to two [type codes](#investment-type-table) only: 2 (Bond) and 9 (US
 savings bond). Quicken reads them for those two codes and for no other. A CD
 (code 3) uses only the maturity date at `+0xD0`.
 
-On every other type the bond bytes are zero. There, 0 is not Corporate,
-monthly or unrated: treat the fields as absent.
+On every other type, the bond bytes are zero. There, 0 is not Corporate,
+monthly or unrated, so treat the fields as absent.
 
 On codes 2 and 9, read the values as stored. A bond created in Quicken with
 no coupon frequency or rating holds −1 in `+0x112` and `+0x11A`, −1 in
-`+0x116`, and `0x8000000000000000` in the 8 bytes at `+0x126`. A bond can also hold zero in
-every byte from `+0x10E` to `+0x13D`, even with a maturity date set. Quicken
-then reads 0 as Corporate, monthly and unrated, as the tables above say.
+`+0x116`, and `0x8000000000000000` in the 8 bytes at `+0x126`. A bond can also
+hold zero in every byte from `+0x10E` to `+0x13D`, even with a maturity date
+set. Quicken then reads 0 as Corporate, monthly and unrated, as the tables above
+say.
 
 ### Security identifier
 
 The text at `+0xD4` is the identifier Quicken shows as the security's CUSIP
-ID. Quicken does not require a CUSIP there. In files seen, most
-securities hold a 9-character CUSIP with a valid check digit. Others hold 9
-characters that fail the check digit, other text (4 to 8 characters, or a
-31-character download ID) or nothing. Check the length and the
-CUSIP check digit before treating the text as a CUSIP.
+ID. Quicken does not require a CUSIP there. In files seen, most securities hold
+a 9-character CUSIP with a valid check digit. Others hold 9 characters that fail
+the check digit, other text (4 to 8 characters, or a 31-character download ID)
+or nothing. Check the length and the CUSIP check digit before treating the text
+as a CUSIP.
 
 `+0xD4` is the current value. The [associated record](#associated-record-0x0f3)
 keeps the value each financial institution was first sent, and `+0xD4` is the
@@ -110,14 +112,14 @@ mix only when `+0xC0` is `0xFFFF`.
 The codes for the US profile are 0 Unclassified, 1 Domestic Bonds, 2 Large Cap
 Stocks, 3 Small Cap Stocks, 4 Global Bonds, 5 International Stocks, 6 Money
 Market, 7 Other, 8 Bonds, 9 Stocks, 10 Cash, 11 Mid Cap Stocks, 12 Crypto,
-13 Alternative, and 14 to 21 Custom 1 to Custom 8. The mix at `+0x16E` has 22 bytes, indexed by code. The older table
-at `+0xF4` covers codes 0 to 11 only. Where both are present, they are usually
-equal. Newer securities have only the `+0x16E` mix, and a refreshed mix changes
-only `+0x16E`.
+13 Alternative, and 14 to 21 Custom 1 to Custom 8. The mix at `+0x16E` has 22
+bytes, indexed by code. The older table at `+0xF4` covers codes 0 to 11 only.
+Where both are present, they are usually equal. Newer securities have only the
+`+0x16E` mix, and a refreshed mix changes only `+0x16E`.
 
-For an option the dword at `+0xF4` may instead hold the underlying security
+For an option, the dword at `+0xF4` may instead hold the underlying security
 reference, in place of the mix (unverified). No security of the option type
-has been seen, and the securities seen with an underlying security hold it at
+has been seen. The securities seen with an underlying security hold it at
 `+0x109`.
 
 ### Asset-class names (`0x16c`)
@@ -141,8 +143,8 @@ type `0x16c`. `+0x04` is a `u32` asset-class code from the table above, and
 | 14–21 | Custom1 to Custom8   |
 
 The Custom names are probably the ones the user can change. Codes 6, 8, 9 and
-11 have no record in files seen with 18 records. A file does not have the type
-until asset classes are first used or edited.
+11 have no record in files seen with 18 records. A file has no records of this
+type until asset classes are first used or edited.
 
 ## Investment-type table
 
@@ -161,10 +163,11 @@ The table starts at header `+0x36` and holds 32 entries of 6 bytes:
 
 Type codes: 1 Other, 2 Bond, 3 CD, 4 Employee stock option, 5 Market index,
 6 Mutual fund, 7 Stock, 8 ESPP, 9 US savings bond, 10 Option, 11 Crypto,
-12 Investment partnership, 13 RSU. The index is not the code. A typical
+12 Investment partnership, 13 RSU. The index is not the code. In the table
+below, the Value column is the index n, and Code is the type code. A typical
 US-English table looks like this:
 
-| Index | Name            | Code |
+| Value | Name            | Code |
 | ----: | --------------- | ---: |
 |     1 | Bond            |    2 |
 |     2 | CD              |    3 |
@@ -189,10 +192,11 @@ investment-goal list, with names such as Growth and Income and code 0
 
 ## Associated record (`0x0f3`)
 
-This record type is associated with `0x0f2` and keyed by the security
-reference. Not every security has one. It holds the security ID used for each
-financial institution (BID, see
-[accounts](accounts.md#financial-institution-id-bid)).
+`0x0f3` is an associated record type of `0x0f2`. It is keyed by the security
+reference, and not every security has one. It holds the security ID used for
+each financial institution (BID, see
+[accounts](accounts.md#financial-institution-id-bid)). The record has these
+fields:
 
 | Offset  | Width | Meaning                                         |
 | ------- | ----: | ----------------------------------------------- |
@@ -202,8 +206,8 @@ financial institution (BID, see
 
 Within entry `i`, the `u32` at `+0x26 + 24*i` is a string-pool reference to the
 security ID, and the `u32` at `+0x2A + 24*i` is the BID. Other entry bytes are
-unknown. The base size is 278 bytes, which holds 10 entries, and the record grows
-by 24 bytes per additional entry.
+unknown. The base size is 278 bytes, which holds 10 entries. The record grows
+by 24 bytes for each additional entry.
 
 An entry is the ID the security had in `0x0f2` `+0xD4` when it was first used
 for that BID. It is not updated when `+0xD4` later changes, so entries can
@@ -232,6 +236,8 @@ little-endian.
 
 ### Prefix
 
+The prefix has these fields:
+
 |  Offset | Width | Meaning                                           |
 | ------: | ----: | ------------------------------------------------- |
 | `+0x00` |     4 | File version, always `4`. Reject other values     |
@@ -242,9 +248,11 @@ little-endian.
 
 A stream is exactly 32 + 51 × series + 54 × rows bytes when no slot is free. A
 free slot keeps its old bytes, and its first `u32` links to the next free
-slot, so follow the chains and never scan by stride.
+slot. Follow the chains instead of scanning by stride.
 
 ### Series record (51 bytes)
+
+Each series record has these fields:
 
 |  Offset | Width | Meaning                                             |
 | ------: | ----: | --------------------------------------------------- |
@@ -256,7 +264,8 @@ slot, so follow the chains and never scan by stride.
 
 ### Quote row (54 bytes)
 
-Rows form a chain per series. Rows need not be contiguous or in stream order.
+Each series has a chain of quote rows. The rows need not be contiguous or in
+stream order. Each quote row has these fields:
 
 |  Offset | Width | Meaning                                                                                                                      |
 | ------: | ----: | ---------------------------------------------------------------------------------------------------------------------------- |
@@ -274,14 +283,14 @@ Rows form a chain per series. Rows need not be contiguous or in stream order.
 
 The source code at `+0x32` depends on the price type at `+0x08`:
 
-| Price type `+0x08` | Source code `+0x32`                                              |
-| -----------------: | ---------------------------------------------------------------- |
-|                  0 | 3                                                                |
-|                 10 | 2 (4 when dated after the day entered)                           |
-|                 30 | 1 if dated before the day entered, 3 if the same day, 4 if after |
-|                 40 | 1                                                                |
-|             50, 70 | 2                                                                |
-|                 60 | 1 if dated before the day entered, else 2                        |
+|  Value | Source code `+0x32`                                              |
+| -----: | ---------------------------------------------------------------- |
+|      0 | 3                                                                |
+|     10 | 2 (4 when dated after the day entered)                           |
+|     30 | 1 if dated before the day entered, 3 if the same day, 4 if after |
+|     40 | 1                                                                |
+| 50, 70 | 2                                                                |
+|     60 | 1 if dated before the day entered, else 2                        |
 
 Any other type gives 3. Split rows leave `+0x32` undefined.
 
@@ -289,11 +298,11 @@ A field whose mask bit is clear is 0. Volume is the volume at `+0x2A` times
 the multiplier at `+0x2E`. A quote row with mask 0 holds no value.
 
 Real files use all of these: both series kinds, quote masks 0, 1, 6, 7, 9,
-10 and 15, and price types 0, 10, 30, 40,
-50 and 60.
+10 and 15, and price types 0, 10, 30, 40, 50 and 60.
 
-A split row is not a quote. It holds the ratio as two [share64](transactions.md#shares-share64) values, new
-shares at `+0x10` and old shares at `+0x18`. Its bytes from `+0x20` on are
+A split row is not a quote. It holds the ratio as two
+[share64](transactions.md#shares-share64) values, new shares at `+0x10` and old
+shares at `+0x18`. Its bytes from `+0x20` on are
 undefined. Example (invented): a 3-for-2 split stores 3 at `+0x10` and 2 at
 `+0x18`. Neither value is zero. A reverse split stores a new count below the
 old one (1 and 10 for a 1-for-10), and a count can be fractional (a 7-for-1 can
@@ -303,17 +312,17 @@ Encoded prices are 64-bit little-endian. The low `u32` is the whole part. The
 high `u32` is `0x80000000` plus the fraction in units of 1e-8. Example: 123.45
 is stored as low `123` and high `0x80000000 + 45000000`. Zero means empty.
 
-A row belongs to the series whose chain contains it. A kind-1 series
-names its securities by ticker (`0x0f2` `+0x91`), and one ticker can name
-several securities. A kind-2 series names one security by its security
-reference. Ignore kind-2 series whose handle is not a security reference.
+A row belongs to the series whose chain contains it. A kind-1 series names its
+securities by ticker (`0x0f2` `+0x91`), and one ticker can name several
+securities. A kind-2 series names one security by its security reference.
+Ignore kind-2 series whose handle is not a security reference.
 
-A security's full quote history combines both series: the quote rows of
-each kind-1 series for its ticker, and of the kind-2 series for its
-reference. When both have a quote for the same security and date, the
-ticker series wins.
+A security's full quote history combines both series: the quote rows of each
+kind-1 series for its ticker, and the quote rows of the kind-2 series for its
+reference. When both have a quote for the same security and date, the ticker
+series wins.
 
-Within one series a date can have several rows. Quicken's own rule for
+Within one series, a date can have several rows. Quicken's own rule for
 picking one is unverified. A workable precedence, in order:
 
 1. Mask `1`.
