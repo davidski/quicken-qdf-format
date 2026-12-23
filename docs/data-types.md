@@ -1,6 +1,7 @@
 # Data types
 
-These are the encodings shared by the record pages. A page that uses a different encoding says so.
+These are the encodings shared by the record pages. A page that uses a
+different encoding says so.
 
 | Type        | Width | Encoding                                                                                       |
 | ----------- | ----: | ---------------------------------------------------------------------------------------------- |
@@ -27,7 +28,8 @@ These are the encodings shared by the record pages. A page that uses a different
 A catalog is a record type whose entries other records refer to by handle.
 Type `0x080` has one entry for each account and category, with its name and
 family (0–1 for [categories](categories.md#category-type), 3–8 for
-[accounts](accounts.md#account-families-and-subtypes)). Type `0x07f` holds tags. "The catalog" on its own means `0x080`.
+[accounts](accounts.md#account-families-and-subtypes)). Type `0x07f` holds
+tags. "The catalog" on its own means `0x080`.
 
 To resolve a handle, match it against the `+0x00` field of its catalog type.
 The widths can differ: some records carry an
