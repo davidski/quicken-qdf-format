@@ -260,15 +260,22 @@ Its meaning is unknown.
 
 ## Notes (`0x172`)
 
-One 70-byte record per budget note. Status: **confirmed** unless marked.
+One 70-byte record per budget note, attached to one category cell of one
+budget month. Status: **confirmed**.
 
-|  Offset | Width | Meaning                                   |
-| ------: | ----: | ----------------------------------------- |
-| `+0x00` |     4 | Record ID                                 |
-| `+0x04` |     4 | Category, a `0x080` key                   |
-| `+0x08` |     4 | Year minus 1900 (probable)                |
-| `+0x0C` |     4 | Month (probable)                          |
-| `+0x10` |     4 | Note text, a [string pool](strings.md) ID |
+|  Offset | Width | Meaning                                              |
+| ------: | ----: | ---------------------------------------------------- |
+| `+0x00` |     4 | Record ID                                            |
+| `+0x04` |     4 | Category, a `0x080` key                              |
+| `+0x08` |     4 | Budget year, a [`0x14b`](#budget-year-0x14b) key     |
+| `+0x0C` |     4 | Month, 0-based (0 = January)                         |
+| `+0x10` |     4 | Note text, a [string pool](strings.md) ID            |
+| `+0x14` |    50 | Zero in every record seen                            |
+
+The budget year gives both the budget (its `+0x04` budget ID) and the calendar
+year, so a note needs no budget ID of its own. A note on category 4163 in the
+January cell of year record 122 (budget 15, year 2026) has `+0x04` = 4163,
+`+0x08` = 122 and `+0x0C` = 0.
 
 ## Example
 
