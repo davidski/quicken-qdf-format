@@ -7,6 +7,8 @@ their own page: [memorized transactions](memorized-transactions.md).
 
 ## Record families
 
+The table lists each record type, its item size in bytes, and its role.
+
 | Type                                        | Item size | Role                                                                                        |
 | ------------------------------------------- | --------: | ------------------------------------------------------------------------------------------- |
 | `0x0fc`                                     |       211 | Schedule row, register layout. One per schedule                                             |
@@ -33,13 +35,15 @@ and `0x175` can remain for deleted schedules.
 ### Converted schedules (`0x0fe`, `0x101`)
 
 Files converted from an older format contain `0x0fe` and `0x101`. Conversion
-moves each older schedule extension into them, so every schedule that existed
-before the conversion has one `0x0fe`. A schedule created in the current format
-gets neither. Status: **probable**.
+moves each older schedule extension into these records, so every schedule that
+existed before the conversion has one `0x0fe`. A schedule created in the current
+format gets neither. Status: **probable**.
 
 - `0x0fe`: the schedule ID at `+0x00`, then 74 bytes carried over unchanged.
   Their meaning is not known. They are zero in files seen.
 - `0x101`: the schedule's older line list, ten lines per record.
+
+The `0x101` record has this layout:
 
 |  Offset | Width | Meaning                                    |
 | ------: | ----: | ------------------------------------------ |
@@ -48,7 +52,7 @@ gets neither. Status: **probable**.
 | `+0x06` |     2 | Lines in this record                       |
 | `+0x08` |   300 | Ten 30-byte lines                          |
 
-In files seen the `0x101` line count equals the line count of the matching
+In files seen, the `0x101` line count equals the line count of the matching
 `0x100` record, and the 30-byte lines are zero. Neither record is needed to
 read a schedule.
 
@@ -67,7 +71,7 @@ register family at the same position and size: see
 
 A schedule row has the same 211-byte layout as the
 [register row](transactions.md#register-row-0x0f7) `0x0f7`. On a schedule, the
-transaction date field holds the next due date.
+transaction date field holds the next due date. The row has these fields:
 
 |  Offset | Width | Meaning                                                                                                                    |
 | ------: | ----: | -------------------------------------------------------------------------------------------------------------------------- |
@@ -87,7 +91,7 @@ Other register-row fields are not mapped for schedules.
 
 ## Schedule body (`0x105`)
 
-Item size 280 bytes.
+Item size 280 bytes. The body has these fields:
 
 |             Offset | Width | Meaning                                                                                                                                         |
 | -----------------: | ----: | ----------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -132,7 +136,7 @@ Item size 280 bytes.
 |           `+0x110` |     4 | Subscription and trial bits, zero in files seen                                                                                                 |
 
 The online-bill fields from `+0xB8` on are not decoded beyond the table. The
-frequency block that starts at `+0x6A` is 78 bytes long. These bytes of the
+frequency block starts at `+0x6A` and is 78 bytes long. These bytes of the
 block are decoded:
 
 - Twice a month (code 3): `+0x78` and `+0x79` are the two days of the month,
@@ -143,6 +147,8 @@ block are decoded:
 Other bytes of the block are not decoded. Other bytes of the body are unknown.
 
 ### Flags (`0x105` +0x66)
+
+The flags word has these bits:
 
 |  Bit | Mask     | Meaning                                                |
 | ---: | -------- | ------------------------------------------------------ |
@@ -157,11 +163,12 @@ Other bytes of the block are not decoded. Other bytes of the body are unknown.
 
 Other bits are unknown.
 
-An adjustment record (`0x121`) is read only when bit 7 is set, so a record
-without the bit is ignored. The entry count is the `u32` at `+0x04`. Entries
-are 52 bytes each and start at `+0x28`. The record is 52 bytes longer than
-its entries need (`0x28 + 52n`). Those last bytes are zero in files seen, and only
-records with one entry were seen. An entry holds these fields, in order:
+Quicken reads an adjustment record (`0x121`) only when bit 7 is set, so it
+ignores a record without the bit. The entry count is the `u32` at `+0x04`.
+Entries are 52 bytes each and start at `+0x28`. The record is 92 + 52n bytes,
+which is 52 bytes more than its entries need (`0x28 + 52n`). Those extra bytes
+are zero in files seen, and only records with one entry were seen. Each entry
+holds these fields, in order. Offsets are from the start of the entry:
 
 - `u32` flags: bit 0 means the date is moved, bit 1 means the amount is
   replaced, and bit 4 means the category is replaced.
@@ -179,8 +186,8 @@ The next due date stores the year minus 1900, and the end date stores the full
 year. A year below 1900 is read as an offset from 1900. A date with year 5000,
 a month outside 1–12 or a day outside 1–31 means none. `12/31/5000` is the
 usual value for no end date. An end date of all zero bytes is also none: the
-schedule has no end date, the same as `12/31/5000`. In files seen, Quicken writes 0 on loan
-payment reminders and on the proposed schedules it adds itself.
+schedule has no end date, the same as `12/31/5000`. In files seen, Quicken
+writes 0 on loan payment reminders and on the proposed schedules it adds itself.
 
 Setting the remaining payments (`+0x07`) to a count other than 999 stores the
 date of the last of those payments as the end date, and 999 stores
@@ -284,9 +291,9 @@ used.
 **Credit-card balance:** when the [transfer account](#transfer-account) is a
 credit card (`0x080` `+0x04` = 4), the amount is the sum of that account's
 `0x0f7` `+0x24` amounts dated on or before the schedule's next due date.
-Future-dated register rows count. For any other transfer account it is 0.
+Future-dated register rows count. For any other transfer account, it is 0.
 
-On an estimated schedule the stored split lines can be stale: they need not
+On an estimated schedule, the stored split lines can be stale. They need not
 sum to the shown amount.
 
 ### Entry mode
@@ -317,7 +324,7 @@ A schedule holds up to 251 lines. Lines beyond the tenth continue in `0x100`
 records with the same key and sequence 1, 2 and so on. The sequence stops at
 the first missing number. Files seen hold only sequence 0.
 
-A split schedule has no category of its own: its `0x0fc` `+0x4E` is ignored
+A split schedule has no category of its own. Its `0x0fc` `+0x4E` is ignored
 when the line count is above 0.
 
 ## Transfer account
@@ -332,7 +339,7 @@ A schedule's transfer account is found as follows:
 2. Otherwise, or if that value is 0, the transfer account is the low 16 bits
    of `0x0fc` `+0x4E`. This applies only when the `u32` is nonzero, the low
    word is below `0x1000` and it names an existing account.
-3. Otherwise there is none.
+3. Otherwise, there is none.
 
 A transfer schedule's category field therefore holds the transfer account's
 handle.
@@ -349,7 +356,7 @@ Bit `0x0800` of the `u16` at `0x105` `+0x05` marks a loan payment schedule.
 Its category field (`0x0fc` `+0x4E`) then holds the loan account handle,
 which makes the schedule a transfer to the loan account rather than a
 categorized payment. The shown amount for an occurrence is the loan's scheduled
-payment when that occurrence is the loan's next payment. Otherwise the usual
+payment when that occurrence is the loan's next payment. Otherwise, the usual
 amount rules apply. A schedule counts as a loan payment only when the flag is
 set and a loan exists whose account handle equals `0x0fc` `+0x4E`. For the loan
 side, see [loans](loans.md#payment-schedule-link).
@@ -382,6 +389,7 @@ hold the previous group number.
 
 For each scheduled transaction, a variable-length `0x110` record lists the
 register transactions recorded as its payments. There is no fixed item size.
+The record has this layout:
 
 |       Offset | Width | Meaning                                                                                                                                       |
 | -----------: | ----: | --------------------------------------------------------------------------------------------------------------------------------------------- |
