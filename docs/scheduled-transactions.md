@@ -356,7 +356,7 @@ side, see [loans](loans.md#payment-schedule-link).
 
 ## Schedule link maintenance
 
-In Quicken Classic for Windows 27.1.69.53, a read operation can clear bit
+A read operation can clear bit
 `0x10` at `0x105` `+0x67` and assign a new group ID to the schedule's
 `0x096` link. The register transaction remains in the file, but the two
 links no longer share a group ID. This happens when the flag is set and the

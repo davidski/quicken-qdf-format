@@ -191,7 +191,7 @@ A budget year (`0x14b`) can retain items whose targets are missing from the
 current catalog or paycheck definitions. Those items can still carry nonzero
 monthly amounts.
 
-Quicken Classic for Windows 27.1.69.53 can rewrite the item lists of
+Quicken can rewrite the item lists of
 historical years. In files seen, several years had different item lists after
 the user viewed budgets and closed the file without editing the budgets. The
 unmatched items were gone, and some of their monthly amount patterns had no
