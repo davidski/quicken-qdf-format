@@ -301,7 +301,7 @@ be stored as 1 and 0.142857).
 
 Encoded prices are 64-bit little-endian. The low `u32` is the whole part. The
 high `u32` is `0x80000000` plus the fraction in units of 1e-8. Example: 123.45
-stores low `123` and high `0x80000000 + 45000000`. Zero means empty.
+is stored as low `123` and high `0x80000000 + 45000000`. Zero means empty.
 
 A row belongs to the series whose chain contains it. A kind-1 series
 names its securities by ticker (`0x0f2` `+0x91`), and one ticker can name
