@@ -283,14 +283,14 @@ stream order. Each quote row has these fields:
 
 The source code at `+0x32` depends on the price type at `+0x08`:
 
-|  Value | Source code `+0x32`                                              |
-| -----: | ---------------------------------------------------------------- |
-|      0 | 3                                                                |
-|     10 | 2 (4 when dated after the day entered)                           |
-|     30 | 1 if dated before the day entered, 3 if the same day, 4 if after |
-|     40 | 1                                                                |
-| 50, 70 | 2                                                                |
-|     60 | 1 if dated before the day entered, else 2                        |
+| Price type `+0x08` | Source code `+0x32`                                              |
+| -----------------: | ---------------------------------------------------------------- |
+|                  0 | 3                                                                |
+|                 10 | 2 (4 when dated after the day entered)                           |
+|                 30 | 1 if dated before the day entered, 3 if the same day, 4 if after |
+|                 40 | 1                                                                |
+|             50, 70 | 2                                                                |
+|                 60 | 1 if dated before the day entered, else 2                        |
 
 Any other type gives 3. Split rows leave `+0x32` undefined.
 
