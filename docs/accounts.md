@@ -413,7 +413,7 @@ length: the 1,031-byte item size is the maximum. Status: **confirmed**.
 | `+0x04` |     2 | Page slot: 0 home, 1 activity, 2 extra        |
 | `+0x06` |   n/a | URL, NUL-terminated, at most 1,025 bytes      |
 
-A missing slot means no URL is set.
+A missing slot, or a record whose URL is empty, means no URL is set.
 
 ## Records of a new account
 
