@@ -100,7 +100,7 @@ Each record type has one chain of leaves. There is no interior level.
 
 Entry forms:
 
-| Value | Fields                                             |
+| Width | Fields                                             |
 | ----: | -------------------------------------------------- |
 |    12 | `u32 pointer`, `u32 length`, `u32 id`              |
 |    14 | `u32 pointer`, `u32 length`, `u32 id`, `u16 seq`   |
