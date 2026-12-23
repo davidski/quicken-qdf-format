@@ -5,6 +5,8 @@ container with 4,096-byte sectors and 64-byte mini-sectors.
 
 ## Streams
 
+The CFB container holds these streams and storages:
+
 | CFB path    | Type    | Contents                                                                                       |
 | ----------- | ------- | ---------------------------------------------------------------------------------------------- |
 | `.QDF`      | stream  | Paged datastore. [Directory](directory.md) lists its record types                              |
@@ -13,21 +15,25 @@ container with 4,096-byte sectors and 64-byte mini-sectors.
 | `.QPH`      | stream  | Security price history. See [securities](securities.md#price-history-qph)                      |
 | `.QTX`      | stream  | Tax Planner data                                                                               |
 | `Attach`    | storage | Attachment files. See [transaction annotations](transaction-annotations.md#attachment-streams) |
-| `KMS`       | storage | AWS KMS-related key-management section                                                         |
+| `KMS`       | storage | AWS KMS-related section                                                                        |
 | `KMS/KRBDP` | stream  | AWS KMS metadata, including the Quicken Cloud user ID. See [sign-in](sign-in.md)               |
 | `KMS/KUN`   | stream  | Quicken ID sign-in email. See [sign-in](sign-in.md)                                            |
 
-A file may omit streams. `Attach` is empty when there are no attachments.
-[Sign-in](sign-in.md) describes the `KMS` streams only as far as it needs
-them. [`.QEL`](#online-store-qel) is described below, except for its page-level
-layout and the field order within an entry. [`.QTX`](#tax-planner-qtx) is also
-described below, and it is not paged. None of the other streams is a
-4,112-byte paged datastore. Their lengths are not multiples of that page size.
+A file may omit streams. `Attach` is empty when the file has no attachments.
+[Sign-in](sign-in.md) describes the `KMS` streams only as far as this page
+needs them. [`.QEL`](#online-store-qel) and [`.QTX`](#tax-planner-qtx) are
+described below. `.QEL` is described except for its page-level layout and the
+field order within an entry, and `.QTX` is not paged. Apart from `.QDF`,
+none of these streams is a 4,112-byte paged datastore, and their lengths are
+not multiples of that page size.
 
 ## Paged datastore (`.QDF`)
 
 The `.QDF` stream is not another CFB container. It is a sequence of 4,112-byte
-(`0x1010`) pages. Page count varies by file.
+(`0x1010`) pages. The page count varies by file.
+
+Page 0 starts with a file header and has a shorter payload than the other
+pages:
 
 | Page   | File header    | Page prefix    | Payload         | Payload length |
 | ------ | -------------- | -------------- | --------------- | -------------: |
@@ -86,12 +92,12 @@ A list header is eight `u32`:
 |     6 | Unused slots at the end of the table                              |
 |     7 | Head of the chain of freed slots inside the used range (0 = none) |
 
-In a freshly built index the unused slots equal the capacity minus the row
+In a freshly built index, the unused slots equal the capacity minus the row
 count. For example, an index of 7 rows at capacity 8 has 1 unused slot. The
-row header's sixth `u32` is the same count for rows, its seventh is the head of
-the freed-row chain, and its last, 481, is the number of 136-byte rows in
-64 KiB. Quicken does not check the unused-slot counts when it loads a trusted
-index.
+row header's sixth `u32` gives the same count for rows. Its seventh `u32` is
+the head of the freed-row chain. Its last `u32`, 481, is the number of 136-byte
+rows that fit in 64 KiB. Quicken does not check the unused-slot counts when it
+loads a trusted index.
 
 With capacity *n*, the stream is `288 + 161 × n` bytes.
 The sections are packed in order: each list's header followed by its entries,
@@ -116,15 +122,15 @@ This move is a rule of the compound-file container, not of `.IDX` itself.
 
 Writers rewriting `.IDX` may leave each row's `+0x54` pointer as zero.
 
-A row is the five key blobs of the `0x0f7` register record followed by 14
-cached record pointers. Every field before `+0x50` is a copy of register-record
-bytes: key 0 at `+0x00` (4 bytes), key 1 at `+0x04` (16 bytes, the record's
-first 16 bytes), key 2 at `+0x14` (20 bytes, the record's `+0x10` to `+0x23`),
-key 3 at `+0x28` (20 bytes: the security reference at `+0x85`, then the
-record's first 16 bytes) and key 4 at `+0x3C` (20 bytes: the payee ID at
-`+0x63`, then the record's `+0x06` to `+0x15`). Row `+0x4A` to `+0x4F` therefore
-copy record `+0x10` to `+0x15`, the start of the row's cloud sync ID. They are
-zero only because that ID is zero on rows never synced.
+A row holds the five key blobs copied from the `0x0f7` register record,
+followed by 14 cached record pointers. Every field before `+0x50` is a copy of
+register-record bytes: key 0 at `+0x00` (4 bytes), key 1 at `+0x04` (16 bytes,
+the record's first 16 bytes), key 2 at `+0x14` (20 bytes, the record's `+0x10`
+to `+0x23`), key 3 at `+0x28` (20 bytes: the security reference at `+0x85`,
+then the record's first 16 bytes) and key 4 at `+0x3C` (20 bytes: the payee ID
+at `+0x63`, then the record's `+0x06` to `+0x15`). Row `+0x4A` to `+0x4F`
+therefore copy record `+0x10` to `+0x15`, the start of the row's cloud sync ID.
+They are zero only because that ID is zero on rows that were never synced.
 
 Each row has these fields:
 
@@ -158,28 +164,30 @@ Each list is ordered by these keys:
 | 4    | Payee string ID, then date. Equal keys are not ordered further, so the order of ties varies                                                                                                                            |
 
 Lists 2 and 4 are not unique, and equal keys have no defined order. Quicken's
-own files differ in the order of ties, and Quicken accepts any order. A reader
-must not rely on it, and a writer may store ties in any order.
+own files differ in how they order ties, and Quicken accepts any order. Readers
+must not rely on tie order, and writers may store ties in any order.
 
 ### Cache digest
 
 `.IDX` is a cache of the `0x0f7` rows. It is used only when it matches a
-digest stored in the database: a [`0x0fa`](record-index.md#index-digest-0x0fa-56-bytes)
+digest stored in the datastore: a [`0x0fa`](record-index.md#index-digest-0x0fa-56-bytes)
 record whose `+0x04` is `0x0f7` and whose `+0x08` holds the MD5 of the `.IDX`
 sections. The sections are hashed at their table sizes, with unused capacity
 included, in this order: list header *n* then list entries *n* for *n* = 0 to
-4, then the row header and the rows. For the usual contiguous layout this is
+4, then the row header and the rows. For the usual contiguous layout, this is
 the MD5 of everything after the 96-byte pair table.
 
-Quicken writes the digest record whenever it saves the index and removes it
-while it checks the cache as the file opens. When the digest is missing, zero
-or does not match, the index is rebuilt from the `0x0f7` rows and the stored
-`.IDX` is ignored. When it matches, the stream is used as stored, with no
-further checks. A writer that changes register rows must therefore either
-write a correct `.IDX` with a matching digest, or make sure no matching digest
-remains, for example by zeroing it. Both choices are valid. A file with a
-matching digest computed by a writer opens with its `.IDX` used as written. A
-file with a zero digest opens with `.IDX` rebuilt from the register rows.
+Quicken writes the digest record whenever it saves the index, and it removes
+the record while it checks the cache as the file opens. When the digest is
+missing, zero or does not match, Quicken rebuilds the index from the `0x0f7`
+rows and ignores the stored `.IDX`. When it matches, Quicken uses the stream as
+stored, with no further checks.
+
+A writer that changes register rows has two valid choices. It can write a
+correct `.IDX` with a matching digest. Or it can make sure no matching digest
+remains, for example by zeroing the digest. A file with a matching digest
+opens with its `.IDX` used as written. A file with a zero digest opens with the
+`.IDX` rebuilt from the register rows.
 
 When the cache is used, the date copies and lists 1 and 3 must agree with the
 `0x0f7` rows, and each `+0x50` pointer must resolve to its row's slot. See
@@ -220,7 +228,7 @@ Quicken kept a separate index for the store. A current file has no such stream.
 
 ### Data-sync tokens (type `0x40F`)
 
-Type `0x40F` records hold online data-sync tokens. The description is one of
+Type `0x40F` records hold online data-sync tokens. The description takes one of
 two forms:
 
 - Account scope: the account reference, right-aligned in 10 digits, a space and
@@ -236,13 +244,16 @@ tags 170, 480, 540 and 560, which give codes 170, 473, 533 and 553.
 
 `.QTX` holds the Tax Planner scenarios. Older Quicken versions kept the same
 bytes in a separate `<name>.QTX` file beside the data file. The stream is not
-paged. It is a flat little-endian dump with no per-record headers.
+paged. It is a flat, little-endian layout with no per-record headers.
 
 Statements in this section are confirmed unless they are marked **probable**
-(supported by strong evidence but not tested) or **unknown** (not established).
-The two tables give the confidence of each row in a column of their own.
+(supported by strong evidence but not directly checked) or **unknown** (not
+established). The tables with a Confidence column give the confidence of each
+row.
 
 ### Layout
+
+The stream has three parts, in this order:
 
 | Offset | Size            | Content                                                              |
 | ------ | --------------- | -------------------------------------------------------------------- |
@@ -252,7 +263,9 @@ The two tables give the confidence of each row in a column of their own.
 
 The stream length is exactly 4 + 3 × *cells* × 4 + 6 × *rate size* bytes.
 
-| Magic        | Cells per case | Rate struct         | Stream length | Found in               | Read by Quicken                             | Confidence |
+Three layouts are known. The stamp at `+0x00` identifies each one:
+
+| Value        | Cells per case | Rate struct         | Stream length | Found in               | Read by Quicken                             | Confidence |
 | ------------ | -------------: | ------------------- | ------------: | ---------------------- | ------------------------------------------- | ---------- |
 | `0x20252602` |            291 | 760 bytes (`0x2F8`) |         8,056 | Current writer         | Accepted, stored rates kept                 | Confirmed  |
 | `0x20242502` |            291 | 692 bytes (`0x2B4`) |         7,648 | Not seen               | Accepted, stored rates replaced by defaults | Confirmed  |
@@ -263,8 +276,8 @@ Quicken writes `0x20252602` and reads the stream as follows:
 1. It rejects any stamp other than `0x20252602` and `0x20242502` and loads none
    of the stored cells or rates. This is why Quicken discards the stream
    in both files from real use. After a rejection, Tax Planner probably starts
-   with empty scenarios and the built-in rates. This is not yet tested on a
-   real file.
+   with empty scenarios and the built-in rates. This has not been confirmed on
+   a real file.
 2. For `0x20252602`, it reads three 291-cell arrays and six 760-byte rate
    structs, and keeps the stored rates.
 3. For `0x20242502`, it reads three 291-cell arrays and six 692-byte rate
@@ -346,8 +359,9 @@ the table below rest on that match, so most are probable.
   layouts. The files from real use have `0x290`-byte structs, which end at
   `+0x28F`, so they lack the standard-deduction table at `+0x290`.
 
-In the Confidence column, **Probable order** means the values are confirmed
-but the order of filing statuses is probable.
+Offsets in the table below are from the start of the struct. In the Confidence
+column, **Probable order** means the values are confirmed but the order of
+filing statuses is probable.
 
 | Offset                                 | Type         | Content (year A 2024, year B 2025)                                                                                                                                                                                                                                                                                    | Confidence       |
 | -------------------------------------- | ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- |
@@ -384,9 +398,9 @@ but the order of filing statuses is probable.
 | `+0x2A4` to `+0x2B8`                   | mixed        | Zero, an `f64` 0.025 at `+0x2A8`, 300 at `+0x2B0`, then 1,000,000 at `+0x2B4` (4,000,000 in year B) and 1,000,000 at `+0x2B8`. Identities not established                                                                                                                                                             | Unknown          |
 | `+0x2BC` to `+0x2F7`                   | mixed        | Zero in year A. Year B holds an `f64` 0.6 at `+0x2C0` and dollar amounts, including 6,000 and 12,000, then 75,000 and 150,000. Those are published 2025 senior-deduction figures, so the identities are a guess                                                                                                       | Unknown (year B) |
 
-Apart from the `+0x2BC` block, the two years differ in values, not in layout.
-Year B holds values from `+0x2BC` to `+0x2F7` where year A has zeros, so that
-block differs in kind.
+Apart from the `+0x2BC` block, the two years differ only in values, not in
+layout. Year B holds values from `+0x2BC` to `+0x2F7` where year A has zeros,
+so that block differs in kind.
 
 ### What the files from real use contain
 
@@ -396,8 +410,9 @@ Counts only, no values.
 - Cases 0, 1 and 2: 283 cells each, 279 zero and 4 nonzero (the next-pay
   dates).
 - Rate structs: six, in the pattern A, B, A, B, A, B, with seven brackets each.
-- 4 + 3 × 1,132 + 6 × 656 = 7,336 bytes. About 68 % of the bytes are zero.
-- No user scenario data. Tax Planner does not appear to have been used in these files.
+- 4 + 3 × 1,132 + 6 × 656 = 7,336 bytes. About 68% of the bytes are zero.
+- No user scenario data. Tax Planner does not appear to have been used in these
+  files.
 
 ## Price history (`.QPH`)
 
@@ -416,8 +431,8 @@ come from the data file's base name (`Example` for `Example.QDF`):
 | `<base>_SyncLog.dat`    | Log of Quicken cloud sync requests and responses                     |
 | `<base>_SyncLog<n>.dat` | Rotated sync logs, starting at `1`. Sync logs rotate at about 50 MiB |
 
-The OFX and sync logs are encrypted by Quicken and can hold account numbers, balances
-and transactions. Quicken recreates them when they are deleted.
+The OFX and sync logs are encrypted by Quicken and can hold account numbers,
+balances and transactions. Quicken recreates them when they are deleted.
 
 ## Open questions
 
