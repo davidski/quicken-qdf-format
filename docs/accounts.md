@@ -234,29 +234,29 @@ by its `0x0a3` record key.
 account record key. It holds the most recent statement, including one that is
 still in progress.
 
-| Offset  | Width | Meaning                                                                                                        |
-| ------- | ----: | -------------------------------------------------------------------------------------------------------------- |
-| `+0x00` |     4 | Account record key                                                                                             |
-| `+0x04` |     4 | String ID of a text box on the Bank Statement Information page; 0 in files seen                                |
-| `+0x08` |     4 | String ID, as above; 0 in files seen                                                                           |
-| `+0x0C` |     4 | String ID, as above; 0 in files seen                                                                           |
-| `+0x10` | 6 × 4 | Six more string IDs of that page; 0 in files seen                                                              |
-| `+0x28` |     8 | Service-charge amount, i64 cents; 0 in files seen, reset to 0 on Finish                                        |
-| `+0x30` |     2 | Credit card: statement date in the old packed form (day + 32 × month + 512 × (year − 1900)). Other accounts: 0 |
-| `+0x34` |     2 | Service-charge category handle (credit card: a second old-form date, meaning unknown)                          |
-| `+0x38` |     8 | Interest-earned amount, i64 cents (credit card: finance charge); 0 in files seen                               |
-| `+0x40` |     2 | High word of the interest category pair; 0 on banking accounts                                                 |
-| `+0x44` |     2 | Interest-earned category handle (credit cards use an expense category, others an income one)                   |
-| `+0x48` |     4 | Balance-adjustment category or account handle                                                                  |
-| `+0x50` |     4 | Second category pair read with it; the low half holds a handle                                                 |
-| `+0x58` |     2 | Choice of adjustment option, 0 to 3                                                                            |
-| `+0x5A` |     2 | Account handle chosen for the adjustment                                                                       |
-| `+0x5C` |     4 | Statement ending date; 0 = never reconciled                                                                    |
-| `+0x60` |     4 | Service-charge date, kept for the next reconcile                                                               |
-| `+0x64` |     4 | Interest-earned date, kept for the next reconcile                                                              |
-| `+0x68` |     8 | Statement ending balance, i64 cents. Zero on investment accounts                                               |
-| `+0x70` |     8 | Investment accounts only; 0 in files seen                                                                      |
-| `+0x78` |     8 | Investment accounts only; 0 in files seen                                                                      |
+| Offset  | Width | Meaning                                                                                                                        |
+| ------- | ----: | ------------------------------------------------------------------------------------------------------------------------------ |
+| `+0x00` |     4 | Account record key                                                                                                             |
+| `+0x04` |     4 | String ID of a text box on the Bank Statement Information page; 0 in files seen                                                |
+| `+0x08` |     4 | String ID, as above; 0 in files seen                                                                                           |
+| `+0x0C` |     4 | String ID, as above; 0 in files seen                                                                                           |
+| `+0x10` | 6 × 4 | Six more string IDs of that page; 0 in files seen                                                                              |
+| `+0x28` |     8 | Service-charge amount, i64 cents; 0 in files seen, reset to 0 when a reconciliation is finished                                |
+| `+0x30` |     2 | Credit card: statement date in the old packed form (day + 32 × month + 512 × (year − 1900)). Other accounts: 0                 |
+| `+0x34` |     2 | Service-charge category handle (credit card: a second old-form date, meaning unknown)                                          |
+| `+0x38` |     8 | Interest-earned amount, i64 cents (credit card: finance charge); 0 in files seen, reset to 0 when a reconciliation is finished |
+| `+0x40` |     2 | High word of the interest category pair; 0 on banking accounts                                                                 |
+| `+0x44` |     2 | Interest-earned category handle (credit cards use an expense category, others an income one)                                   |
+| `+0x48` |     4 | Balance-adjustment category or account handle                                                                                  |
+| `+0x50` |     4 | Second category pair read with it; the low half holds a handle                                                                 |
+| `+0x58` |     2 | Choice of adjustment option, 0 to 3                                                                                            |
+| `+0x5A` |     2 | Account handle chosen for the adjustment                                                                                       |
+| `+0x5C` |     4 | Statement ending date; 0 = never reconciled                                                                                    |
+| `+0x60` |     4 | Service-charge date, kept for the next reconcile                                                                               |
+| `+0x64` |     4 | Interest-earned date, kept for the next reconcile                                                                              |
+| `+0x68` |     8 | Statement ending balance, i64 cents. Zero on investment accounts                                                               |
+| `+0x70` |     8 | Investment accounts only; 0 in files seen                                                                                      |
+| `+0x78` |     8 | Investment accounts only; 0 in files seen                                                                                      |
 
 After the user finishes a reconciliation (Finish), `+0x60` and `+0x64` each
 move forward one calendar month and the two amounts reset to 0. Until then they
