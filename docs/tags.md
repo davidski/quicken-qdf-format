@@ -1,7 +1,9 @@
 # Tags
 
-A tag is a 135-byte record of type `0x07f`. The type holds only tags.
+Each tag is a 135-byte record of type `0x07f`. Type `0x07f` holds only tags.
 Category groups are type `0x146` ([budgets](budgets.md#category-group-0x146)).
+
+Each tag record has these fields:
 
 |  Offset |    Width | Meaning                                                 |
 | ------: | -------: | ------------------------------------------------------- |
