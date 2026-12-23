@@ -120,9 +120,8 @@ requires family 8 and subtype 1.
 
 ### IRA designation
 
-Read `0x0a3` `+0xB8` separately from the subtype. A generic IRA has no
-specific designation. Do not default it to traditional or infer a designation
-from the account name.
+Read `0x0a3` `+0xB8` separately from the subtype. A generic IRA (value 0)
+has no specific designation. Don't treat it as traditional.
 
 | Value | Meaning                    |
 | ----: | -------------------------- |
