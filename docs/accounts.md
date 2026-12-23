@@ -94,8 +94,9 @@ Family 7 subtypes:
 |       3 | Sales tax                          |
 
 A subtype 0 account is a loan when it has a `0x0cb` record, which holds the
-loan terms ([loans](loans.md)). Other liabilities have none. Vendor invoice and
-sales tax accounts belong to the business edition, and files seen contain none.
+loan terms ([loans](loans.md)). Without a `0x0cb` record, it's a plain
+liability. Vendor invoice and sales tax accounts belong to the business edition,
+and files seen contain none.
 
 ### Investments
 
