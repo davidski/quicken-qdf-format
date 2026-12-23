@@ -76,8 +76,8 @@ Treat the count as at least the number of known references.
 
 Record fields can hold `0xFFFFFFFF` as a string ID, but no pool record has that
 ID. It reads as the text `N/A`, which is a fixed text and not a lookup into the
-pool. Some files also store `N/A` under an ordinary pool ID, which is a
-coincidence. Treat `0xFFFFFFFF` as "no string".
+pool. Some files also store `N/A` under an ordinary pool ID by coincidence.
+Treat `0xFFFFFFFF` as "no string".
 
 Two other cases read as empty text: ID 0, and any ID with no pool record. A
 valid file has no pool record keyed 0 or `0xFFFFFFFF`.
@@ -105,10 +105,11 @@ record uses any more.
 
 Two record types look like payee lists but are not:
 
-- **`0x125`** has one row per payee of a register row with a nonzero amount
-  (see [register dates](transactions.md#register-dates)). After file validation it leaves out payees
-  used only by zero-amount rows (entering one adds a row), schedules or memorized transactions. A large
-  file therefore has fewer `0x125` rows than register payees.
+- **`0x125`** has one row per payee of a register row with a nonzero amount (see
+  [register dates](transactions.md#register-dates)). After file validation it
+  leaves out payees used only by zero-amount rows (entering one adds a row),
+  schedules or memorized transactions. A large file therefore has fewer `0x125`
+  rows than register payees.
 - **`0x111`** holds payee renaming rules, 98 bytes each, keyed by their own
   record IDs. Each rule has a class-4 row in the
   [client ID map](memorized-transactions.md#client-id-map-0x156). The layout
