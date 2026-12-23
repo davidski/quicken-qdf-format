@@ -58,13 +58,13 @@ which is Red.
 
 The `+0x0C` field holds one of these colors:
 
-| Value | Color  | Status     |
+| Value | Color  | Confidence |
 | ----: | ------ | ---------- |
-|     0 | Red    | unverified |
-|     1 | Yellow | unverified |
-|     2 | Green  | observed   |
-|     3 | Blue   | unverified |
-|     4 | White  | unverified |
+|     0 | Red    | Probable   |
+|     1 | Yellow | Probable   |
+|     2 | Green  | Confirmed  |
+|     3 | Blue   | Probable   |
+|     4 | White  | Probable   |
 
 ## Attachment list (`0x14e`)
 
