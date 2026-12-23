@@ -1,11 +1,17 @@
 # Cache and view-state records
 
 This page describes record types that hold derived values or saved screen
-layout: the Tax Planner cache (`0x067`), the window layout (`0x0e9`), the
-register column layout (`0x147`), the per-account record (`0x16e`), the
-named saved filters (`0x116`), the toolbar (`0x0a0`), the Address Book views
-and groups (`0x05a`, `0x05b`) and the Emergency Records Organizer (`0x069`). A
-reader that only needs transactions can ignore them. A writer that creates accounts needs to know which of them to add.
+layout:
+
+- [Tax Planner cache (`0x067`)](#tax-planner-cache-0x067)
+- [Window layout (`0x0e9`)](#window-layout-0x0e9)
+- [Register column layout (`0x147`)](#register-column-layout-0x147)
+- [Per-account record (`0x16e`)](#per-account-record-0x16e)
+- [Toolbar buttons (`0x0a0`)](#toolbar-buttons-0x0a0)
+- [Address Book views (`0x05a`)](#address-book-views-0x05a)
+- [Address Book groups (`0x05b`)](#address-book-groups-0x05b)
+- [Emergency Records Organizer (`0x069`)](#emergency-records-organizer-0x069)
+- [Named filters (`0x116`)](#named-filters-0x116)
 
 Roles are **probable** unless stated. Offsets are from the start of the record.
 
