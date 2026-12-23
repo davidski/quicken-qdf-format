@@ -500,9 +500,6 @@ types in a row play the same role is **probable**.
 `0x0fe` and `0x101` hold data carried over from an older format, see
 [converted schedules](scheduled-transactions.md#converted-schedules-0x0fe-0x101).
 
-Sizes and parents were observed with build 27.1.69.53. Whether they differ
-in other builds is unverified.
-
 ## Open questions
 
 See [open questions](open-questions.md#record-index).
