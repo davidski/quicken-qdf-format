@@ -252,16 +252,16 @@ The two tables give the confidence of each row in a column of their own.
 
 The stream length is exactly 4 + 3 × *cells* × 4 + 6 × *rate size* bytes.
 
-| Magic        | Cells per case | Rate struct         | Stream length | Found in               | Read by Quicken 27.1                        | Confidence |
+| Magic        | Cells per case | Rate struct         | Stream length | Found in               | Read by Quicken                             | Confidence |
 | ------------ | -------------: | ------------------- | ------------: | ---------------------- | ------------------------------------------- | ---------- |
-| `0x20252602` |            291 | 760 bytes (`0x2F8`) |         8,056 | Written by 27.1        | Accepted, stored rates kept                 | Confirmed  |
+| `0x20252602` |            291 | 760 bytes (`0x2F8`) |         8,056 | Current writer         | Accepted, stored rates kept                 | Confirmed  |
 | `0x20242502` |            291 | 692 bytes (`0x2B4`) |         7,648 | Not seen               | Accepted, stored rates replaced by defaults | Confirmed  |
 | `0x20242501` |            283 | 656 bytes (`0x290`) |         7,336 | Both files in real use | Rejected, stream discarded                  | Confirmed  |
 
-Quicken for Windows 27.1 writes `0x20252602` and reads the stream as follows:
+Quicken writes `0x20252602` and reads the stream as follows:
 
 1. It rejects any stamp other than `0x20252602` and `0x20242502` and loads none
-   of the stored cells or rates. This is why Quicken 27.1 discards the stream
+   of the stored cells or rates. This is why Quicken discards the stream
    in both files from real use. After a rejection, Tax Planner probably starts
    with empty scenarios and the built-in rates. This is not yet tested on a
    real file.
