@@ -374,7 +374,7 @@ entry for type 0. It is not a string-pool record.
 | `+0x10` |    10 | Zero                                                         |
 
 Quicken refuses a file whose data version is 0 or above `0x01600001`. Files
-seen with build 27.1.69.53 carry exactly that value.
+seen carry exactly that value.
 
 Data versions below `0x00080001` are accepted as they are. Any other data
 version must be one of the values below, paired with the second version word
