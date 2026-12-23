@@ -128,7 +128,7 @@ an account group and empty category and tag groups.
 
 Date-range codes:
 
-|     Code | Range                            |
+|    Value | Range                            |
 | -------: | -------------------------------- |
 |        2 | Year to date                     |
 |        3 | Last month                       |
@@ -160,12 +160,12 @@ So `+0xB6` is the selected budget ID only on budget reports.
 
 Transfers (`+0xB2`) on types 4, 13, 14 and 29:
 
-| Code | Transfers              |
-| ---: | ---------------------- |
-|    0 | Include all            |
-|    1 | Exclude all            |
-|    2 | Exclude self-transfers |
-|    3 | Exclude internal       |
+| Value | Transfers              |
+| ----: | ---------------------- |
+|     0 | Include all            |
+|     1 | Exclude all            |
+|     2 | Exclude self-transfers |
+|     3 | Exclude internal       |
 
 Types 7 and 32 store transfers elsewhere.
 

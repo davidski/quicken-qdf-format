@@ -474,7 +474,7 @@ own acquired date and basis.
 
 ### Investment actions
 
-|   Code | Action   |   Code | Action   |   Code | Action   |
+|  Value | Action   |  Value | Action   |  Value | Action   |
 | -----: | -------- | -----: | -------- | -----: | -------- |
 | `0x01` | Bought   | `0x0E` | ReinvSh  | `0x17` | XOut     |
 | `0x02` | BoughtX  | `0x10` | RtrnCap  | `0x19` | ReinvInt |
