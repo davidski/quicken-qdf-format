@@ -1,11 +1,9 @@
 # Accounts
 
 This page describes account records (`0x0a3`), their link to the catalog
-(`0x080`) and the reconciliation records, as written by Quicken Classic for
-Windows 27.1.69.53. The catalog gives the broad account family. The account
-record supplies the subtype, IRA designation, flags and credit limit. Offsets
-start at the first byte of each record body. All multibyte integers are
-little-endian.
+(`0x080`) and the reconciliation records. The catalog gives the broad account
+family. The account record supplies the subtype, IRA designation, flags and
+credit limit. Offsets start at the first byte of each record body.
 
 ## Joining the records
 

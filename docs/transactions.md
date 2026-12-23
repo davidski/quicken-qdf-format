@@ -3,8 +3,7 @@
 Each register transaction is one `0x0f7` record. Associated records keyed by
 its register reference carry the rest: split lines (`0x0b3`), a companion
 body (`0x0f8`), investment lot assignments (`0x0f9`) and notes and flags
-(`0x113`). Integers are little-endian, and amounts are signed 64-bit cents.
-The layouts were observed with build 27.1.69.53.
+(`0x113`). Amounts are signed 64-bit cents.
 
 ```text
 0x0f7 register row (+0x00 register ref)
@@ -576,7 +575,7 @@ Item size 778 bytes. A split transaction has one `0x0b3` record holding up to
 | `+0x00`          |     4 | Register reference (`0x0f7` `+0x00`)     |
 | `+0x04`          |     2 | Sequence number; `0` is the first record |
 | `+0x06`          |     2 | Line count in this record, 1 to 10       |
-| `+0x08 + 77 × i` |    77 | Line *i*                                 |
+| `+0x08 + 77 × i` |    77 | Line _i_                                 |
 
 Each line:
 

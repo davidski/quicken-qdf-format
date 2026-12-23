@@ -2,8 +2,7 @@
 
 A paycheck has a definition (type `0x0c6`) and, each payday, a split
 transaction in the register (`0x0f7` with `0x0f8`). Budgets refer to the
-definition by its paycheck ID. Integers are little-endian, and amounts are
-signed 64-bit cents.
+definition by its paycheck ID. Amounts are signed 64-bit cents.
 
 ```text
 0x0c6 paycheck definition
@@ -59,8 +58,7 @@ type is neither 0 nor 5. Lines sort by type, then target. Types 7 to 15 are not
 seen.
 
 Targets of other types resolve through the `0x080` catalog as categories,
-except where noted. This layout was observed with build 27.1.69.53. Other
-builds are unverified.
+except where noted.
 
 ## Year-to-date amounts (`0x0ee`)
 
