@@ -16,7 +16,7 @@ are day `u8`, month `u8`, year − 1900 `u16`.
 ## What makes an account a loan
 
 An account is a loan when a `0x0cb` record carries its handle at `+0x04`.
-The catalog family alone does not decide it: a liability account (family 7,
+The catalog family alone doesn't decide it. A liability account (family 7,
 see [accounts](accounts.md#account-families-and-subtypes)) without a `0x0cb`
 record is a plain liability.
 
@@ -25,7 +25,7 @@ handle (see [budgets](budgets.md#target-kind)).
 
 ## Loan (`0x0cb`)
 
-Item size 2,560 bytes.
+Item size 2,560 bytes. Each loan record has these fields:
 
 |   Offset | Width | Meaning                                                                                        |
 | -------: | ----: | ---------------------------------------------------------------------------------------------- |
@@ -58,12 +58,12 @@ Item size 2,560 bytes.
 | `+0x9FB` |     1 | Flag, 0 or 1; unknown meaning                                                                  |
 | `+0x9FC` |     4 | Flag bits; bit 0 is often set and bit 1 is clear; unknown meaning                              |
 
-The record does not store the current balance, current rate, next due date or
-remaining term. Derive them:
+The record doesn't store the current balance, current rate, next due date or
+remaining term. Derive them as follows:
 
 - Balance on a date: the sum of the loan account's register amounts dated on
   or before that date. The original balance (`+0x12`) is already in the
-  register as the opening row or rows, so do not add it again. Payments post
+  register as the opening row or rows, so don't add it again. Payments post
   only principal to the loan register. Interest is a category line on the
   paying account. Liability accounts without a loan record are summed the
   same way.
@@ -74,13 +74,15 @@ remaining term. Derive them:
 ### Payment split lines
 
 Line *i* starts at `0xA3 + i × 0x4D`. The layout matches the paycheck line
-([paychecks](paychecks.md#definition-0x0c6)):
+([paychecks](paychecks.md#definition-0x0c6)). Each line has these fields:
 
 |  Offset | Width | Meaning                                    |
 | ------: | ----: | ------------------------------------------ |
 | `+0x00` |     4 | Target: category, or account handle        |
 | `+0x08` |     4 | Memo string ID ([string pool](strings.md)) |
 | `+0x0C` |     8 | Amount; negative is paid out               |
+
+Each line targets one of these:
 
 | Line | Target                                                  |
 | ---: | ------------------------------------------------------- |
@@ -99,7 +101,7 @@ principal and interest.
 
 ## Rate changes (`0x0cc`)
 
-Item size 28 bytes. One row per change.
+Item size 28 bytes. There is one row per change. Each row has these fields:
 
 |  Offset | Width | Meaning                                      |
 | ------: | ----: | -------------------------------------------- |
@@ -115,10 +117,10 @@ Item size 28 bytes. One row per change.
 - A loan created after its opening date has its first row dated at the first
   payment due after the day it was created, not at the opening date. The
   creation day is the date of the [catch-up row](#catch-up-row), when the file
-  still has one. For example,
-  a loan opened on 2025-01-01 with payments due on the 1st and created on
-  2026-12-19 has its only row dated 2027-01-01. Its rate and payment still
-  apply from the opening date, as the current-rate rule above gives.
+  still has one. For example, a loan opened on 2025-01-01 with payments due on
+  the 1st and created on 2026-12-19 has its only row dated 2027-01-01. Its rate
+  and payment still apply from the opening date, as the current-rate rule above
+  gives.
 - A row can repeat the previous rate, because rows also record payment
   changes such as an extra-principal or escrow change.
 
@@ -129,7 +131,7 @@ handle and a flag. Neither stores the other's record ID.
 
 - `0x0fc +0x4E` (`u32`, the schedule's category field) holds the loan account
   handle (`0x0cb +0x04`). Because the value is an account, it is a transfer to
-  the loan account, not a category: read it as the schedule's transfer
+  the loan account, not a category. Read it as the schedule's transfer
   account.
 - Bit `0x0800` of the `u16` at `0x105 +0x05` marks the schedule as a loan
   payment.
@@ -145,9 +147,9 @@ A loan payment is an ordinary split with a transfer line (see
 changes when a payment is made.
 
 - **Paying row:** a split in the paying account. Line 0 is a transfer to the
-  loan account (the principal) and line 1 the interest category. Later lines
-  are other categories (escrow) or the loan account again (extra principal).
-  `+0x4E` holds line 0's target, the loan account handle.
+  loan account (the principal), and line 1 is the interest category. Later
+  lines are other categories (escrow) or the loan account again (extra
+  principal). `+0x4E` holds line 0's target, the loan account handle.
 - **Loan row:** one row in the loan account for the whole split, shared by
   every line to the loan. Its amount is minus the sum of those lines, so the
   principal reduces the balance. It is an ordinary other-side row: `+0x5A` =
@@ -184,8 +186,8 @@ these loan-specific parts:
 - A payment reminder (`0x0fc`, `0x100`, `0x105`) for the next payment. `0x105`
   `+0x07` is the number of payments left: the term in payments less those due
   before the setup day.
-- An Opening Balance row of minus the amount borrowed, with the amount at
-  `+0x24` only, then the [catch-up row](#catch-up-row) when payments were due
+- An Opening Balance row of minus the amount borrowed, with only the amount at
+  `+0x24` set, then the [catch-up row](#catch-up-row) when payments were due
   before setup.
 - With no suitable categories in the file, Quicken adds `Loan Payment` and
   its subcategories `Principal`, `Interest` and `ZZZZZ` for the payment lines.
