@@ -279,10 +279,10 @@ note on category 4210 in the January 2025 cell has `+0x04` = 4210, `+0x08` =
 
 ## Example
 
-Invented budget `Everyday`, ID 7, year 2025:
+Invented budget `Household`, ID 7, year 2025:
 
 ```text
-0x144  +0x00 = 7      +0x04 = "Everyday"
+0x144  +0x00 = 7      +0x04 = "Household"
 0x14b  +0x00 = 120    +0x04 = 7    +0x08 = 01 01 7d 00 (2025-01-01)   +0x0C = 2
   item 0: +0x00 = 4210  flags 0x0000  kind 0x00  monthly −25000 (−250.00) × 12
   item 1: +0x00 = 4     flags 0x1201  kind 0x10  group 4  (paycheck group)
