@@ -6,16 +6,18 @@ them. Page framing and the page header are in
 
 ## Page kinds
 
-| Kind | Contents                                                                            |
-| ---: | ----------------------------------------------------------------------------------- |
-|    1 | The free-page list: `u32` page numbers (entry width 4), empty in every file seen    |
-|    3 | The type directory (see [below](#type-directory-kind-3))                            |
-|    4 | Free space in kind-6 pages, or a table (width 8 at `+0x10`, `u16` count at `+0x14`) |
-|    5 | Blob directory: one kind-6 blob pointer per type                                    |
-|    6 | Blobs (for example, color-scheme names) and the `0x010` ID allocator                |
-|    7 | Free-slot lists                                                                     |
-|    8 | Index leaves                                                                        |
-|    9 | Slot pages, which hold the records                                                  |
+Each page has a kind, which sets what the page holds.
+
+| Value | Contents                                                                            |
+| ----: | ----------------------------------------------------------------------------------- |
+|     1 | The free-page list: `u32` page numbers (entry width 4), empty in every file seen    |
+|     3 | The type directory (see [below](#type-directory-kind-3))                            |
+|     4 | Free space in kind-6 pages, or a table (width 8 at `+0x10`, `u16` count at `+0x14`) |
+|     5 | Blob directory: one kind-6 blob pointer per type                                    |
+|     6 | Blobs (for example, color-scheme names) and the `0x010` ID allocator                |
+|     7 | Free-slot lists                                                                     |
+|     8 | Index leaves                                                                        |
+|     9 | Slot pages, which hold the records                                                  |
 
 The kind-1 chain is not listed in the type directory. Its length and head page
 are stored in the page-0 payload at `+0x60` and `+0x64`, and the type
@@ -53,8 +55,8 @@ The stored length can differ from the type's item size in the
   `0x067` (26 to 158 of 282 bytes), `0x05b` (14 of 18), `0x05d`, `0x09d`,
   `0x0ac`, `0x0c6` and `0x0cd`.
   List-valued types store only the entries they hold, such as `0x0b3`
-  (`8 + 77 × lines` bytes, see [split lines](transactions.md#split-lines-0x0b3))
-  and `0x0f9`.
+  (`8 + 77 × lines` bytes, see
+  [split lines](transactions.md#split-lines-0x0b3)) and `0x0f9`.
 - **Longer:** for variable-length types the item size is only a base or
   minimum. Records of `0x113` (note text), `0x120`, `0x14b`, `0x0e9`, `0x0eb`,
   `0x0ef`, `0x0f3`, `0x0f4`, `0x069` and `0x097` were seen longer than their
@@ -98,7 +100,7 @@ Each record type has one chain of leaves. There is no interior level.
 
 Entry forms:
 
-| Width | Fields                                             |
+| Value | Fields                                             |
 | ----: | -------------------------------------------------- |
 |    12 | `u32 pointer`, `u32 length`, `u32 id`              |
 |    14 | `u32 pointer`, `u32 length`, `u32 id`, `u16 seq`   |
@@ -348,17 +350,16 @@ One record on a kind-6 page, not in any leaf chain.
 ### File header (`0x001`)
 
 One record on a kind-6 page, not in any leaf chain. It is found through kind-5
-directory entry 1. Its body holds the
-[investment-type table](securities.md#investment-type-table) at `+0x36`.
-From `+0x18` the header holds one u16 per account handle group: the next
-free handle ordinal of group g (the handle's high byte) at `+0x18 + 2g`. For
-example, a file with banking handles 1 and 2 and one card `0x300` has 3 at
-`+0x18` and 1 at `+0x1E`. Quicken's Validate reports a stale slot as "fixed
-some database header records". At `+0x25A` the header holds a u16 (3 in
-every file seen), then the data file's full path without its extension,
-NUL-terminated ASCII, in a field that ends at `+0x35C`. Quicken rewrites the
-path with the file's current location whenever it saves the file. Other header
-fields are unknown.
+directory entry 1. Its body holds the [investment-type
+table](securities.md#investment-type-table) at `+0x36`. From `+0x18` the header
+holds one u16 per account handle group: the next free handle ordinal of group g
+(the handle's high byte) at `+0x18 + 2g`. For example, a file with banking
+handles 1 and 2 and one card `0x300` has 3 at `+0x18` and 1 at `+0x1E`.
+Quicken's Validate reports a stale slot as "fixed some database header records".
+At `+0x25A` the header holds a u16 (3 in every file seen). The data file's full
+path, without its extension, follows as NUL-terminated ASCII in a field that
+ends at `+0x35C`. Quicken rewrites the path with the file's current location
+whenever it saves the file. Other header fields are unknown.
 
 ### Type-0 header blob
 
@@ -377,10 +378,10 @@ Quicken refuses a file whose data version is 0 or above `0x01600001`. Files
 seen carry exactly that value.
 
 Data versions below `0x00080001` are accepted as they are. Any other data
-version must be one of the values below, paired with the second version word
-shown, or Quicken refuses the file.
+version must appear in the table below with its second version word, or Quicken
+refuses the file.
 
-| Data version                                    | Second word | Release                 |
+| Value                                           | Second word | Release                 |
 | ----------------------------------------------- | ----------: | ----------------------- |
 | `0x00080001`                                    |      `0x11` | Before 2006             |
 | `0x00080002`                                    |           2 | Before 2006             |
@@ -462,6 +463,8 @@ Each type has an item size, a parent type and its own leaf chain.
 - There is at most one current (`seq` 0) associated record per parent record.
 - Sizes and parents per type are in [directory](directory.md). Tag fields in
   type `0x07f` are listed in [tags](tags.md).
+
+The table lists the associated record types of each parent type.
 
 | Parent  | Associated record types                                                        |
 | ------- | ------------------------------------------------------------------------------ |
