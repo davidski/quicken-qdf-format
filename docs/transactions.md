@@ -409,9 +409,13 @@ kinds of row:
   the companion `+0x136` is 0.
 - **[Share transfers](#share-transfers):** `+0x24` is the cost basis carried
   with the shares, and `+0x93` is their market value on the transfer date. The
-  same carried basis is in the companion body at `+0x12E`. For example
-  (invented), 10 shares moved with a basis of 500.00 and a market value of
-  800.00 have `+0x24` = 50000 and `+0x93` = ±80000.
+  signs follow the actions table: on the `Added` row `+0x24` is positive and
+  `+0x93` negative, and on the `Removed` row the reverse. The companion body
+  repeats the carried basis at `+0x12E` on the `Added` row only. It is 0 on
+  the `Removed` row. For example (invented), 10 shares moved with a basis of
+  500.00 and a market value of 800.00 have `+0x24` = 50000 and `+0x93` =
+  −80000 on the `Added` row, and `+0x24` = −50000 and `+0x93` = 80000 on the
+  `Removed` row.
 
 Which field holds an amount depends on the [action](#investment-actions):
 
@@ -526,6 +530,9 @@ Further notes on the table:
 
 - `+0xA3` is the cash the row moves. It is 0 on rows that move none.
 - The companion's `+0x12E` holds `a` (0 on `Removed`).
+- The `Added` and `Removed` rows give a plain addition or removal, where the
+  value is the basis. On a [share transfer](#share-transfers), `+0x93` and
+  `+0x9B` hold the market value instead, as described above.
 - The companion's `+0x12C` holds the transfer account on transfer actions and
   the row's own account handle on `Added` and `Removed`.
 - A `StkSplit` companion holds the ratio as share64 at `+0xC0` (new) and
@@ -649,9 +656,9 @@ Four signed 64-bit amounts in cents follow. They restate the `0x0f7` amount
 | `+0x13E` |     8 | The amount, on banking rows and on reinvestment, dividend and interest actions                                                     |
 | `+0x146` |     8 | The amount, on transfer-type actions (BoughtX, SoldX, IntIncX, Added, Removed, XIn, XOut, ContribX, WithdrwX)                      |
 
-On many older rows the four fields are all zero. On the rows a
+On many older rows the four fields are all zero. On the `Added` rows a
 [share transfer](#share-transfers) writes, `+0x12E` holds the carried cost
-basis, as `0x0f7` `+0x24` does. On a ReinvDiv row, for example, `+0x136` is
+basis, as `0x0f7` `+0x24` does. On its `Removed` row, `+0x12E` is 0. On a ReinvDiv row, for example, `+0x136` is
 minus the amount and `+0x13E` is the amount.
 
 `+0x136`, `+0x13E` and `+0x146` are the cash legs. Summed in

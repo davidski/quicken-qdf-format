@@ -51,7 +51,7 @@ A transfer is memorized as one row, from the side it was entered on.
 When a transaction is memorized again, Quicken writes the new row under a
 **new key** and removes the old row. It frees the old row's `0x106`, `0x107`
 and `0x10f` records, any `0x10a` records and its `0x096` link. The old row's
-`0x156` client ID remains.
+`0x156` client ID remains, and the new row gets a new one.
 
 Rows added by QIF import are not memorized. A payee can hold several memorized
 rows (by default at most 50). When the limit is reached, the oldest unlocked
@@ -147,7 +147,9 @@ Object classes:
 |    10 | Scheduled split line   |
 |    11 | Memorized split line   |
 
-Re-memorizing moves the class-5 entry to the new key.
+Re-memorizing adds a new class-5 entry, with a new client ID, for the new key.
+The old entry stays, so a file can hold class-5 entries for memorized rows
+that no longer exist.
 
 Quicken adds one class-7 row for each split line the user types. Its object
 reference is the register reference, and `+0x1C` holds the line's split index.
