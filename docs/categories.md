@@ -29,7 +29,7 @@ Zero means no group. The layout and the group names used by budgets are in
 
 ## Category type
 
-The type at `+0x04` is 0 for income and 1 for expense. Quicken's default
+The type at `+0x04` (its catalog family) is 0 for income and 1 for expense. Quicken's default
 income categories, such as Salary and Interest Inc, hold 0, and the expense
 defaults hold 1. On a top-level category it always equals the low nibble of
 `+0x2A9`. A sub-category repeats its top-level category's type at `+0x04`,
