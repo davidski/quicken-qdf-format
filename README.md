@@ -6,8 +6,8 @@ versions may differ.
 
 ## Who this is for
 
-People writing their own reader for Quicken data, checking what an export
-contains, or preserving long-lived financial records in an open format.
+People writing their own reader for Quicken data, verifying another tool's
+output, or preserving long-lived financial records in an open format.
 
 This reference describes record layouts. It assumes you already have the
 record bytes of the `.QDF` stream pages and attachment streams, and it does
