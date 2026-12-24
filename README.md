@@ -11,10 +11,8 @@ contains, or preserving long-lived financial records in an open format.
 
 This reference describes record layouts. It assumes you already have the
 record bytes of the `.QDF` stream pages and attachment streams, and it does
-not cover how to obtain them. For a working implementation that writes the
-data to SQLite, see
-[quicken-exporter](https://github.com/davidski/quicken-exporter).
-[Coverage](docs/coverage.md) summarizes what is known and what is not.
+not cover how to obtain them. [Coverage](docs/coverage.md) summarizes what is
+known and what is not.
 
 ## Conventions
 
@@ -89,6 +87,19 @@ walkthrough, see
   can lose their link to an entered transaction during a read.
 - [Budget target IDs](docs/budgets.md#target-kind) can identify different
   objects depending on the target kind.
+
+## Implementations
+
+Projects known to use parts of this reference, listed alphabetically.
+Inclusion is not an endorsement, and none is the reference implementation.
+
+- [quicken-exporter](https://github.com/davidski/quicken-exporter): exports
+  accounts, transactions, investments, budgets and reports to SQLite.
+- [quicken-qdf-export](https://github.com/barberd/quicken-qdf-export): a Python
+  tool that exports transactions to QIF, OFX and CSV.
+
+Other implementations exist that are not yet public. To add yours, open a pull
+request.
 
 ## License
 
