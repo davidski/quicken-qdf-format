@@ -82,6 +82,12 @@ Stored `0x0f9` entries describe explicit lot choices only. Other closing
 transactions have no stored lot assignment, so these associated records do not
 represent how their lots are treated.
 
+When a closing transaction is deleted, its entries leave every `0x0f9` list
+that named it, and the remaining entries keep their order. An acquisition with
+no entries left has no `0x0f9` record, and bit `0x10000` of its `+0x5F` is
+clear. Deleting a transaction changes no other `0x0f7` or `0x0f8` record of
+the account: later closing transactions store nothing derived from it.
+
 ## First in, first out
 
 A closing transaction with no `0x0f9` entries, on a security without average
