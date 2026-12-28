@@ -51,6 +51,7 @@ Item size 211 bytes. The fields are:
 | `+0x9B` |     8 | Minus the value brought in from another account: cash, or the basis on `Added` and `Removed`; see [fields by action](#investment-row-fields-by-action)                                                                        |
 | `+0xA3` |     8 | Change in the investment account's cash, cents                                                                                                                                                                                |
 | `+0xAB` |     8 | Commission or fee, cents; 0 on rows that are not trades                                                                                                                                                                       |
+| `+0xB3` |     4 | Employee stock options: register reference (`+0x00`) of the row's `Grant` row; 0 = none, and on the `Grant` row itself; see [employee stock option grants](investment-lots.md#employee-stock-option-grants)                   |
 | `+0xC3` |    16 | Row GUID, version 4, little-endian GUID bytes, unique to the row. Zero on a few rows                                                                                                                                          |
 
 Other bytes are unknown.

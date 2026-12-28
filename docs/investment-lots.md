@@ -64,7 +64,45 @@ the ESPP security. Example (invented): an account buys 50 ESPP shares, then a
 2-for-1 split is recorded on the underlying stock. The ESPP lot becomes 100
 shares, and its `0x0f9` entry closes with 50 in lot terms and 100 in close terms.
 
-Whether option securities follow underlying splits the same way is unconfirmed.
+## Employee stock option grants
+
+Open options are not the sum of the share deltas on an option security. They
+are counted per grant.
+
+**Grant link.** `0x0f7` `+0xB3` (`u32`) is the register reference (`+0x00`) of
+the row's `Grant` row (action `0x22`), and 0 on rows with no grant, including
+the `Grant` row itself. A `Vest`, `Exercise`, `Expire` or `ExercisX` row names
+its grant there.
+
+**Per-grant count.** Replaying the account's rows in register order, each
+grant holds an open-option count, a split factor (1 at the start) and its
+price. Each row acts on the grant it links to:
+
+| Action                       | Effect on the grant                                                                                    |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `Grant` (`0x22`)             | Starts the grant. Its shares are 0                                                                     |
+| `Vest` (`0x23`)              | Adds its shares times the grant's split factor                                                         |
+| `Exercise`, `ExercisX`       | Subtracts its shares                                                                                   |
+| `Expire` (`0x25`)            | Ignores its shares and sets the whole grant to 0 from the row's date                                   |
+| `Reprice` (`0x2B`)           | Replaces the grant's price                                                                             |
+| `StkSplit` of the underlying | Scales the open options of grants dated before the split (shares times the ratio, price divided by it) |
+
+An `Expire` closes only its own grant. Other grants on the same security are
+untouched. A `StkSplit` row names the underlying security (`0x0f2` `+0x109`),
+not the option security, and applies to the option securities that name it.
+Splits recorded in other accounts do not apply.
+
+**Expire rows.** An `Expire` row is stored with 0 shares. Quicken writes it
+when the grant is created, dated the grant's expiration date, so it exists
+before the grant vests or is exercised. Its quantity comes only from the
+replay above.
+
+Example (invented): a grant of 60 options on 2023-01-01 vests in full on
+2023-06-01; 10 are exercised on 2024-01-02; the underlying splits 2-for-1 on
+2024-06-01; the grant expires on 2026-01-01. Summing shares gives 50 options
+from 2026-01-01. The replay gives 60 after the vest, 50 after the exercise,
+100 after the split and 0 from 2026-01-01. A second grant on the same
+security with no `Expire` row keeps its options.
 
 ## Average cost
 
